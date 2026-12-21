@@ -13,9 +13,9 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
 
       - name: Build Release x64
         run: msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64 /m /nologo /v:minimal
@@ -25,9 +25,11 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path dist | Out-Null
           Copy-Item bin\x64\Release\DesktopSimulator.exe, LICENSE, README.md dist\
+          # README 的語言連結、截圖與功能文件都用相對路徑指向 docs，少了它解壓後全是死連結
+          Copy-Item docs dist\docs -Recurse
           Compress-Archive -Path dist\* -DestinationPath DesktopSimulator-x64.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: DesktopSimulator-x64
           path: DesktopSimulator-x64.zip
@@ -40,7 +42,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: DesktopSimulator-x64
 
