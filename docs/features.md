@@ -269,6 +269,7 @@ mouse down|up [<x> <y>] [--right|--middle]
 drag <x1> <y1> <x2> <y2> [--right|--middle]
 scroll <dy> [--dx <n>] [--at <x> <y>]
 tree [--desktop] [--depth <n>]  控制項大綱
+mcp                        以 stdio 提供 MCP 伺服器
 type <text…>               輸入文字
 key <keys> [--down|--up|--hold <ms>]
 logout [--force]
@@ -276,6 +277,18 @@ install | uninstall | status
 ```
 
 結束碼：0 成功、1 失敗（含代理程式回報的錯誤）、2 用法錯誤。
+
+### MCP 伺服器與技能包
+
+`sessionctl mcp` 以 stdio 提供 MCP 伺服器（每行一則 JSON-RPC），不另外多一個 exe：內嵌的 `sessionctl.exe` 本來就在 `%LOCALAPPDATA%\DesktopSimulator\bin`。使用者的設定步驟（Claude Code、Codex CLI、Gemini CLI）寫在 [ai-setup.md](ai-setup.md)。
+
+- **工具**：`screenshot`（以影像內容回傳 PNG）、`ui_tree`、`click`、`mouse`、`drag`、`scroll`、`type_text`、`press_keys`、`session_info`、`logout`，一一對應代理程式的 HTTP 路由；唯讀、一般操作、破壞性（`logout`）以 MCP 的 `annotations` 標示。
+- **錯誤的處理**：引數不合法、連不上代理程式、代理程式回報錯誤，一律回 `isError` 的工具結果並附原因，不用協定層錯誤，模型才讀得到原因並自行修正。列舉型引數（按鍵、動作、根節點）只收事先列好的值，因為值會直接放進查詢字串。
+- **通用提示詞放在 `initialize` 的 `instructions`**：所有支援它的用戶端都會把它放進模型的脈絡，所以三個平台共用同一份，不必各維護一套。技能包 `skills/desktop-simulator/SKILL.md` 只是補充的完整指南，也涵蓋沒接 MCP、改用 `sessionctl` 指令的情況。
+- **為什麼一份技能包就夠**：Claude Code、Codex CLI、Gemini CLI 的技能都是 `SKILL.md`（`name` 與 `description` 的 frontmatter），沒有用到任何平台專屬的功能；差別只在放的資料夾（`~/.claude/skills`、`~/.codex/skills`、`~/.gemini/skills`）。
+- **自製 JSON 解析器**（`Json.h/.cpp`）：只服務這一個協定，沒有引入外部函式庫；巢狀深度上限 64，代理對（`\uD83D\uDE00`）會合成一個碼點。
+- **協定版本**：用戶端要求的版本在支援清單裡就照它回，否則回最新（2025-11-25）；工具在這些版本之間沒有差異。
+- **截圖大小**：PNG 以 base64 內嵌在一行 JSON 裡，1366×768 約 3 MB；更大的螢幕可能超過部分用戶端的單張影像上限，屆時要改成縮圖或 JPEG。 [實測：VM 上以真實代理程式手送 JSON-RPC 跑過 `initialize`、`session_info`、`screenshot`、`ui_tree`、`click`、錯誤路徑；再用 Claude Code（`claude -p --mcp-config`，SSH 轉發連到 VM 的代理程式）實際呼叫 `session_info`、`ui_tree`、`screenshot`，文字與影像內容都讀得正確。Codex CLI 試跑時撞到帳號用量上限，Gemini CLI 未安裝，這兩個尚未驗證]
 
 ### 已知限制
 
@@ -286,7 +299,7 @@ install | uninstall | status
 - 滑鼠座標超出螢幕、次數超過 3、滾輪超過 100 格都回 400。滑鼠操作實測過右鍵、拖曳桌面圖示、檔案總管滾輪（兩個方向）；中鍵與水平捲動未實測。
 - **控制項大綱的取捨**：只列螢幕內的元素（螢幕外的點不到，捲動清單也會灌爆輸出）；單次上限 1500 個元素，超過在結尾註明；字串截 100 字、換行與引號改成空白與單引號，讓一行一個元素；密碼欄位不回傳內容。選擇文字大綱而不是 JSON，是因為它佔的脈絡少得多，AI 也讀得直接 [實測：記事本與檔案總管的控制項、座標與截圖相符]。
 - **讀不到的**：以系統管理員執行的視窗（UIPI 擋下）、自繪而沒有暴露 UI Automation 的介面（記事本的自繪標題列按鈕就不在樹裡，要靠截圖加座標點）。
-- 尚未做：MCP 伺服器與技能包。
+- 尚未做：以 Codex CLI、Gemini CLI 實際連線驗證；截圖縮放。
 
 ## 生命週期
 
@@ -329,4 +342,4 @@ install | uninstall | status
 4. **工具列**：置頂、截圖（已完成）；截圖設定、自訂解析度（未做）。
 5. **選配**：模擬網路、模擬定位。
 6. **發布**：README（含 9 種語言）、GitHub Actions 建置與 v0.1.0 Release 已完成。
-7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；MCP 伺服器與技能包未做；UI Automation 控制項大綱（`tree`）已完成；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。
+7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；MCP 伺服器與技能包已完成（已用 Claude Code 驗證，Codex 與 Gemini 未驗證）；UI Automation 控制項大綱（`tree`）已完成；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。

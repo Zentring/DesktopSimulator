@@ -33,7 +33,7 @@ Native C++ (Win32 + ATL), a single executable. No .NET, no Electron, no WebView.
 | **Screenshot** | Saves a PNG to the desktop |
 | **Always on top** | Frame and toolbar stay on top together |
 | **Detached toolbar** | A small window docked beside the frame. Clicking it does not take focus, so keyboard input to the session is not interrupted |
-| **AI control** | An optional agent inside the Child Session lets AI tools take screenshots, click and type in the simulated desktop through the `sessionctl` command, without touching the host's mouse or keyboard. Installed from the toolbar |
+| **AI control** | An optional agent inside the Child Session lets AI tools take screenshots, click and type in the simulated desktop through the `sessionctl` command, without touching the host's mouse or keyboard. Installed from the toolbar. Ships an MCP server (`sessionctl mcp`) and a skill for Claude, Codex and Gemini: [setup](docs/ai-setup.md). |
 
 ## How it works
 

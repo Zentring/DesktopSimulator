@@ -11,6 +11,7 @@ namespace {
 
 constexpr wchar_t kUserAgent[] = L"sessionctl";
 constexpr wchar_t kLoopbackHost[] = L"127.0.0.1";
+constexpr DWORD kStatusOk = 200;
 
 struct CloseWinHttpHandle {
     void operator()(HINTERNET handle) const { WinHttpCloseHandle(handle); }
@@ -80,6 +81,20 @@ bool SendAgentRequest(const AgentEndpoint& endpoint, const wchar_t* method, cons
     }
     if (!QueryStatus(request.get(), reply.status) || !ReadResponseBody(request.get(), reply.body)) {
         errorMessage = "cannot read the agent response";
+        return false;
+    }
+    return true;
+}
+
+bool CallAgent(const wchar_t* method, const std::wstring& pathAndQuery, std::string_view body, AgentReply& reply,
+               std::string& errorMessage) {
+    AgentEndpoint endpoint;
+    if (!LoadAgentEndpoint(endpoint, errorMessage) ||
+        !SendAgentRequest(endpoint, method, pathAndQuery, body, reply, errorMessage)) {
+        return false;
+    }
+    if (reply.status != kStatusOk) {
+        errorMessage.assign(reply.body.begin(), reply.body.end());
         return false;
     }
     return true;

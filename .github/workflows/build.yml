@@ -27,6 +27,8 @@ jobs:
           Copy-Item bin\x64\Release\DesktopSimulator.exe, LICENSE, README.md dist\
           # README 的語言連結、截圖與功能文件都用相對路徑指向 docs，少了它解壓後全是死連結
           Copy-Item docs dist\docs -Recurse
+          # 技能包（docs/ai-setup.md 會指向它）要隨 zip 一起給，使用者才不必再去倉庫抓
+          Copy-Item skills dist\skills -Recurse
           Compress-Archive -Path dist\* -DestinationPath DesktopSimulator-x64.zip
 
       - uses: actions/upload-artifact@v7

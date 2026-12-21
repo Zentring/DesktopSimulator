@@ -33,7 +33,7 @@ C++ nativo (Win32 + ATL), um único executável. Sem .NET, sem Electron, sem Web
 | **Captura de tela** | Salva um PNG na área de trabalho |
 | **Sempre no topo** | A moldura e a barra de ferramentas ficam no topo juntas |
 | **Barra de ferramentas separada** | Uma janela pequena acoplada ao lado da moldura. Clicar nela não tira o foco, então a entrada de teclado na sessão não é interrompida |
-| **Controle por IA** | Um agente opcional dentro do Child Session permite que ferramentas de IA façam capturas de tela, cliquem e digitem na área de trabalho simulada pelo comando `sessionctl`, sem tocar no mouse nem no teclado do host. Instalado pela barra de ferramentas |
+| **Controle por IA** | Um agente opcional dentro do Child Session permite que ferramentas de IA façam capturas de tela, cliquem e digitem na área de trabalho simulada pelo comando `sessionctl`, sem tocar no mouse nem no teclado do host. Instalado pela barra de ferramentas. Inclui um servidor MCP (`sessionctl mcp`) e uma skill para Claude, Codex e Gemini: [configuração](../ai-setup.md). |
 
 ## Como funciona
 

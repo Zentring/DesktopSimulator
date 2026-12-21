@@ -33,7 +33,7 @@ C++ natif (Win32 + ATL), un seul exécutable. Sans .NET, sans Electron, sans Web
 | **Capture d'écran** | Enregistre un PNG sur le bureau |
 | **Toujours au premier plan** | Le cadre et la barre d'outils restent ensemble au premier plan |
 | **Barre d'outils détachée** | Une petite fenêtre ancrée à côté du cadre. Un clic dessus ne prend pas le focus, la saisie au clavier vers la session n'est donc pas interrompue |
-| **Contrôle par IA** | Un agent facultatif dans le Child Session permet aux outils d'IA de faire des captures d'écran, de cliquer et de saisir du texte dans le bureau simulé via la commande `sessionctl`, sans toucher à la souris ni au clavier de l'hôte. Installé depuis la barre d'outils |
+| **Contrôle par IA** | Un agent facultatif dans le Child Session permet aux outils d'IA de faire des captures d'écran, de cliquer et de saisir du texte dans le bureau simulé via la commande `sessionctl`, sans toucher à la souris ni au clavier de l'hôte. Installé depuis la barre d'outils. Fournit un serveur MCP (`sessionctl mcp`) et une skill pour Claude, Codex et Gemini : [configuration](../ai-setup.md). |
 
 ## Fonctionnement
 

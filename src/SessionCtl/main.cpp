@@ -13,13 +13,14 @@
 #include "AgentInstaller.h"
 #include "AgentEndpoint.h"
 #include "AgentProtocol.h"
+#include "McpServer.h"
+#include "Query.h"
 
 namespace {
 
 constexpr int kExitSuccess = 0;
 constexpr int kExitFailure = 1;
 constexpr int kExitUsage = 2;
-constexpr DWORD kStatusOk = 200;
 
 constexpr char kUsage[] =
     "usage: sessionctl <command>\n"
@@ -42,6 +43,7 @@ constexpr char kUsage[] =
     "                        press keys. Keys pressed together are joined with \u00B7, steps in order are\n"
     "                        separated by spaces or \u2192: CTRL\u00B7A CTRL\u00B7C, WIN \u2192 ENTER, W\u00B7D\n"
     "                        --hold keeps them down for <ms> (max 5000); --down / --up press or release only\n"
+    "  mcp                   run as an MCP server on stdin/stdout (for Claude, Codex, Gemini and other MCP clients)\n"
     "  logout [--force]      sign out of the Child Session; --force closes programs that refuse to quit\n"
     "  install               start the session agent automatically when a Child Session signs in\n"
     "  uninstall             remove that automatic start\n"
@@ -81,18 +83,10 @@ void PrintBody(const agent_client::AgentReply& reply) {
     std::fputc('\n', stdout);
 }
 
-// 成功回傳 0；代理程式回報錯誤時把它的訊息轉給使用者
+// 成功回傳 0；連不上或代理程式回報錯誤時把訊息轉給使用者
 int Request(const wchar_t* method, const std::wstring& path, const std::string& body, agent_client::AgentReply& reply) {
-    agent_client::AgentEndpoint endpoint;
     std::string errorMessage;
-    if (!agent_client::LoadAgentEndpoint(endpoint, errorMessage) ||
-        !agent_client::SendAgentRequest(endpoint, method, path, body, reply, errorMessage)) {
-        return Fail(errorMessage);
-    }
-    if (reply.status != kStatusOk) {
-        return Fail(std::string(reply.body.begin(), reply.body.end()));
-    }
-    return kExitSuccess;
+    return agent_client::CallAgent(method, path, body, reply, errorMessage) ? kExitSuccess : Fail(errorMessage);
 }
 
 int RunInfo() {
@@ -119,22 +113,6 @@ int PrintUsage() {
     std::fputs(kUsage, stderr);
     return kExitUsage;
 }
-
-// 把 ?a=1&b=2 一個個接起來；名稱是協定常數、值是使用者給的引數
-class Query {
-public:
-    Query& Add(const char* name, const std::wstring& value) {
-        text_ += (text_.empty() ? L"?" : L"&") + ToWide(name) + L"=" + value;
-        return *this;
-    }
-    Query& AddPoint(const char* xName, const char* yName, const std::wstring& x, const std::wstring& y) {
-        return Add(xName, x).Add(yName, y);
-    }
-    const std::wstring& Text() const { return text_; }
-
-private:
-    std::wstring text_;
-};
 
 // 滑鼠指令共用的旗標：--right / --middle 換按鍵，--double 連按兩下。不認得的旗標與位置引數分開
 struct MouseFlags {
@@ -382,6 +360,9 @@ int wmain(int argumentCount, wchar_t** argumentValues) {
     }
     if (command == L"scroll") {
         return RunScroll(arguments);
+    }
+    if (command == L"mcp" && arguments.size() == 1) {
+        return mcp::RunServer();
     }
     if (command == L"tree") {
         return RunTree(arguments);

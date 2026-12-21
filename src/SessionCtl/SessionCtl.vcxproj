@@ -58,7 +58,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>winhttp.lib;shell32.lib;ole32.lib;oleaut32.lib;taskschd.lib;secur32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>winhttp.lib;shell32.lib;ole32.lib;oleaut32.lib;taskschd.lib;secur32.lib;crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
@@ -85,11 +85,18 @@
     <ClCompile Include="..\Shared\AgentInstaller.cpp" />
     <ClCompile Include="..\Shared\AgentClient.cpp" />
     <ClCompile Include="..\Shared\AgentEndpoint.cpp" />
+    <ClCompile Include="Json.cpp" />
+    <ClCompile Include="McpServer.cpp" />
+    <ClCompile Include="McpTools.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AgentClient.h" />
     <ClInclude Include="AgentEndpoint.h" />
+    <ClInclude Include="Json.h" />
+    <ClInclude Include="McpServer.h" />
+    <ClInclude Include="McpTools.h" />
+    <ClInclude Include="Query.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
