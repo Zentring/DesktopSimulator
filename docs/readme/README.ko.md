@@ -109,6 +109,7 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 | 📷 | 바탕 화면에 스크린샷 저장 |
 
 - RDP 창에 포커스가 있는 동안 Windows 키와 `Alt+Tab`은 세션으로 바로 전달됩니다.
+- **언어**는 Windows 설정의 표시 언어 순서를 따라 지원되는 첫 번째 언어를 사용하며, 없으면 영어를 사용합니다. `--lang=<태그>`로 직접 지정할 수 있습니다: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T**는 터치 모드를 강제로 끕니다. RDP 컨트롤에 포커스가 있으면 키 입력이 세션으로 들어가므로, 이 탈출용 단축키는 시뮬레이터가 직접 가로챕니다.
 - 창을 닫으면 연결만 끊어집니다. Child Session은 로그아웃되지 않으며, 다음 연결 때까지 프로그램과 상태가 유지됩니다.
 - 세션 안에서 로그아웃하면 시뮬레이터가 닫힙니다.

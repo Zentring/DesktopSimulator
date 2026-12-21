@@ -30,7 +30,6 @@ consteval TextTable MakeTextTable(std::initializer_list<TextEntry> entries) {
 
 constexpr TextTable kEnglish = MakeTextTable({
     {TextId::StatusConnecting, L"Connecting"},
-    {TextId::StatusNotConnected, L"Not connected"},
     {TextId::DisplayPresetFormat, L"{:g} in, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Close"},
     {TextId::TooltipMinimize, L"Minimize"},
@@ -41,6 +40,7 @@ constexpr TextTable kEnglish = MakeTextTable({
     {TextId::TooltipResolution, L"Resolution"},
     {TextId::TooltipScreenshot, L"Screenshot"},
     {TextId::ScreenshotFileNamePrefix, L"Screenshot"},
+    {TextId::ScreenshotFailedFormat, L"Cannot save screenshot ({})"},
     {TextId::StatusDisconnectedFormat, L"Disconnected (code {})"},
     {TextId::StatusFatalErrorFormat, L"Connection failed (code {})"},
     {TextId::StatusLogonErrorFormat, L"Sign-in failed (code {})"},
@@ -58,7 +58,6 @@ constexpr TextTable kEnglish = MakeTextTable({
 
 constexpr TextTable kTraditionalChinese = MakeTextTable({
     {TextId::StatusConnecting, L"連線中"},
-    {TextId::StatusNotConnected, L"未連線"},
     {TextId::DisplayPresetFormat, L"{:g} 吋，{} × {}（{}，{}%）"},
     {TextId::TooltipClose, L"關閉"},
     {TextId::TooltipMinimize, L"最小化"},
@@ -69,6 +68,7 @@ constexpr TextTable kTraditionalChinese = MakeTextTable({
     {TextId::TooltipResolution, L"解析度"},
     {TextId::TooltipScreenshot, L"截圖"},
     {TextId::ScreenshotFileNamePrefix, L"截圖"},
+    {TextId::ScreenshotFailedFormat, L"無法儲存截圖（{}）"},
     {TextId::StatusDisconnectedFormat, L"已中斷（代碼 {}）"},
     {TextId::StatusFatalErrorFormat, L"連線失敗（代碼 {}）"},
     {TextId::StatusLogonErrorFormat, L"登入失敗（代碼 {}）"},
@@ -84,7 +84,6 @@ constexpr TextTable kTraditionalChinese = MakeTextTable({
 
 constexpr TextTable kSimplifiedChinese = MakeTextTable({
     {TextId::StatusConnecting, L"连接中"},
-    {TextId::StatusNotConnected, L"未连接"},
     {TextId::DisplayPresetFormat, L"{:g} 英寸，{} × {}（{}，{}%）"},
     {TextId::TooltipClose, L"关闭"},
     {TextId::TooltipMinimize, L"最小化"},
@@ -95,6 +94,7 @@ constexpr TextTable kSimplifiedChinese = MakeTextTable({
     {TextId::TooltipResolution, L"分辨率"},
     {TextId::TooltipScreenshot, L"截图"},
     {TextId::ScreenshotFileNamePrefix, L"截图"},
+    {TextId::ScreenshotFailedFormat, L"无法保存截图（{}）"},
     {TextId::StatusDisconnectedFormat, L"已断开（代码 {}）"},
     {TextId::StatusFatalErrorFormat, L"连接失败（代码 {}）"},
     {TextId::StatusLogonErrorFormat, L"登录失败（代码 {}）"},
@@ -110,7 +110,6 @@ constexpr TextTable kSimplifiedChinese = MakeTextTable({
 
 constexpr TextTable kJapanese = MakeTextTable({
     {TextId::StatusConnecting, L"接続中"},
-    {TextId::StatusNotConnected, L"未接続"},
     {TextId::DisplayPresetFormat, L"{:g} インチ、{} × {}（{}、{}%）"},
     {TextId::TooltipClose, L"閉じる"},
     {TextId::TooltipMinimize, L"最小化"},
@@ -121,6 +120,7 @@ constexpr TextTable kJapanese = MakeTextTable({
     {TextId::TooltipResolution, L"解像度"},
     {TextId::TooltipScreenshot, L"スクリーンショット"},
     {TextId::ScreenshotFileNamePrefix, L"スクリーンショット"},
+    {TextId::ScreenshotFailedFormat, L"スクリーンショットを保存できません（{}）"},
     {TextId::StatusDisconnectedFormat, L"切断済み（コード {}）"},
     {TextId::StatusFatalErrorFormat, L"接続失敗（コード {}）"},
     {TextId::StatusLogonErrorFormat, L"サインイン失敗（コード {}）"},
@@ -138,7 +138,6 @@ constexpr TextTable kJapanese = MakeTextTable({
 
 constexpr TextTable kKorean = MakeTextTable({
     {TextId::StatusConnecting, L"연결 중"},
-    {TextId::StatusNotConnected, L"연결 안 됨"},
     {TextId::DisplayPresetFormat, L"{:g}인치, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"닫기"},
     {TextId::TooltipMinimize, L"최소화"},
@@ -149,6 +148,7 @@ constexpr TextTable kKorean = MakeTextTable({
     {TextId::TooltipResolution, L"해상도"},
     {TextId::TooltipScreenshot, L"스크린샷"},
     {TextId::ScreenshotFileNamePrefix, L"스크린샷"},
+    {TextId::ScreenshotFailedFormat, L"스크린샷을 저장할 수 없습니다 ({})"},
     {TextId::StatusDisconnectedFormat, L"연결 끊김 (코드 {})"},
     {TextId::StatusFatalErrorFormat, L"연결 실패 (코드 {})"},
     {TextId::StatusLogonErrorFormat, L"로그인 실패 (코드 {})"},
@@ -166,7 +166,6 @@ constexpr TextTable kKorean = MakeTextTable({
 
 constexpr TextTable kSpanish = MakeTextTable({
     {TextId::StatusConnecting, L"Conectando"},
-    {TextId::StatusNotConnected, L"Sin conexión"},
     {TextId::DisplayPresetFormat, L"{:g} pulg., {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Cerrar"},
     {TextId::TooltipMinimize, L"Minimizar"},
@@ -177,6 +176,7 @@ constexpr TextTable kSpanish = MakeTextTable({
     {TextId::TooltipResolution, L"Resolución"},
     {TextId::TooltipScreenshot, L"Captura de pantalla"},
     {TextId::ScreenshotFileNamePrefix, L"Captura de pantalla"},
+    {TextId::ScreenshotFailedFormat, L"No se puede guardar la captura de pantalla ({})"},
     {TextId::StatusDisconnectedFormat, L"Desconectado (código {})"},
     {TextId::StatusFatalErrorFormat, L"Error de conexión (código {})"},
     {TextId::StatusLogonErrorFormat, L"Error de inicio de sesión (código {})"},
@@ -195,7 +195,6 @@ constexpr TextTable kSpanish = MakeTextTable({
 
 constexpr TextTable kFrench = MakeTextTable({
     {TextId::StatusConnecting, L"Connexion en cours"},
-    {TextId::StatusNotConnected, L"Non connecté"},
     {TextId::DisplayPresetFormat, L"{:g} po, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Fermer"},
     {TextId::TooltipMinimize, L"Réduire"},
@@ -206,6 +205,7 @@ constexpr TextTable kFrench = MakeTextTable({
     {TextId::TooltipResolution, L"Résolution"},
     {TextId::TooltipScreenshot, L"Capture d'écran"},
     {TextId::ScreenshotFileNamePrefix, L"Capture d'écran"},
+    {TextId::ScreenshotFailedFormat, L"Impossible d'enregistrer la capture d'écran ({})"},
     {TextId::StatusDisconnectedFormat, L"Déconnecté (code {})"},
     {TextId::StatusFatalErrorFormat, L"Échec de la connexion (code {})"},
     {TextId::StatusLogonErrorFormat, L"Échec de l'ouverture de session (code {})"},
@@ -224,7 +224,6 @@ constexpr TextTable kFrench = MakeTextTable({
 
 constexpr TextTable kGerman = MakeTextTable({
     {TextId::StatusConnecting, L"Verbindung wird hergestellt"},
-    {TextId::StatusNotConnected, L"Nicht verbunden"},
     {TextId::DisplayPresetFormat, L"{:g} Zoll, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Schließen"},
     {TextId::TooltipMinimize, L"Minimieren"},
@@ -235,6 +234,7 @@ constexpr TextTable kGerman = MakeTextTable({
     {TextId::TooltipResolution, L"Auflösung"},
     {TextId::TooltipScreenshot, L"Screenshot"},
     {TextId::ScreenshotFileNamePrefix, L"Screenshot"},
+    {TextId::ScreenshotFailedFormat, L"Der Screenshot kann nicht gespeichert werden ({})"},
     {TextId::StatusDisconnectedFormat, L"Getrennt (Code {})"},
     {TextId::StatusFatalErrorFormat, L"Verbindung fehlgeschlagen (Code {})"},
     {TextId::StatusLogonErrorFormat, L"Anmeldung fehlgeschlagen (Code {})"},
@@ -253,7 +253,6 @@ constexpr TextTable kGerman = MakeTextTable({
 
 constexpr TextTable kBrazilianPortuguese = MakeTextTable({
     {TextId::StatusConnecting, L"Conectando"},
-    {TextId::StatusNotConnected, L"Não conectado"},
     {TextId::DisplayPresetFormat, L"{:g} pol., {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Fechar"},
     {TextId::TooltipMinimize, L"Minimizar"},
@@ -264,6 +263,7 @@ constexpr TextTable kBrazilianPortuguese = MakeTextTable({
     {TextId::TooltipResolution, L"Resolução"},
     {TextId::TooltipScreenshot, L"Captura de tela"},
     {TextId::ScreenshotFileNamePrefix, L"Captura de tela"},
+    {TextId::ScreenshotFailedFormat, L"Não foi possível salvar a captura de tela ({})"},
     {TextId::StatusDisconnectedFormat, L"Desconectado (código {})"},
     {TextId::StatusFatalErrorFormat, L"Falha na conexão (código {})"},
     {TextId::StatusLogonErrorFormat, L"Falha no login (código {})"},
@@ -282,7 +282,6 @@ constexpr TextTable kBrazilianPortuguese = MakeTextTable({
 
 constexpr TextTable kRussian = MakeTextTable({
     {TextId::StatusConnecting, L"Подключение"},
-    {TextId::StatusNotConnected, L"Нет подключения"},
     {TextId::DisplayPresetFormat, L"{:g} дюйм., {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Закрыть"},
     {TextId::TooltipMinimize, L"Свернуть"},
@@ -293,6 +292,7 @@ constexpr TextTable kRussian = MakeTextTable({
     {TextId::TooltipResolution, L"Разрешение"},
     {TextId::TooltipScreenshot, L"Снимок экрана"},
     {TextId::ScreenshotFileNamePrefix, L"Снимок экрана"},
+    {TextId::ScreenshotFailedFormat, L"Не удаётся сохранить снимок экрана ({})"},
     {TextId::StatusDisconnectedFormat, L"Отключено (код {})"},
     {TextId::StatusFatalErrorFormat, L"Сбой подключения (код {})"},
     {TextId::StatusLogonErrorFormat, L"Сбой входа (код {})"},

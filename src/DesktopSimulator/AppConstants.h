@@ -13,10 +13,6 @@ inline constexpr wchar_t kListWindowClassName[] = L"DesktopSimulator.List";
 // 滑鼠停在按鈕上多久之後顯示提示
 inline constexpr UINT kTooltipDelayMilliseconds = 500;
 
-// 與 VS 2013 模擬器的預設螢幕尺寸一致
-inline constexpr int kDefaultSessionWidth = 1366;
-inline constexpr int kDefaultSessionHeight = 768;
-
 // RDP 協定要求桌面寬度為偶數，以此遮罩清掉最低位元
 inline constexpr int kEvenWidthMask = ~1;
 

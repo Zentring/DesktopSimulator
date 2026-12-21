@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace simulator {
 
@@ -26,7 +27,6 @@ enum class Language {
 // 畫面上所有會變動的文字。名稱以 Format 結尾的是 std::format 的格式字串
 enum class TextId {
     StatusConnecting,
-    StatusNotConnected,
     DisplayPresetFormat,
     TooltipClose,
     TooltipMinimize,
@@ -37,6 +37,7 @@ enum class TextId {
     TooltipResolution,
     TooltipScreenshot,
     ScreenshotFileNamePrefix,
+    ScreenshotFailedFormat,
     StatusDisconnectedFormat,
     StatusFatalErrorFormat,
     StatusLogonErrorFormat,
@@ -54,7 +55,7 @@ enum class TextId {
 inline constexpr std::size_t kLanguageCount = static_cast<std::size_t>(Language::Count);
 inline constexpr std::size_t kTextCount = static_cast<std::size_t>(TextId::Count);
 
-// 作業系統的顯示語言；不支援的語言回到英文
+// 依 Windows「語言」設定的顯示語言順序，取第一個有支援的；都沒有就用英文
 Language DetectSystemLanguage();
 
 // 命令列的 --lang=<標籤>（例如 --lang=ja、--lang=zh-TW），未指定或無法辨識時回傳空值

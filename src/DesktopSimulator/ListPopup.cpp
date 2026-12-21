@@ -181,6 +181,10 @@ LRESULT ListPopup::HandleMessage(HWND window, UINT message, WPARAM wParam, LPARA
                 Close();
             }
             return 0;
+        case WM_CLOSE:
+            // 預設處理會銷毀視窗，之後清單就再也叫不出來；Alt+F4 只該收起清單
+            Close();
+            return 0;
         case WM_CAPTURECHANGED:
             // 擷取被別的視窗搶走（例如彈出系統對話框）就一併收起
             if (reinterpret_cast<HWND>(lParam) != window) {

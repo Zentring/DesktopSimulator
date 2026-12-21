@@ -109,6 +109,7 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 | 📷 | 截圖到桌面 |
 
 - Win 鍵與 Alt＋Tab 在 RDP 視窗有焦點時直接送進遠端。
+- **語言**依 Windows 設定的顯示語言順序，取第一個有支援的，都沒有則用英文。命令列加 `--lang=<標籤>` 可強制指定：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`。
 - **Ctrl＋Alt＋T**：強制關閉觸控模式。RDP 控制項有焦點時按鍵會被送進遠端，這是模擬器自己攔下的逃生熱鍵。
 - 關閉視窗只會中斷連線，不登出 Child Session，session 內的程式與狀態會保留到下次連線。
 - 在 session 內登出，模擬器會自動結束。

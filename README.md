@@ -109,6 +109,7 @@ On launch the app connects automatically and shows the Windows credential prompt
 | 📷 | Screenshot to the desktop |
 
 - The Windows key and `Alt+Tab` go straight into the session while the RDP window has focus.
+- **Language** follows the preferred display languages in Windows settings, in order, and falls back to English. `--lang=<tag>` overrides it: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** force-disables touch mode. While the RDP control has focus, keystrokes go into the session, so this escape hotkey is intercepted by the simulator itself.
 - Closing the window only disconnects. The Child Session is not signed out, and its programs and state remain until the next connection.
 - Signing out inside the session closes the simulator.

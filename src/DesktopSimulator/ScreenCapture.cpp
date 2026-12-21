@@ -205,7 +205,15 @@ HRESULT SaveWindowToDesktop(HWND source, SIZE outputSize) {
     if (FAILED(result)) {
         return result;
     }
-    return WritePng(capture.get(), BuildUniquePath(desktopFolder));
+    const std::wstring path = BuildUniquePath(desktopFolder);
+    result = WritePng(capture.get(), path);
+    if (FAILED(result)) {
+        // 編碼中途失敗會留下空的或殘缺的檔案；寫入用的資料流已在 WritePng 結束時釋放，可以刪除
+        if (!DeleteFileW(path.c_str()) && GetLastError() != ERROR_FILE_NOT_FOUND) {
+            TraceFailure(L"DeleteFile(partial screenshot)", LastErrorAsHResult());
+        }
+    }
+    return result;
 }
 
 }  // namespace simulator

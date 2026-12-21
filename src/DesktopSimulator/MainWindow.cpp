@@ -393,11 +393,15 @@ void MainWindow::ToggleTopmost() {
 }
 
 void MainWindow::CaptureScreenshot() {
-    // 沒有連線時沒有畫面可截；檔案出現在桌面即是結果，不另外提示。失敗原因已由 Traced 記錄
+    // 沒有連線時沒有畫面可截；成功時檔案出現在桌面即是結果，不另外提示，失敗才說明
     if (!m_rdpHost.IsConnected()) {
         return;
     }
-    SaveWindowToDesktop(m_rdpHost.WindowHandle(), m_profile.SessionSize());
+    const HRESULT result = SaveWindowToDesktop(m_rdpHost.WindowHandle(), m_profile.SessionSize());
+    if (FAILED(result)) {
+        const std::wstring text = FormatText(TextId::ScreenshotFailedFormat, FormatHResult(result));
+        MessageBoxW(m_window, text.c_str(), kMainWindowTitle, MB_OK | MB_ICONWARNING);
+    }
 }
 
 void MainWindow::AttachTouchToSession() {

@@ -109,6 +109,7 @@ Beim Start verbindet sich die App automatisch und zeigt die Windows-Anmeldeauffo
 | 📷 | Screenshot auf den Desktop |
 
 - Die Windows-Taste und `Alt+Tab` gehen direkt in die Sitzung, solange das RDP-Fenster den Fokus hat.
+- **Sprache**: folgt der Reihenfolge der Windows-Anzeigesprachen und nimmt die erste unterstützte, sonst Englisch. Mit `--lang=<Tag>` lässt sie sich erzwingen: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** deaktiviert den Touch-Modus zwangsweise. Solange das RDP-Steuerelement den Fokus hat, gehen Tastenanschläge in die Sitzung; dieses Notfall-Tastenkürzel wird daher vom Simulator selbst abgefangen.
 - Das Schließen des Fensters trennt nur die Verbindung. Die Child Session wird nicht abgemeldet; ihre Programme und ihr Zustand bleiben bis zur nächsten Verbindung erhalten.
 - Das Abmelden innerhalb der Sitzung schließt den Simulator.

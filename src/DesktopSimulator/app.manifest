@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <!-- 提示文字等通用控制項需要 v6；沒宣告時系統載入 v5，TTM_ADDTOOL 會因結構大小不符而失敗 -->
+  <!-- 對話框與 ActiveX 承載的控制項要套用視覺樣式，需要宣告通用控制項 v6 -->
   <dependency>
     <dependentAssembly>
       <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0"

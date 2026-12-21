@@ -109,6 +109,7 @@ Ao iniciar, o aplicativo se conecta automaticamente e exibe o prompt de credenci
 | 📷 | Captura de tela para a área de trabalho |
 
 - A tecla Windows e `Alt+Tab` vão diretamente para a sessão enquanto a janela RDP tem o foco.
+- **Idioma**: segue a ordem dos idiomas de exibição do Windows e usa o primeiro compatível; se nenhum for, inglês. `--lang=<tag>` força um idioma: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** desativa o modo de toque à força. Enquanto o controle RDP tem o foco, as teclas pressionadas vão para a sessão; por isso, esse atalho de escape é interceptado pelo próprio simulador.
 - Fechar a janela apenas desconecta. A Child Session não é encerrada, e seus programas e estado permanecem até a próxima conexão.
 - Encerrar a sessão por dentro dela fecha o simulador.

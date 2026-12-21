@@ -109,6 +109,7 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 | 📷 | 截图到桌面 |
 
 - RDP 窗口取得焦点时，Windows 键与 `Alt+Tab` 会直接送入会话。
+- **语言**依 Windows 设置的显示语言顺序，取第一个受支持的，都没有则使用英文。命令行加 `--lang=<标签>` 可强制指定：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`。
 - **Ctrl+Alt+T** 强制关闭触控模式。RDP 控件取得焦点时，按键会送入会话，因此这个脱离用热键由模拟器自行拦截。
 - 关闭窗口只会断开连接。Child Session 不会注销，其中的程序与状态会保留到下次连接。
 - 在会话内注销会关闭模拟器。

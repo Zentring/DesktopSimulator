@@ -109,6 +109,7 @@ Au lancement, l'application se connecte automatiquement et affiche l'invite d'id
 | 📷 | Capture d'écran vers le bureau |
 
 - La touche Windows et `Alt+Tab` vont directement dans la session lorsque la fenêtre RDP a le focus.
+- **Langue** : suit l'ordre des langues d'affichage de Windows et prend la première prise en charge, sinon l'anglais. `--lang=<balise>` l'impose : `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** désactive de force le mode tactile. Tant que le contrôle RDP a le focus, les frappes vont dans la session ; ce raccourci de secours est donc intercepté par le simulateur lui-même.
 - Fermer la fenêtre ne fait que déconnecter. La Child Session n'est pas fermée, et ses programmes et son état subsistent jusqu'à la connexion suivante.
 - Fermer la session depuis l'intérieur ferme le simulateur.
