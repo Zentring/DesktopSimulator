@@ -6,7 +6,7 @@ DesktopSimulator lets an AI tool see and operate the Child Session without touch
 
 1. Open DesktopSimulator and connect to the Child Session.
 2. Choose the robot icon on the toolbar, then **Install**. This unpacks the tools and registers the agent to start whenever a Child Session signs in.
-3. The panel shows the path of `sessionctl.exe`, usually `C:\Users\<you>\AppData\Local\DesktopSimulator\bin\sessionctl.exe`. Use **Copy path** and substitute it below.
+3. The settings window shows the path of `sessionctl.exe`, usually `C:\Users\<you>\AppData\Local\DesktopSimulator\bin\sessionctl.exe`. Use **Copy path** and substitute it below.
 4. Reconnect the Child Session once, so the agent starts.
 
 The agent only runs inside the Child Session, and only while its window is connected. When it is not, tool calls fail with a message saying so.
@@ -77,6 +77,17 @@ For tasks that should run in an isolated Windows desktop, use the `desktop-simul
 (screenshot, ui_tree, click, type_text, press_keys, drag, scroll). Look with ui_tree or screenshot
 before and after every action, enter text with type_text, and never log out unless asked.
 ```
+
+## Screenshot delivery
+
+By default the `screenshot` tool returns the picture inside the reply, so it goes straight to the model. The **Settings** window (gear or robot button on the toolbar) can switch it to **Saved as file**: the PNG is written to `%LOCALAPPDATA%\DesktopSimulator\screenshots` (the latest 20 are kept) and the reply carries only the path, for the client to open.
+
+Switch only if needed:
+- the client drops or cannot show images that tools return;
+- the client rejects large replies (a 1366 × 768 screenshot is about 3 MB as base64);
+- you want the screenshots kept as a test record.
+
+The change applies to the next screenshot; no restart of the AI tool is needed.
 
 ## Notes
 

@@ -84,6 +84,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\Shared\DataFolder.cpp" />
     <ClCompile Include="AgentConfig.cpp" />
     <ClCompile Include="AgentLog.cpp" />
     <ClCompile Include="AuthToken.cpp" />

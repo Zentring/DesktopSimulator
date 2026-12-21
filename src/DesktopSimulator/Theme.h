@@ -59,6 +59,22 @@ inline constexpr int kDialogButtonSpacingDips = 8;
 inline constexpr int kDialogButtonCornerDips = 8;
 inline constexpr int kDialogFocusRingDips = 2;
 
+// 設定視窗：獨立的長駐視窗，內容是一張張卡片（一個設定一張），超過視窗高度時捲動
+inline constexpr int kSettingsWidthDips = 560;
+inline constexpr int kSettingsPaddingDips = 24;
+inline constexpr int kSettingsTitleHeightDips = 56;
+inline constexpr int kSettingsCardPaddingDips = 16;
+inline constexpr int kSettingsCardCornerDips = 12;
+inline constexpr int kSettingsCardGapDips = 8;
+inline constexpr int kSettingsSectionGapDips = 24;
+inline constexpr int kSettingsTextGapDips = 4;
+inline constexpr int kSettingsActionGapDips = 16;
+inline constexpr int kSettingsCloseSizeDips = 32;
+inline constexpr int kSettingsCloseGlyphDips = 16;
+inline constexpr int kSettingsScrollStepDips = 48;
+inline constexpr int kSettingsScrollbarWidthDips = 4;
+inline constexpr int kSettingsMaxHeightPercent = 85;
+
 // 系統訊息字型的放大倍率：螢幕中央的狀態文字要在縮小的裝置畫面上仍讀得清楚，對話框標題要比內文醒目
 inline constexpr int kStatusFontScalePercent = 170;
 inline constexpr int kDialogHeadingScalePercent = 135;
@@ -75,6 +91,7 @@ inline constexpr wchar_t kGlyphRotateCounterClockwise[] = L"\u21BA";
 inline constexpr wchar_t kGlyphResolution[] = L"\uE9A6";
 inline constexpr wchar_t kGlyphScreenshot[] = L"\uE722";
 inline constexpr wchar_t kGlyphAiAgent[] = L"\uE99A";
+inline constexpr wchar_t kGlyphSettings[] = L"\uE713";
 inline constexpr wchar_t kGlyphCheck[] = L"\uE73E";
 
 inline constexpr COLORREF kBezelColor = RGB(14, 14, 14);
@@ -101,5 +118,8 @@ inline constexpr COLORREF kDialogPrimaryHoverColor = RGB(255, 255, 255);
 inline constexpr COLORREF kDialogPrimaryPressedColor = RGB(190, 190, 190);
 inline constexpr COLORREF kDialogPrimaryTextColor = RGB(20, 20, 20);
 inline constexpr COLORREF kDialogFocusRingColor = RGB(138, 180, 248);
+inline constexpr COLORREF kSettingsCardColor = RGB(48, 48, 48);
+inline constexpr COLORREF kSettingsDescriptionColor = RGB(160, 160, 160);
+inline constexpr COLORREF kSettingsScrollbarColor = RGB(110, 110, 110);
 
 }  // namespace simulator

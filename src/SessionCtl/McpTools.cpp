@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+#include <format>
 #include <initializer_list>
 #include <optional>
 #include <stdexcept>
@@ -9,7 +10,10 @@
 
 #include "AgentClient.h"
 #include "AgentProtocol.h"
+#include "AiSettings.h"
 #include "Query.h"
+#include "ScreenshotStore.h"
+#include "Strings.h"
 
 namespace mcp {
 namespace {
@@ -107,10 +111,6 @@ ToolOutput Text(std::string text) {
     return output;
 }
 
-std::wstring ToWide(const char* ascii) {
-    return std::wstring(ascii, ascii + std::char_traits<char>::length(ascii));
-}
-
 // 對代理程式送一個請求，把回應轉成工具結果
 ToolOutput Perform(const wchar_t* method, const char* path, const Query& query, std::string_view body = {}) {
     agent_client::AgentReply reply;
@@ -142,11 +142,24 @@ void AddOptionalPoint(Query& query, const Arguments& arguments) {
     }
 }
 
+ToolOutput SaveToFile(const std::vector<char>& png) {
+    std::wstring path;
+    const HRESULT result = SaveScreenshot(png, path);
+    if (FAILED(result)) {
+        return Failure(std::format("cannot save the screenshot (0x{:08X}); the user can switch the screenshot setting back to image", static_cast<unsigned long>(result)));
+    }
+    return Text("Screenshot saved as a PNG file; open it to see the screen: " + ToUtf8(path));
+}
+
 ToolOutput Screenshot(const Arguments&) {
     agent_client::AgentReply reply;
     std::string errorMessage;
     if (!agent_client::CallAgent(L"GET", ToWide(kScreenshotPath), {}, reply, errorMessage)) {
         return Failure(errorMessage);
+    }
+    // 設定在模擬器的設定面板改；每次都重讀，改了立刻生效
+    if (ai_settings::ReadScreenshotDelivery() == ai_settings::ScreenshotDelivery::File) {
+        return SaveToFile(reply.body);
     }
     ToolOutput output;
     output.png = std::move(reply.body);
@@ -246,7 +259,8 @@ struct ToolDefinition {
 // 座標都是 Child Session 螢幕的像素，原點在左上角，與 screenshot 和 ui_tree 一致
 const ToolDefinition kTools[] = {
     {"screenshot",
-     "Capture the Child Session screen as a PNG. Take one before acting and after each step to verify the result.",
+     "Capture the Child Session screen. Returned as an image, or as the path of a saved PNG to open when the user has chosen file delivery. "
+     "Take one before acting and after each step to verify the result.",
      R"json({"type":"object","properties":{}})json", ToolKind::ReadOnly, Screenshot},
     {"ui_tree",
      "Outline of the UI controls (UI Automation) in the foreground window, one per line: Type \"name\" id=... @(x,y) WxH, where @(x,y) is the "

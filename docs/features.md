@@ -44,7 +44,7 @@
 | | | |
 | `Help` | 說明 | |
 
-本專案在截圖之後多一顆「AI 操控」按鈕（機器人圖示），開啟安裝與狀態面板，見「AI 操控」一節。原版沒有對應功能。
+本專案在截圖之後多一顆「AI 操控」按鈕（機器人圖示），開啟設定視窗，見「AI 操控」一節。原版沒有對應功能。
 
 ## 觸控操作 [文件]
 
@@ -156,7 +156,7 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 - **主視窗無邊框**（`WS_POPUP`、圓角），外形就是平板本身，按住外框任何地方可拖曳。
 - **Windows 實體鍵**畫在外框上，按下送出左 Windows 鍵。放鍵的那一邊邊框較厚，其餘三邊等寬。旋轉時鍵順時針依序移到下、左、上、右邊，前鏡頭在對邊。
 - **工具列是獨立的小視窗**，貼在外框右側（右側放不下改貼左側），跟著主視窗移動。擁有者是主視窗，所以不佔工作列、跟著最小化；點擊不取得焦點（`WS_EX_NOACTIVATE`）。
-- 因為沒有標題列，工具列自帶「關閉」與「最小化」。其餘按鈕：置頂、單指觸控開關、旋轉、解析度、截圖。
+- 因為沒有標題列，工具列自帶「關閉」與「最小化」。其餘按鈕：置頂、單指觸控開關、旋轉、解析度、截圖、AI 操控、設定。
 - 置頂同時套用到主視窗與工具列視窗。
 - 截圖存成 PNG 到桌面，檔名為「前綴＋時間」，例如 `截圖 yyyy-MM-dd HH.mm.ss.png`；前綴依介面語言而定（英文為 `Screenshot`）。尺寸為工作階段解析度。剪貼簿未與遠端互通，所以不走剪貼簿。儲存失敗會跳出訊息，並刪除已寫了一半的檔案。
 - **截圖限制**：內容取自 RDP 控制項「目前顯示」的像素（`PrintWindow`），再放大到工作階段解析度。視窗縮小顯示時（例如 2560×1440 縮到螢幕放得下），輸出尺寸正確但細節已經在縮小時丟失，不能拿來做像素層級的視覺驗證。控制項沒有提供原始畫面的介面。
@@ -192,7 +192,7 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 - **Home 版不看 `fDenyTSConnections`**：Win11 Home 上該值為 1、Child Session 啟用，照樣連得上；而 Home 的「設定」沒有遠端桌面開關，照樣檢查只會擋住使用者。以 `EditionID` 開頭為 `Core` 辨識 Home，其他版本維持檢查（Pro 的行為未驗證）。
 - Child Session 未啟用時跳出確認對話框，按「啟用」才動手：先在本行程呼叫 `WTSEnableChildSessions`，權限不足（`ERROR_ACCESS_DENIED`）就以 `runas` 帶 `--enable-child-sessions` 重新啟動自己，由提升權限的那個行程完成後離開。UAC 按取消視為拒絕，不顯示錯誤。
 - `OnLogonError` 也傳登入進度通知（負值），不全是錯誤。`-2`（`ARBITRATION_CODE_CONTINUE_LOGON`，「登入繼續進行」）連上既有的 Child Session 時每次都會收到，不能顯示成登入失敗，否則狀態文字會閃一下 [實測：事件順序 `OnConnected` → `OnLogonError -2` → 125 毫秒後 `OnLoginComplete`]。
-- 對話框是自繪的深色版（`Dialog`，確認對話框與 AI 操控面板共用），支援 Ctrl+C 複製全部文字。
+- 對話框是自繪的深色版（`Dialog`）；設定是另一個自繪的獨立視窗（`SettingsWindow`），不阻擋主視窗，支援 Ctrl+C 複製全部文字。
 
 ## AI 操控 [實測]
 
@@ -214,9 +214,9 @@ flowchart LR
 - Child Session 與主機是**同一個使用者帳號**：看得到同一份使用者設定檔與檔案，但看不到擁有者已登入的應用程式。
 - 兩個執行檔內嵌在 `DesktopSimulator.exe`，安裝時才解到 `%LOCALAPPDATA%\DesktopSimulator\bin\`。位置固定，排程工作與外部的 AI 工具才有地方可指。內容不同時以「舊檔改名、新檔就位」替換，因為執行中的 exe 不能覆寫但可以改名。
 
-### 安裝與面板
+### 安裝與設定視窗
 
-- 工具列「AI 操控」開啟自繪的深色面板：登入工作（已安裝／未安裝）、代理程式（執行中的 Session 編號，或未執行）、`sessionctl` 的完整路徑；按鈕為安裝或更新、移除、複製路徑、關閉。
+- 工具列「AI 操控」與「設定」開啟同一個獨立的設定視窗（可拖曳、可捲動、可一直開著）：登入工作（已安裝／未安裝）、代理程式（執行中的 Session 編號，或未執行）、`sessionctl` 的完整路徑、AI 截圖傳送方式；按鈕為安裝或更新、移除、複製路徑、切換傳送方式。視窗重新被啟用與每次動作後都重讀實際狀態，「AI 操控」按鈕的亮燈跟著同步。內容由 `SettingsContent` 組成、`SettingsWindow` 只負責排版與繪製，之後新增設定類別只需補內容。
 - 「代理程式」一列以實際連線 `/health` 判斷，不看設定檔：代理程式被強制結束時設定檔會留著。
 - 安裝＝解出工具＋註冊工作排程器的「登入時」工作（`DesktopSimulatorSessionAgent`，互動式權杖、最低權限、不限執行時間）。不需要系統管理員權限。同樣的邏輯由 `sessionctl install／uninstall／status` 提供，兩邊共用 `Shared/AgentInstaller`。
 - **為什麼不用啟動資料夾**：啟動資料夾由 Explorer 處理，Explorer 會等系統閒置才執行，新的 Child Session 登入兩分鐘後代理程式仍沒有啟動，連 `HKCU\Run` 的項目也沒跑 [實測]。工作排程器的登入觸發由登入事件直接驅動，與 Explorer 同一秒啟動 [實測]。
@@ -288,7 +288,11 @@ install | uninstall | status
 - **為什麼一份技能包就夠**：Claude Code、Codex CLI、Gemini CLI 的技能都是 `SKILL.md`（`name` 與 `description` 的 frontmatter），沒有用到任何平台專屬的功能；差別只在放的資料夾（`~/.claude/skills`、`~/.codex/skills`、`~/.gemini/skills`）。
 - **自製 JSON 解析器**（`Json.h/.cpp`）：只服務這一個協定，沒有引入外部函式庫；巢狀深度上限 64，代理對（`\uD83D\uDE00`）會合成一個碼點。
 - **協定版本**：用戶端要求的版本在支援清單裡就照它回，否則回最新（2025-11-25）；工具在這些版本之間沒有差異。
-- **截圖大小**：PNG 以 base64 內嵌在一行 JSON 裡，1366×768 約 3 MB；更大的螢幕可能超過部分用戶端的單張影像上限，屆時要改成縮圖或 JPEG。 [實測：VM 上以真實代理程式手送 JSON-RPC 跑過 `initialize`、`session_info`、`screenshot`、`ui_tree`、`click`、錯誤路徑；再用 Claude Code（`claude -p --mcp-config`，SSH 轉發連到 VM 的代理程式）實際呼叫 `session_info`、`ui_tree`、`screenshot`，文字與影像內容都讀得正確。Codex CLI 試跑時撞到帳號用量上限，Gemini CLI 未安裝，這兩個尚未驗證]
+- **截圖傳送方式（工具列「設定」）**：預設把 PNG 以 base64 放進回應的 `image` 內容，直接進入模型的視覺輸入。改成「存成檔案」時，PNG 存到 `%LOCALAPPDATA%\DesktopSimulator\screenshots`（檔名 `shot-日期-時間.png`，只留最近 20 張），回應只帶路徑，由用戶端自己開啟。
+  - **為什麼有兩種**：兩種都能用，MCP 的 `image` 內容型別只有 base64、沒有「檔案路徑」型別，所以預設走前者，少一次工具呼叫，也不必處理暫存檔。模擬器與用戶端在同一台電腦、同一個帳號，檔案系統本來就互通，所以後者同樣可行。
+  - **什麼時候改成檔案**：用戶端丟棄或無法顯示工具回應裡的圖片；用戶端拒收過大的回應（1366×768 的 PNG 約 2.5 MB、base64 後約 3 MB，更大的螢幕更大）；想把截圖留作測試紀錄。
+  - **儲存**：`%LOCALAPPDATA%\DesktopSimulator\settings.ini` 的 `[ai] screenshot=inline｜file`。模擬器與 `sessionctl mcp` 是不同程序，所以存成檔案；每次截圖都重讀，設定視窗改了立刻生效，不必重啟 AI 工具。沒設定、讀不到或值不認得時一律用預設，設定壞掉不該讓截圖用不了。
+  - `sessionctl shot <file>` 不受影響，本來就是存檔。 [實測：VM 上以真實代理程式手送 JSON-RPC 跑過 `initialize`、`session_info`、`screenshot`、`ui_tree`、`click`、錯誤路徑；再用 Claude Code（`claude -p --mcp-config`，SSH 轉發連到 VM 的代理程式）實際呼叫 `session_info`、`ui_tree`、`screenshot`，文字與影像內容都讀得正確。Codex CLI 試跑時撞到帳號用量上限，Gemini CLI 未安裝，這兩個尚未驗證]
 
 ### 已知限制
 
@@ -339,7 +343,7 @@ install | uninstall | status
 1. **骨架**：外殼視窗，用 ATL 承載 RDP 控制項，連到 Child Session。
 2. **螢幕**：解析度、DPI、旋轉、邊框與 Windows 按鈕（已完成）。
 3. **觸控**：滑鼠模式、單指（已完成）；捏合、旋轉、靶心疊加層（擱置，原因見「雙指」一節）。以 `InjectTouchInput` 注入。
-4. **工具列**：置頂、截圖（已完成）；截圖設定、自訂解析度（未做）。
+4. **工具列**：置頂、截圖、設定視窗（已完成；目前只有 AI 操控一類）；自訂解析度（未做）。
 5. **選配**：模擬網路、模擬定位。
 6. **發布**：README（含 9 種語言）、GitHub Actions 建置與 v0.1.0 Release 已完成。
-7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；MCP 伺服器與技能包已完成（已用 Claude Code 驗證，Codex 與 Gemini 未驗證）；UI Automation 控制項大綱（`tree`）已完成；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。
+7. **AI 操控**：代理程式、`sessionctl`、內嵌與設定視窗已完成；MCP 伺服器與技能包已完成（已用 Claude Code 驗證，Codex 與 Gemini 未驗證）；UI Automation 控制項大綱（`tree`）已完成；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。

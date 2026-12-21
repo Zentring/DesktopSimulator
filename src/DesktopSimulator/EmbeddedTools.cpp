@@ -1,19 +1,18 @@
 #include "EmbeddedTools.h"
 
-#include <shlobj.h>
-
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 
 #include "AgentProtocol.h"
+#include "DataFolder.h"
 #include "ErrorText.h"
 #include "Resource.h"
 
 namespace simulator {
 namespace {
 
-constexpr wchar_t kToolsFolderName[] = L"DesktopSimulator\\bin";
+constexpr wchar_t kToolsFolderName[] = L"bin";
 constexpr wchar_t kControlExecutableName[] = L"sessionctl.exe";
 constexpr wchar_t kStagingSuffix[] = L".new";
 constexpr wchar_t kReplacedSuffix[] = L".old";
@@ -98,14 +97,12 @@ HRESULT ExtractOne(const std::filesystem::path& folder, const EmbeddedFile& file
 }
 
 HRESULT ResolveToolsFolder(std::wstring& folder) {
-    PWSTR localAppData = nullptr;
-    const HRESULT result = SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &localAppData);
-    if (FAILED(result)) {
-        return Traced(result, L"SHGetKnownFolderPath");
+    std::wstring dataFolder;
+    const HRESULT result = Traced(app_data::ResolveDataFolder(dataFolder, false), L"ResolveDataFolder");
+    if (SUCCEEDED(result)) {
+        folder = (std::filesystem::path(dataFolder) / kToolsFolderName).wstring();
     }
-    folder = (std::filesystem::path(localAppData) / kToolsFolderName).wstring();
-    CoTaskMemFree(localAppData);
-    return S_OK;
+    return result;
 }
 
 }  // namespace

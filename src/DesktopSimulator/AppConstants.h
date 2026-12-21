@@ -12,6 +12,7 @@ inline constexpr wchar_t kToolbarWindowClassName[] = L"DesktopSimulator.Toolbar"
 inline constexpr wchar_t kTooltipWindowClassName[] = L"DesktopSimulator.Tooltip";
 inline constexpr wchar_t kListWindowClassName[] = L"DesktopSimulator.List";
 inline constexpr wchar_t kDialogWindowClassName[] = L"DesktopSimulator.Dialog";
+inline constexpr wchar_t kSettingsWindowClassName[] = L"DesktopSimulator.Settings";
 
 // GetKeyState 回傳值的最高位元：按鍵目前是否按住
 inline constexpr SHORT kKeyDownMask = static_cast<SHORT>(0x8000);

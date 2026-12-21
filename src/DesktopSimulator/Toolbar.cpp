@@ -33,8 +33,9 @@ constexpr ButtonSpec kButtonSpecs[] = {
     {ToolbarCommand::Resolution, kGlyphResolution, GlyphFont::Icons, TextId::TooltipResolution, true},
     {ToolbarCommand::Screenshot, kGlyphScreenshot, GlyphFont::Icons, TextId::TooltipScreenshot, true},
     {ToolbarCommand::AiAgent, kGlyphAiAgent, GlyphFont::Icons, TextId::TooltipAiAgent, true},
+    {ToolbarCommand::Settings, kGlyphSettings, GlyphFont::Icons, TextId::TooltipSettings, false},
 };
-static_assert(std::size(kButtonSpecs) == 9, "Toolbar::kButtonCount must match the button table");
+static_assert(std::size(kButtonSpecs) == 10, "Toolbar::kButtonCount must match the button table");
 
 // 由上到下逐顆走過按鈕，給出每一顆的上緣；Layout 與 PreferredHeight 共用同一套排法
 template <typename Visit>

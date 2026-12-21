@@ -69,6 +69,15 @@ enum class TextId {
     AiAgentActionRemove,
     AiAgentActionCopyPath,
     AiAgentFailedFormat,
+    TooltipSettings,
+    SettingsRowScreenshot,
+    SettingsRowFolder,
+    SettingsScreenshotInline,
+    SettingsScreenshotFile,
+    SettingsScreenshotBody,
+    SettingsActionUseFile,
+    SettingsActionUseInline,
+    SettingsFailedFormat,
     Count,
 };
 

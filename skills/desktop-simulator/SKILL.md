@@ -28,7 +28,7 @@ Prefer the MCP tools (server `desktop-simulator`). If they are not connected but
 
 1. Look: `ui_tree` for named controls and their click centers `@(x,y)`; `screenshot` for anything drawn rather than exposed as controls (canvases, games, custom UI) and to confirm results.
 2. Act with one tool call.
-3. Look again before the next step. Windows and menus take a moment to appear, so if the screenshot looks unchanged, look once more before repeating the action.
+3. Look again before the next step. If `screenshot` returns a file path instead of an image (the user chose file delivery), open that PNG to see the screen. Windows and menus take a moment to appear, so if the screenshot looks unchanged, look once more before repeating the action.
 
 Coordinates are pixels of the Child Session screen with the origin at the top left. They are not the host's pixels and not the pixels of the DesktopSimulator window.
 

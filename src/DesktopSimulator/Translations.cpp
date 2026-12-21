@@ -71,6 +71,15 @@ constexpr TextTable kEnglish = MakeTextTable({
     {TextId::AiAgentNotRunning, L"Not running"},
     {TextId::AiAgentActionUpdate, L"Update"},
     {TextId::AiAgentActionCopyPath, L"Copy path"},
+    {TextId::TooltipSettings, L"Settings"},
+    {TextId::SettingsRowScreenshot, L"AI screenshots"},
+    {TextId::SettingsRowFolder, L"Folder"},
+    {TextId::SettingsScreenshotInline, L"Image in reply"},
+    {TextId::SettingsScreenshotFile, L"Saved as file"},
+    {TextId::SettingsScreenshotBody, L"MCP clients (Claude, Codex, Gemini) get screenshots from AI control in one of two ways.\n\nImage in reply: the picture is sent inside the tool reply and goes straight to the model. One call fewer; works for most clients.\n\nSaved as file: the PNG is saved and only its path is returned, so the client has to open it. Choose this when a client drops or cannot show images in tool replies, rejects large replies (about 3 MB at 1366 × 768), or when you want the screenshots kept as a test record. The latest 20 are kept."},
+    {TextId::SettingsActionUseFile, L"Save as file"},
+    {TextId::SettingsActionUseInline, L"Use image in reply"},
+    {TextId::SettingsFailedFormat, L"Cannot save the setting ({})"},
 });
 
 constexpr TextTable kTraditionalChinese = MakeTextTable({
@@ -115,6 +124,15 @@ constexpr TextTable kTraditionalChinese = MakeTextTable({
     {TextId::AiAgentNotRunning, L"未執行"},
     {TextId::AiAgentActionUpdate, L"更新"},
     {TextId::AiAgentActionCopyPath, L"複製路徑"},
+    {TextId::TooltipSettings, L"設定"},
+    {TextId::SettingsRowScreenshot, L"AI 截圖"},
+    {TextId::SettingsRowFolder, L"資料夾"},
+    {TextId::SettingsScreenshotInline, L"內嵌影像"},
+    {TextId::SettingsScreenshotFile, L"存成檔案"},
+    {TextId::SettingsScreenshotBody, L"MCP 用戶端（Claude、Codex、Gemini）取得 AI 操控截圖的方式有兩種。\n\n內嵌影像：圖片放在工具回應裡，直接進入模型的視覺輸入，少一次呼叫，多數用戶端適用。\n\n存成檔案：PNG 存檔，回應只帶路徑，由用戶端自行開啟。用戶端不顯示或丟棄工具回應裡的圖片、拒收過大的回應（1366 × 768 約 3 MB），或想把截圖留作測試紀錄時選這個。最近 20 張會保留。"},
+    {TextId::SettingsActionUseFile, L"改存成檔案"},
+    {TextId::SettingsActionUseInline, L"改用內嵌影像"},
+    {TextId::SettingsFailedFormat, L"無法儲存設定（{}）"},
 });
 
 constexpr TextTable kSimplifiedChinese = MakeTextTable({
@@ -159,6 +177,15 @@ constexpr TextTable kSimplifiedChinese = MakeTextTable({
     {TextId::AiAgentNotRunning, L"未运行"},
     {TextId::AiAgentActionUpdate, L"更新"},
     {TextId::AiAgentActionCopyPath, L"复制路径"},
+    {TextId::TooltipSettings, L"设置"},
+    {TextId::SettingsRowScreenshot, L"AI 截图"},
+    {TextId::SettingsRowFolder, L"文件夹"},
+    {TextId::SettingsScreenshotInline, L"内嵌图像"},
+    {TextId::SettingsScreenshotFile, L"存为文件"},
+    {TextId::SettingsScreenshotBody, L"MCP 客户端（Claude、Codex、Gemini）获取 AI 操控截图的方式有两种。\n\n内嵌图像：图片放在工具回复里，直接进入模型的视觉输入，少一次调用，多数客户端适用。\n\n存为文件：PNG 存档，回复只带路径，由客户端自行打开。客户端不显示或丢弃工具回复里的图片、拒收过大的回复（1366 × 768 约 3 MB），或想把截图留作测试记录时选这个。最近 20 张会保留。"},
+    {TextId::SettingsActionUseFile, L"改为存为文件"},
+    {TextId::SettingsActionUseInline, L"改用内嵌图像"},
+    {TextId::SettingsFailedFormat, L"无法保存设置（{}）"},
 });
 
 constexpr TextTable kJapanese = MakeTextTable({
@@ -204,6 +231,15 @@ constexpr TextTable kJapanese = MakeTextTable({
     {TextId::AiAgentNotRunning, L"停止中"},
     {TextId::AiAgentActionUpdate, L"更新"},
     {TextId::AiAgentActionCopyPath, L"パスをコピー"},
+    {TextId::TooltipSettings, L"設定"},
+    {TextId::SettingsRowScreenshot, L"AI のスクリーンショット"},
+    {TextId::SettingsRowFolder, L"フォルダー"},
+    {TextId::SettingsScreenshotInline, L"埋め込み画像"},
+    {TextId::SettingsScreenshotFile, L"ファイル保存"},
+    {TextId::SettingsScreenshotBody, L"MCP クライアント（Claude、Codex、Gemini）が AI 操作のスクリーンショットを受け取る方法は 2 つあります。\n\n埋め込み画像: 画像をツールの応答に含め、モデルの視覚入力へ直接渡します。呼び出しが 1 回減り、ほとんどのクライアントで使えます。\n\nファイル保存: PNG を保存し、応答にはパスだけを返します。クライアントが自分でファイルを開きます。ツールの応答内の画像を表示できない、または破棄するクライアント、大きな応答（1366 × 768 で約 3 MB）を受け付けないクライアント、スクリーンショットをテスト記録として残したい場合に選びます。最新の 20 枚を保持します。"},
+    {TextId::SettingsActionUseFile, L"ファイル保存に切り替え"},
+    {TextId::SettingsActionUseInline, L"埋め込み画像に切り替え"},
+    {TextId::SettingsFailedFormat, L"設定を保存できません（{}）"},
 });
 
 constexpr TextTable kKorean = MakeTextTable({
@@ -249,6 +285,15 @@ constexpr TextTable kKorean = MakeTextTable({
     {TextId::AiAgentNotRunning, L"실행 안 됨"},
     {TextId::AiAgentActionUpdate, L"업데이트"},
     {TextId::AiAgentActionCopyPath, L"경로 복사"},
+    {TextId::TooltipSettings, L"설정"},
+    {TextId::SettingsRowScreenshot, L"AI 스크린샷"},
+    {TextId::SettingsRowFolder, L"폴더"},
+    {TextId::SettingsScreenshotInline, L"이미지 포함"},
+    {TextId::SettingsScreenshotFile, L"파일로 저장"},
+    {TextId::SettingsScreenshotBody, L"MCP 클라이언트(Claude, Codex, Gemini)가 AI 제어 스크린샷을 받는 방법은 두 가지입니다.\n\n이미지 포함: 도구 응답에 그림을 담아 모델의 시각 입력으로 바로 전달합니다. 호출이 한 번 줄고 대부분의 클라이언트에서 동작합니다.\n\n파일로 저장: PNG를 저장하고 응답에는 경로만 담으며, 클라이언트가 직접 파일을 엽니다. 클라이언트가 도구 응답의 이미지를 표시하지 못하거나 버리는 경우, 큰 응답(1366 × 768에서 약 3 MB)을 거부하는 경우, 스크린샷을 테스트 기록으로 남기고 싶을 때 선택합니다. 최근 20장을 보관합니다."},
+    {TextId::SettingsActionUseFile, L"파일로 전환"},
+    {TextId::SettingsActionUseInline, L"이미지 포함으로 전환"},
+    {TextId::SettingsFailedFormat, L"설정을 저장할 수 없습니다({})"},
 });
 
 constexpr TextTable kSpanish = MakeTextTable({
@@ -295,6 +340,15 @@ constexpr TextTable kSpanish = MakeTextTable({
     {TextId::AiAgentNotRunning, L"Detenido"},
     {TextId::AiAgentActionUpdate, L"Actualizar"},
     {TextId::AiAgentActionCopyPath, L"Copiar ruta"},
+    {TextId::TooltipSettings, L"Configuración"},
+    {TextId::SettingsRowScreenshot, L"Capturas de IA"},
+    {TextId::SettingsRowFolder, L"Carpeta"},
+    {TextId::SettingsScreenshotInline, L"Imagen en la respuesta"},
+    {TextId::SettingsScreenshotFile, L"Guardada como archivo"},
+    {TextId::SettingsScreenshotBody, L"Los clientes MCP (Claude, Codex, Gemini) reciben las capturas del control por IA de dos formas.\n\nImagen en la respuesta: la imagen va dentro de la respuesta de la herramienta y llega directa a la entrada visual del modelo. Una llamada menos; sirve para casi todos los clientes.\n\nGuardada como archivo: el PNG se guarda y solo se devuelve su ruta, así que el cliente tiene que abrirlo. Elíjalo si un cliente descarta o no puede mostrar las imágenes de las respuestas, rechaza respuestas grandes (unos 3 MB a 1366 × 768) o si quiere conservar las capturas como registro de pruebas. Se conservan las últimas 20."},
+    {TextId::SettingsActionUseFile, L"Guardar como archivo"},
+    {TextId::SettingsActionUseInline, L"Usar imagen en la respuesta"},
+    {TextId::SettingsFailedFormat, L"No se puede guardar la configuración ({})"},
 });
 
 constexpr TextTable kFrench = MakeTextTable({
@@ -341,6 +395,15 @@ constexpr TextTable kFrench = MakeTextTable({
     {TextId::AiAgentNotRunning, L"Arrêté"},
     {TextId::AiAgentActionUpdate, L"Mettre à jour"},
     {TextId::AiAgentActionCopyPath, L"Copier le chemin"},
+    {TextId::TooltipSettings, L"Paramètres"},
+    {TextId::SettingsRowScreenshot, L"Captures IA"},
+    {TextId::SettingsRowFolder, L"Dossier"},
+    {TextId::SettingsScreenshotInline, L"Image dans la réponse"},
+    {TextId::SettingsScreenshotFile, L"Enregistrée en fichier"},
+    {TextId::SettingsScreenshotBody, L"Les clients MCP (Claude, Codex, Gemini) reçoivent les captures du contrôle par IA de deux façons.\n\nImage dans la réponse : l’image est incluse dans la réponse de l’outil et arrive directement dans l’entrée visuelle du modèle. Un appel de moins ; convient à presque tous les clients.\n\nEnregistrée en fichier : le PNG est enregistré et seul son chemin est renvoyé ; le client doit l’ouvrir. À choisir si un client ignore ou ne sait pas afficher les images des réponses d’outil, refuse les grosses réponses (environ 3 Mo en 1366 × 768), ou si vous voulez garder les captures comme trace de test. Les 20 dernières sont conservées."},
+    {TextId::SettingsActionUseFile, L"Enregistrer en fichier"},
+    {TextId::SettingsActionUseInline, L"Utiliser l’image dans la réponse"},
+    {TextId::SettingsFailedFormat, L"Impossible d’enregistrer le paramètre ({})"},
 });
 
 constexpr TextTable kGerman = MakeTextTable({
@@ -387,6 +450,15 @@ constexpr TextTable kGerman = MakeTextTable({
     {TextId::AiAgentNotRunning, L"Läuft nicht"},
     {TextId::AiAgentActionUpdate, L"Aktualisieren"},
     {TextId::AiAgentActionCopyPath, L"Pfad kopieren"},
+    {TextId::TooltipSettings, L"Einstellungen"},
+    {TextId::SettingsRowScreenshot, L"KI-Screenshots"},
+    {TextId::SettingsRowFolder, L"Ordner"},
+    {TextId::SettingsScreenshotInline, L"Bild in der Antwort"},
+    {TextId::SettingsScreenshotFile, L"Als Datei gespeichert"},
+    {TextId::SettingsScreenshotBody, L"MCP-Clients (Claude, Codex, Gemini) erhalten die Screenshots der KI-Steuerung auf zwei Wegen.\n\nBild in der Antwort: Das Bild steckt in der Tool-Antwort und geht direkt in die visuelle Eingabe des Modells. Ein Aufruf weniger; passt für die meisten Clients.\n\nAls Datei gespeichert: Das PNG wird gespeichert und nur der Pfad zurückgegeben, der Client muss es selbst öffnen. Wählen Sie das, wenn ein Client Bilder in Tool-Antworten verwirft oder nicht anzeigen kann, große Antworten ablehnt (etwa 3 MB bei 1366 × 768) oder wenn Sie die Screenshots als Testprotokoll behalten möchten. Die letzten 20 bleiben erhalten."},
+    {TextId::SettingsActionUseFile, L"Als Datei speichern"},
+    {TextId::SettingsActionUseInline, L"Bild in der Antwort verwenden"},
+    {TextId::SettingsFailedFormat, L"Einstellung kann nicht gespeichert werden ({})"},
 });
 
 constexpr TextTable kBrazilianPortuguese = MakeTextTable({
@@ -433,6 +505,15 @@ constexpr TextTable kBrazilianPortuguese = MakeTextTable({
     {TextId::AiAgentNotRunning, L"Parado"},
     {TextId::AiAgentActionUpdate, L"Atualizar"},
     {TextId::AiAgentActionCopyPath, L"Copiar caminho"},
+    {TextId::TooltipSettings, L"Configurações"},
+    {TextId::SettingsRowScreenshot, L"Capturas de IA"},
+    {TextId::SettingsRowFolder, L"Pasta"},
+    {TextId::SettingsScreenshotInline, L"Imagem na resposta"},
+    {TextId::SettingsScreenshotFile, L"Salva como arquivo"},
+    {TextId::SettingsScreenshotBody, L"Os clientes MCP (Claude, Codex, Gemini) recebem as capturas do controle por IA de duas formas.\n\nImagem na resposta: a imagem vai dentro da resposta da ferramenta e chega direto à entrada visual do modelo. Uma chamada a menos; funciona na maioria dos clientes.\n\nSalva como arquivo: o PNG é salvo e só o caminho é devolvido, então o cliente precisa abri-lo. Escolha isso se um cliente descarta ou não consegue exibir imagens nas respostas de ferramentas, recusa respostas grandes (cerca de 3 MB em 1366 × 768) ou se você quer guardar as capturas como registro de teste. As últimas 20 são mantidas."},
+    {TextId::SettingsActionUseFile, L"Salvar como arquivo"},
+    {TextId::SettingsActionUseInline, L"Usar imagem na resposta"},
+    {TextId::SettingsFailedFormat, L"Não foi possível salvar a configuração ({})"},
 });
 
 constexpr TextTable kRussian = MakeTextTable({
@@ -478,6 +559,15 @@ constexpr TextTable kRussian = MakeTextTable({
     {TextId::AiAgentNotRunning, L"Не запущен"},
     {TextId::AiAgentActionUpdate, L"Обновить"},
     {TextId::AiAgentActionCopyPath, L"Копировать путь"},
+    {TextId::TooltipSettings, L"Настройки"},
+    {TextId::SettingsRowScreenshot, L"Снимки экрана ИИ"},
+    {TextId::SettingsRowFolder, L"Папка"},
+    {TextId::SettingsScreenshotInline, L"Изображение в ответе"},
+    {TextId::SettingsScreenshotFile, L"Сохранено в файл"},
+    {TextId::SettingsScreenshotBody, L"Клиенты MCP (Claude, Codex, Gemini) получают снимки экрана от управления ИИ двумя способами.\n\nИзображение в ответе: картинка передаётся в ответе инструмента и сразу попадает во входные данные модели. На один вызов меньше; подходит большинству клиентов.\n\nСохранено в файл: PNG сохраняется, а в ответе возвращается только путь, и клиент открывает файл сам. Выбирайте этот способ, если клиент отбрасывает или не может показать изображения из ответов инструментов, отклоняет большие ответы (около 3 МБ при 1366 × 768) или если снимки нужно сохранить как журнал тестов. Хранятся последние 20."},
+    {TextId::SettingsActionUseFile, L"Сохранять в файл"},
+    {TextId::SettingsActionUseInline, L"Вернуть изображение в ответе"},
+    {TextId::SettingsFailedFormat, L"Не удалось сохранить настройку ({})"},
 });
 
 // 順序與 Language 列舉相同

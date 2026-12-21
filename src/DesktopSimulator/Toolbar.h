@@ -26,6 +26,7 @@ enum class ToolbarCommand {
     Resolution,
     Screenshot,
     AiAgent,
+    Settings,
 };
 
 // 直式按鈕列：自行繪製、命中測試與提示文字。座標都在 owner 視窗的用戶區內
@@ -60,7 +61,7 @@ public:
     void SetToggled(ToolbarCommand command, bool toggled);
 
 private:
-    static constexpr std::size_t kButtonCount = 9;
+    static constexpr std::size_t kButtonCount = 10;
 
     std::optional<std::size_t> HitTest(POINT position) const;
     void PaintButton(HDC deviceContext, std::size_t index) const;

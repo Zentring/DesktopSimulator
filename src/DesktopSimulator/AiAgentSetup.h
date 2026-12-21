@@ -2,13 +2,25 @@
 
 #include <windows.h>
 
+#include <optional>
+
 namespace simulator {
+
+struct AiAgentState {
+    bool taskInstalled = false;
+    // 代理程式所在的 Session 編號；沒在跑時為空值
+    std::optional<int> runningSession;
+};
 
 // 登入時啟動 SessionAgent 的排程工作是否已安裝；查不到時視為未安裝，原因已記錄
 bool IsAiAgentInstalled();
 
-// 顯示 AI 操控面板：目前狀態，以及安裝、更新、移除、複製 sessionctl 路徑。
-// 安裝與移除後面板會重新開啟顯示新狀態，直到使用者關閉
-void ShowAiAgentPanel(HWND owner);
+// 排程工作是否已安裝，以及代理程式是否真的在回應
+AiAgentState ReadAiAgentState();
+
+// 安裝或更新：解出內嵌的工具並註冊登入工作
+HRESULT InstallAiAgent();
+
+HRESULT RemoveAiAgent();
 
 }  // namespace simulator

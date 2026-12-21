@@ -100,6 +100,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Shared\AiSettings.cpp" />
+    <ClCompile Include="..\Shared\DataFolder.cpp" />
     <ClCompile Include="..\Shared\AgentInstaller.cpp" />
     <ClCompile Include="..\Shared\AgentClient.cpp" />
     <ClCompile Include="..\Shared\AgentEndpoint.cpp" />
@@ -122,6 +124,8 @@
     <ClCompile Include="MainWindow.cpp" />
     <ClCompile Include="Prerequisites.cpp" />
     <ClCompile Include="ScreenCapture.cpp" />
+    <ClCompile Include="SettingsContent.cpp" />
+    <ClCompile Include="SettingsWindow.cpp" />
     <ClCompile Include="RdpEventSink.cpp" />
     <ClCompile Include="RdpHost.cpp" />
   </ItemGroup>
@@ -149,6 +153,9 @@
     <ClInclude Include="Dialog.h" />
     <ClInclude Include="Prerequisites.h" />
     <ClInclude Include="ScreenCapture.h" />
+    <ClInclude Include="SettingsContent.h" />
+    <ClInclude Include="SettingsWindow.h" />
+    <ClInclude Include="DrawHelpers.h" />
     <ClInclude Include="RdpEventSink.h" />
     <ClInclude Include="RdpHost.h" />
     <ClInclude Include="RdpImport.h" />

@@ -10,6 +10,7 @@
 #include "ListPopup.h"
 #include "RdpHost.h"
 #include "RdpSessionObserver.h"
+#include "SettingsWindow.h"
 #include "ToolbarWindow.h"
 #include "TouchController.h"
 #include "WindowThunk.h"
@@ -60,7 +61,7 @@ private:
     void ToggleTouch();
     void ToggleTopmost();
     void CaptureScreenshot();
-    void ShowAiAgent();
+    void ShowSettings();
     void PaintStatus(HDC deviceContext, const RECT& screen) const;
     void InvalidateWindowsButton();
 
@@ -84,6 +85,7 @@ private:
     WindowsButtonState m_windowsButton;
     DisplayProfile m_profile;
     ToolbarWindow m_toolbarWindow;
+    SettingsWindow m_settingsWindow;
     ListPopup m_resolutionList;
     TouchController m_touch;
     RdpHost m_rdpHost;

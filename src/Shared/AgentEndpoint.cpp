@@ -2,31 +2,23 @@
 
 #include <windows.h>
 
-#include <shlobj.h>
-
 #include <charconv>
 #include <fstream>
-#include <memory>
 #include <sstream>
 #include <string_view>
 
 #include "AgentProtocol.h"
+#include "DataFolder.h"
 
 namespace agent_client {
 namespace {
 
-struct ShellStringDeleter {
-    void operator()(wchar_t* text) const { CoTaskMemFree(text); }
-};
-
 bool ResolveConfigPath(std::wstring& path) {
-    wchar_t* rawPath = nullptr;
-    const HRESULT result = SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &rawPath);
-    const std::unique_ptr<wchar_t, ShellStringDeleter> folder(rawPath);
-    if (FAILED(result)) {
+    std::wstring folder;
+    if (FAILED(app_data::ResolveDataFolder(folder, false))) {
         return false;
     }
-    path = std::wstring(folder.get()) + L"\\" + agent_protocol::kConfigFolderName + L"\\" + agent_protocol::kConfigFileName;
+    path = folder + L"\\" + agent_protocol::kConfigFileName;
     return true;
 }
 

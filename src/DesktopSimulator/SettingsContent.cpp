@@ -1,0 +1,119 @@
+#include "SettingsContent.h"
+
+#include <string>
+
+#include "AiAgentSetup.h"
+#include "AiSettings.h"
+#include "AppConstants.h"
+#include "Clipboard.h"
+#include "EmbeddedTools.h"
+#include "ErrorText.h"
+#include "Localization.h"
+
+namespace simulator {
+namespace {
+
+using ai_settings::ScreenshotDelivery;
+
+void ShowFailure(HWND owner, TextId format, HRESULT result) {
+    const std::wstring text = FormatText(format, FormatHResult(result));
+    MessageBoxW(owner, text.c_str(), kMainWindowTitle, MB_OK | MB_ICONWARNING);
+}
+
+// 動作失敗時說明原因；成功不提示，結果已直接顯示在卡片上
+SettingsAction AiAgentAction(HWND owner, TextId label, bool primary, HRESULT (*perform)()) {
+    return SettingsAction{Text(label), primary, [owner, perform] {
+                              const HRESULT result = perform();
+                              if (FAILED(result)) {
+                                  ShowFailure(owner, TextId::AiAgentFailedFormat, result);
+                              }
+                          }};
+}
+
+SettingsRow BuildTaskRow(HWND owner, const AiAgentState& state) {
+    SettingsRow row;
+    row.label = Text(TextId::AiAgentRowTask);
+    row.value = Text(state.taskInstalled ? TextId::AiAgentInstalled : TextId::AiAgentNotInstalled);
+    if (state.taskInstalled) {
+        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionUpdate, true, InstallAiAgent));
+        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionRemove, false, RemoveAiAgent));
+    } else {
+        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionInstall, true, InstallAiAgent));
+    }
+    return row;
+}
+
+SettingsRow BuildAgentRow(const AiAgentState& state) {
+    SettingsRow row;
+    row.label = Text(TextId::AiAgentRowAgent);
+    row.value = state.runningSession ? FormatText(TextId::AiAgentRunningFormat, *state.runningSession)
+                                     : std::wstring(Text(TextId::AiAgentNotRunning));
+    return row;
+}
+
+std::optional<SettingsRow> BuildToolsRow(HWND owner) {
+    ExtractedTools tools;
+    if (FAILED(ResolveToolPaths(tools))) {
+        return std::nullopt;
+    }
+    SettingsRow row;
+    row.label = Text(TextId::AiAgentRowTools);
+    row.value = tools.controlPath;
+    const std::wstring path = tools.controlPath;
+    row.actions.push_back(SettingsAction{Text(TextId::AiAgentActionCopyPath), false, [owner, path] { CopyTextToClipboard(owner, path); }});
+    return row;
+}
+
+SettingsRow BuildScreenshotRow(HWND owner, ScreenshotDelivery current) {
+    const bool isFile = current == ScreenshotDelivery::File;
+    const ScreenshotDelivery other = isFile ? ScreenshotDelivery::Inline : ScreenshotDelivery::File;
+    SettingsRow row;
+    row.label = Text(TextId::SettingsRowScreenshot);
+    row.value = Text(isFile ? TextId::SettingsScreenshotFile : TextId::SettingsScreenshotInline);
+    row.description = Text(TextId::SettingsScreenshotBody);
+    row.actions.push_back(SettingsAction{Text(isFile ? TextId::SettingsActionUseInline : TextId::SettingsActionUseFile), false,
+                                         [owner, other] {
+                                             const HRESULT result = ai_settings::WriteScreenshotDelivery(other);
+                                             if (FAILED(result)) {
+                                                 TraceFailure(L"WriteScreenshotDelivery", result);
+                                                 ShowFailure(owner, TextId::SettingsFailedFormat, result);
+                                             }
+                                         }});
+    return row;
+}
+
+std::optional<SettingsRow> BuildFolderRow(ScreenshotDelivery current) {
+    std::wstring folder;
+    if (current != ScreenshotDelivery::File || FAILED(ai_settings::ResolveScreenshotFolder(folder, false))) {
+        return std::nullopt;
+    }
+    SettingsRow row;
+    row.label = Text(TextId::SettingsRowFolder);
+    row.value = folder;
+    return row;
+}
+
+}  // namespace
+
+std::vector<SettingsSection> BuildSettingsSections(HWND owner) {
+    const AiAgentState state = ReadAiAgentState();
+    const ScreenshotDelivery delivery = ai_settings::ReadScreenshotDelivery();
+
+    SettingsSection ai;
+    ai.heading = Text(TextId::TooltipAiAgent);
+    ai.intro = Text(TextId::AiAgentInstallBody);
+    ai.rows.push_back(BuildTaskRow(owner, state));
+    ai.rows.push_back(BuildAgentRow(state));
+    if (state.taskInstalled) {
+        if (std::optional<SettingsRow> tools = BuildToolsRow(owner)) {
+            ai.rows.push_back(std::move(*tools));
+        }
+    }
+    ai.rows.push_back(BuildScreenshotRow(owner, delivery));
+    if (std::optional<SettingsRow> folder = BuildFolderRow(delivery)) {
+        ai.rows.push_back(std::move(*folder));
+    }
+    return {std::move(ai)};
+}
+
+}  // namespace simulator

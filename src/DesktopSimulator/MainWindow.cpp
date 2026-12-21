@@ -6,6 +6,7 @@
 #include <format>
 
 #include "AiAgentSetup.h"
+#include "SettingsContent.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
 #include "DoubleBuffer.h"
@@ -192,6 +193,8 @@ LRESULT MainWindow::OnCreate() {
     m_toolbarWindow.Create(GetModuleHandleW(nullptr), m_window,
                            [this](ToolbarCommand command) { ExecuteCommand(command); });
     m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, IsAiAgentInstalled());
+    // 按鈕亮起代表登入工作已安裝；實際狀態以排程器為準，不另外記一份，設定視窗每次重讀後同步
+    m_settingsWindow.SetReloadedHandler([this] { m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, IsAiAgentInstalled()); });
     // 沒有清單只是無法切換解析度；原因已由 Traced 記錄
     m_resolutionList.Create(GetModuleHandleW(nullptr), m_window);
     // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
@@ -371,7 +374,8 @@ void MainWindow::ExecuteCommand(ToolbarCommand command) {
             CaptureScreenshot();
             break;
         case ToolbarCommand::AiAgent:
-            ShowAiAgent();
+        case ToolbarCommand::Settings:
+            ShowSettings();
             break;
     }
 }
@@ -401,10 +405,13 @@ void MainWindow::CaptureScreenshot() {
     }
 }
 
-void MainWindow::ShowAiAgent() {
-    ShowAiAgentPanel(m_window);
-    // 按鈕亮起代表登入工作已安裝；實際狀態以排程器為準，不另外記一份
-    m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, IsAiAgentInstalled());
+// 「AI 操控」與齒輪開同一個設定視窗：目前設定只有 AI 操控一類，之後有別的類別再分頁
+void MainWindow::ShowSettings() {
+    const HRESULT result = m_settingsWindow.Show(m_window, std::wstring(Text(TextId::TooltipSettings)),
+                                                 [window = m_window] { return BuildSettingsSections(window); });
+    if (FAILED(result)) {
+        TraceFailure(L"SettingsWindow::Show", result);
+    }
 }
 
 void MainWindow::AttachTouchToSession() {

@@ -15,6 +15,7 @@
 #include "AgentProtocol.h"
 #include "McpServer.h"
 #include "Query.h"
+#include "Strings.h"
 
 namespace {
 
@@ -48,21 +49,6 @@ constexpr char kUsage[] =
     "  install               start the session agent automatically when a Child Session signs in\n"
     "  uninstall             remove that automatic start\n"
     "  status                show whether the automatic start is installed\n";
-
-std::string ToUtf8(const std::wstring& wide) {
-    if (wide.empty()) {
-        return {};
-    }
-    const int length = WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), nullptr, 0, nullptr, nullptr);
-    std::string utf8(static_cast<std::size_t>(length), '\0');
-    WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), utf8.data(), length, nullptr, nullptr);
-    return utf8;
-}
-
-// 協定常數都是 ASCII，逐位元組擴成寬字元即可
-std::wstring ToWide(const char* ascii) {
-    return std::wstring(ascii, ascii + std::char_traits<char>::length(ascii));
-}
 
 // 把剩下的引數用空白接起來，讓 `type hello world` 不必加引號
 std::string JoinArguments(const std::vector<std::wstring>& arguments, std::size_t from) {
