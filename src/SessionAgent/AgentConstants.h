@@ -20,6 +20,13 @@ inline constexpr DWORD kStepDelayMilliseconds = 30;
 // 按住時間的上限：伺服器一次只處理一條連線，不能讓一個請求占住太久
 inline constexpr DWORD kMaxHoldMilliseconds = 5000;
 
+// 單一請求的操作量上限，理由同按住時間：伺服器一次只處理一條連線
+inline constexpr int kMaxClickCount = 3;
+inline constexpr int kMaxScrollNotches = 100;
+// 拖曳分成這麼多段移動，每段之間留一點時間讓目標程式處理
+inline constexpr int kDragSteps = 12;
+inline constexpr DWORD kDragStepDelayMilliseconds = 15;
+
 inline constexpr int kExitSuccess = 0;
 inline constexpr int kExitFailure = 1;
 

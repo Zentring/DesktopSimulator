@@ -23,6 +23,9 @@ inline constexpr char kClickPath[] = "/click";
 inline constexpr char kTypePath[] = "/type";
 inline constexpr char kKeyPath[] = "/key";
 inline constexpr char kLogoutPath[] = "/logout";
+inline constexpr char kMousePath[] = "/mouse";
+inline constexpr char kDragPath[] = "/drag";
+inline constexpr char kScrollPath[] = "/scroll";
 
 inline constexpr char kKeyActionParameter[] = "action";
 inline constexpr char kKeyHoldParameter[] = "hold_ms";
@@ -32,8 +35,23 @@ inline constexpr char kKeyActionUp[] = "up";
 
 inline constexpr char kLogoutForceParameter[] = "force";
 
-inline constexpr char kClickXParameter[] = "x";
-inline constexpr char kClickYParameter[] = "y";
+// 滑鼠類路由共用的參數：點、按鍵、次數、滾輪量
+inline constexpr char kPointXParameter[] = "x";
+inline constexpr char kPointYParameter[] = "y";
+inline constexpr char kDragToXParameter[] = "to_x";
+inline constexpr char kDragToYParameter[] = "to_y";
+inline constexpr char kButtonParameter[] = "button";
+inline constexpr char kButtonLeft[] = "left";
+inline constexpr char kButtonRight[] = "right";
+inline constexpr char kButtonMiddle[] = "middle";
+inline constexpr char kClickCountParameter[] = "count";
+inline constexpr char kScrollHorizontalParameter[] = "dx";
+inline constexpr char kScrollVerticalParameter[] = "dy";
+
+inline constexpr char kMouseActionParameter[] = "action";
+inline constexpr char kMouseActionMove[] = "move";
+inline constexpr char kMouseActionDown[] = "down";
+inline constexpr char kMouseActionUp[] = "up";
 
 inline constexpr char kAuthorizationHeader[] = "Authorization";
 inline constexpr char kBearerPrefix[] = "Bearer ";

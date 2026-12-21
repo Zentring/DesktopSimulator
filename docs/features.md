@@ -237,7 +237,11 @@ flowchart LR
 |---|---|
 | `GET /health` | `{"session","width","height"}` |
 | `GET /screenshot` | PNG，擷取 Child Session 的桌面 |
-| `POST /click?x=&y=` | 左鍵點擊，絕對座標 |
+| `POST /click?x=&y=[&button=left｜right｜middle][&count=1-3]` | 點擊，絕對座標（主螢幕像素）；`count=2` 是雙擊 |
+| `POST /mouse?action=move&x=&y=` | 只移動游標 |
+| `POST /mouse?action=down｜up[&x=&y=][&button=]` | 只按下或只放開；沒給座標就在目前位置，可自行組出手勢 |
+| `POST /drag?x=&y=&to_x=&to_y=[&button=]` | 在起點按下、分 12 段移到終點、放開；中途失敗也會放開，避免按鍵卡住 |
+| `POST /scroll?dy=[&dx=][&x=&y=]` | 滾輪，單位為一格（上限 100）；`dy` 正值往上、`dx` 正值往右；給了座標就先移過去，因為滾輪作用於游標下的視窗 |
 | `POST /type` | 本文為 UTF-8 文字，以 Unicode 事件輸入，不受輸入法與鍵盤配置影響 |
 | `POST /key?action=press｜down｜up&hold_ms=` | 本文為按鍵序列；`hold_ms` 最多 5000 |
 | `POST /logout[?force]` | 登出 Child Session；`force` 會關閉拒絕結束的程式 |
@@ -258,7 +262,11 @@ flowchart LR
 ```
 info                       session 編號與解析度
 shot <file.png>            截圖
-click <x> <y>              左鍵點擊
+click <x> <y> [--right|--middle] [--double]
+mouse move <x> <y>
+mouse down|up [<x> <y>] [--right|--middle]
+drag <x1> <y1> <x2> <y2> [--right|--middle]
+scroll <dy> [--dx <n>] [--at <x> <y>]
 type <text…>               輸入文字
 key <keys> [--down|--up|--hold <ms>]
 logout [--force]
@@ -273,7 +281,7 @@ install | uninstall | status
 - **單獨按 Shift 會切換輸入法**，這是 Windows 輸入法的行為。不要單獨送 `SHIFT`；`SHIFT --down` 之後緊接別的鍵沒有這個問題。
 - 每個父工作階段只有一個 Child Session，代理程式固定使用埠 47980，所以同時只會有一個 [文件]。
 - 內嵌再解出的 exe 可能被防毒軟體誤報；解出位置在使用者可寫的資料夾，同帳號的程式可以替換它，風險與啟動資料夾同級。
-- 尚未做：滑鼠按下／放開／右鍵／拖曳、UI Automation 控制項樹、MCP 伺服器與技能包。
+- 滑鼠座標超出螢幕、次數超過 3、滾輪超過 100 格都回 400。滑鼠操作實測過右鍵、拖曳桌面圖示、檔案總管滾輪（兩個方向）；中鍵與水平捲動未實測。
 
 ## 生命週期
 
@@ -316,4 +324,4 @@ install | uninstall | status
 4. **工具列**：置頂、截圖（已完成）；截圖設定、自訂解析度（未做）。
 5. **選配**：模擬網路、模擬定位。
 6. **發布**：README（含 9 種語言）、GitHub Actions 建置與 v0.1.0 Release 已完成。
-7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；滑鼠進階操作、UI Automation 控制項樹、MCP 伺服器與技能包未做。
+7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；UI Automation 控制項樹、MCP 伺服器與技能包未做；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。

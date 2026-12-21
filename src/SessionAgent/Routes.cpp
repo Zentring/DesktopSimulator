@@ -87,17 +87,90 @@ HttpResponse HandleScreenshot() {
     return HttpResponse{kStatusOk, kPngContentType, std::vector<char>(png.begin(), png.end())};
 }
 
-HttpResponse HandleClick(const HttpRequest& request) {
-    const std::optional<int> x = QueryInteger(request, kClickXParameter);
-    const std::optional<int> y = QueryInteger(request, kClickYParameter);
+// 一組座標參數的讀取結果：沒給、給了一個合法的點、或格式不對（只給一半、不是整數）
+enum class PointParse { Absent, Present, Malformed };
+
+PointParse ReadPoint(const HttpRequest& request, const char* xName, const char* yName, ScreenPoint& point) {
+    const bool hasX = request.query.count(xName) != 0;
+    const bool hasY = request.query.count(yName) != 0;
+    if (!hasX && !hasY) {
+        return PointParse::Absent;
+    }
+    const std::optional<int> x = QueryInteger(request, xName);
+    const std::optional<int> y = QueryInteger(request, yName);
     if (!x || !y) {
-        return ErrorResponse(kStatusBadRequest, "usage: POST /click?x=<pixel>&y=<pixel>");
+        return PointParse::Malformed;
     }
-    const HRESULT result = ClickAt(*x, *y);
+    point = {*x, *y};
+    return PointParse::Present;
+}
+
+std::optional<MouseButton> ParseButton(const HttpRequest& request) {
+    const auto found = request.query.find(kButtonParameter);
+    if (found == request.query.end() || found->second == kButtonLeft) {
+        return MouseButton::Left;
+    }
+    if (found->second == kButtonRight) {
+        return MouseButton::Right;
+    }
+    return found->second == kButtonMiddle ? std::optional<MouseButton>(MouseButton::Middle) : std::nullopt;
+}
+
+HttpResponse MouseResult(HRESULT result, const char* operation) {
     if (result == E_INVALIDARG) {
-        return ErrorResponse(kStatusBadRequest, "point is outside the screen");
+        return ErrorResponse(kStatusBadRequest, "point is outside the screen, or count/amount is out of range");
     }
-    return FAILED(result) ? ErrorResponse(kStatusServerError, "click failed", result) : OkResponse();
+    return FAILED(result) ? ErrorResponse(kStatusServerError, std::string(operation) + " failed", result) : OkResponse();
+}
+
+HttpResponse HandleClick(const HttpRequest& request) {
+    ScreenPoint point;
+    const std::optional<MouseButton> button = ParseButton(request);
+    const std::optional<int> count = request.query.count(kClickCountParameter) ? QueryInteger(request, kClickCountParameter) : 1;
+    if (ReadPoint(request, kPointXParameter, kPointYParameter, point) != PointParse::Present || !button || !count) {
+        return ErrorResponse(kStatusBadRequest, "usage: POST /click?x=<pixel>&y=<pixel>[&button=left|right|middle][&count=1-3]");
+    }
+    return MouseResult(ClickAt(point, *button, *count), "click");
+}
+
+HttpResponse HandleMouse(const HttpRequest& request) {
+    const auto found = request.query.find(kMouseActionParameter);
+    const std::string_view action = found == request.query.end() ? std::string_view{} : std::string_view{found->second};
+    ScreenPoint point;
+    const PointParse parse = ReadPoint(request, kPointXParameter, kPointYParameter, point);
+    const std::optional<MouseButton> button = ParseButton(request);
+    const std::optional<ScreenPoint> target = parse == PointParse::Present ? std::optional<ScreenPoint>(point) : std::nullopt;
+    const bool isMove = action == kMouseActionMove;
+    const bool isPress = action == kMouseActionDown || action == kMouseActionUp;
+    // move 一定要有座標；down/up 沒給座標就在目前位置，所以只有 Malformed 一律拒絕
+    if (parse == PointParse::Malformed || !button || (!isMove && !isPress) || (isMove && !target)) {
+        return ErrorResponse(kStatusBadRequest,
+                             "usage: POST /mouse?action=move&x=&y= or ?action=down|up[&x=&y=][&button=left|right|middle]");
+    }
+    return MouseResult(isMove ? MoveTo(*target) : SetButtonState(target, *button, action == kMouseActionDown), "mouse");
+}
+
+HttpResponse HandleDrag(const HttpRequest& request) {
+    ScreenPoint from;
+    ScreenPoint to;
+    const std::optional<MouseButton> button = ParseButton(request);
+    if (ReadPoint(request, kPointXParameter, kPointYParameter, from) != PointParse::Present ||
+        ReadPoint(request, kDragToXParameter, kDragToYParameter, to) != PointParse::Present || !button) {
+        return ErrorResponse(kStatusBadRequest, "usage: POST /drag?x=&y=&to_x=&to_y=[&button=left|right|middle]");
+    }
+    return MouseResult(Drag(from, to, *button), "drag");
+}
+
+HttpResponse HandleScroll(const HttpRequest& request) {
+    ScreenPoint point;
+    const PointParse parse = ReadPoint(request, kPointXParameter, kPointYParameter, point);
+    const std::optional<int> horizontal = request.query.count(kScrollHorizontalParameter) ? QueryInteger(request, kScrollHorizontalParameter) : 0;
+    const std::optional<int> vertical = request.query.count(kScrollVerticalParameter) ? QueryInteger(request, kScrollVerticalParameter) : 0;
+    if (parse == PointParse::Malformed || !horizontal || !vertical) {
+        return ErrorResponse(kStatusBadRequest, "usage: POST /scroll?dy=<notches>[&dx=<notches>][&x=&y=]; dy>0 scrolls up, dx>0 right");
+    }
+    return MouseResult(Scroll(parse == PointParse::Present ? std::optional<ScreenPoint>(point) : std::nullopt, *horizontal, *vertical),
+                       "scroll");
 }
 
 HttpResponse HandleType(const HttpRequest& request) {
@@ -158,6 +231,15 @@ HttpResponse RouteRequest(const HttpRequest& request, const std::string& token) 
     }
     if (request.method == kPost && request.path == kClickPath) {
         return HandleClick(request);
+    }
+    if (request.method == kPost && request.path == kMousePath) {
+        return HandleMouse(request);
+    }
+    if (request.method == kPost && request.path == kDragPath) {
+        return HandleDrag(request);
+    }
+    if (request.method == kPost && request.path == kScrollPath) {
+        return HandleScroll(request);
     }
     if (request.method == kPost && request.path == kTypePath) {
         return HandleType(request);

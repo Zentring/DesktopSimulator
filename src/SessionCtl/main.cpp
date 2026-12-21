@@ -25,7 +25,15 @@ constexpr char kUsage[] =
     "usage: sessionctl <command>\n"
     "  info                  session, screen size\n"
     "  shot <file.png>       save a screenshot of the Child Session\n"
-    "  click <x> <y>         left click at a screen pixel\n"
+    "  click <x> <y> [--right | --middle] [--double]\n"
+    "                        click at a screen pixel (left button by default)\n"
+    "  mouse move <x> <y>    move the pointer\n"
+    "  mouse down|up [<x> <y>] [--right | --middle]\n"
+    "                        press or release a button, at the pointer unless a point is given\n"
+    "  drag <x1> <y1> <x2> <y2> [--right | --middle]\n"
+    "                        hold the button at the first point, move to the second, release\n"
+    "  scroll <dy> [--dx <n>] [--at <x> <y>]\n"
+    "                        wheel notches; positive dy scrolls up, positive dx right\n"
     "  type <text>           type text (Unicode, any layout)\n"
     "  key <keys> [--down | --up | --hold <ms>]\n"
     "                        press keys. Keys pressed together are joined with \u00B7, steps in order are\n"
@@ -104,11 +112,126 @@ int RunShot(const std::wstring& outputPath) {
     return file.good() ? kExitSuccess : Fail("cannot write " + ToUtf8(outputPath));
 }
 
-int RunClick(const std::wstring& x, const std::wstring& y) {
+int PrintUsage() {
+    std::fputs(kUsage, stderr);
+    return kExitUsage;
+}
+
+// 把 ?a=1&b=2 一個個接起來；名稱是協定常數、值是使用者給的引數
+class Query {
+public:
+    Query& Add(const char* name, const std::wstring& value) {
+        text_ += (text_.empty() ? L"?" : L"&") + ToWide(name) + L"=" + value;
+        return *this;
+    }
+    Query& AddPoint(const char* xName, const char* yName, const std::wstring& x, const std::wstring& y) {
+        return Add(xName, x).Add(yName, y);
+    }
+    const std::wstring& Text() const { return text_; }
+
+private:
+    std::wstring text_;
+};
+
+// 滑鼠指令共用的旗標：--right / --middle 換按鍵，--double 連按兩下。不認得的旗標與位置引數分開
+struct MouseFlags {
+    const char* button = nullptr;
+    bool doubleClick = false;
+    std::vector<std::wstring> positional;
+};
+
+MouseFlags ParseMouseFlags(const std::vector<std::wstring>& arguments, std::size_t from) {
+    MouseFlags flags;
+    for (std::size_t index = from; index < arguments.size(); ++index) {
+        if (arguments[index] == L"--right") {
+            flags.button = agent_protocol::kButtonRight;
+        } else if (arguments[index] == L"--middle") {
+            flags.button = agent_protocol::kButtonMiddle;
+        } else if (arguments[index] == L"--double") {
+            flags.doubleClick = true;
+        } else {
+            flags.positional.push_back(arguments[index]);
+        }
+    }
+    return flags;
+}
+
+void AddButton(Query& query, const MouseFlags& flags) {
+    if (flags.button) {
+        query.Add(agent_protocol::kButtonParameter, ToWide(flags.button));
+    }
+}
+
+int PostQuery(const char* route, const Query& query) {
     agent_client::AgentReply reply;
-    const std::wstring path = ToWide(agent_protocol::kClickPath) + L"?" + ToWide(agent_protocol::kClickXParameter) + L"=" + x +
-                              L"&" + ToWide(agent_protocol::kClickYParameter) + L"=" + y;
-    return Request(L"POST", path, {}, reply);
+    return Request(L"POST", ToWide(route) + query.Text(), {}, reply);
+}
+
+// click <x> <y> [--right | --middle] [--double]
+int RunClick(const std::vector<std::wstring>& arguments) {
+    const MouseFlags flags = ParseMouseFlags(arguments, 1);
+    if (flags.positional.size() != 2) {
+        return PrintUsage();
+    }
+    Query query;
+    query.AddPoint(agent_protocol::kPointXParameter, agent_protocol::kPointYParameter, flags.positional[0], flags.positional[1]);
+    AddButton(query, flags);
+    if (flags.doubleClick) {
+        query.Add(agent_protocol::kClickCountParameter, L"2");
+    }
+    return PostQuery(agent_protocol::kClickPath, query);
+}
+
+// mouse move <x> <y> | mouse down|up [<x> <y>] [--right | --middle]
+int RunMouse(const std::vector<std::wstring>& arguments) {
+    const std::wstring action = arguments.size() > 1 ? arguments[1] : L"";
+    const MouseFlags flags = ParseMouseFlags(arguments, 2);
+    const bool isMove = action == L"move";
+    const bool isPress = action == L"down" || action == L"up";
+    const std::size_t pointArguments = flags.positional.size();
+    if ((!isMove && !isPress) || (pointArguments != 2 && (isMove || pointArguments != 0))) {
+        return PrintUsage();
+    }
+    Query query;
+    query.Add(agent_protocol::kMouseActionParameter, action);
+    if (pointArguments == 2) {
+        query.AddPoint(agent_protocol::kPointXParameter, agent_protocol::kPointYParameter, flags.positional[0], flags.positional[1]);
+    }
+    AddButton(query, flags);
+    return PostQuery(agent_protocol::kMousePath, query);
+}
+
+// drag <x1> <y1> <x2> <y2> [--right | --middle]
+int RunDrag(const std::vector<std::wstring>& arguments) {
+    const MouseFlags flags = ParseMouseFlags(arguments, 1);
+    if (flags.positional.size() != 4) {
+        return PrintUsage();
+    }
+    Query query;
+    query.AddPoint(agent_protocol::kPointXParameter, agent_protocol::kPointYParameter, flags.positional[0], flags.positional[1]);
+    query.AddPoint(agent_protocol::kDragToXParameter, agent_protocol::kDragToYParameter, flags.positional[2], flags.positional[3]);
+    AddButton(query, flags);
+    return PostQuery(agent_protocol::kDragPath, query);
+}
+
+// scroll <dy> [--dx <n>] [--at <x> <y>]；dy 正值往上
+int RunScroll(const std::vector<std::wstring>& arguments) {
+    Query query;
+    bool hasVertical = false;
+    for (std::size_t index = 1; index < arguments.size(); ++index) {
+        if (arguments[index] == L"--dx" && index + 1 < arguments.size()) {
+            query.Add(agent_protocol::kScrollHorizontalParameter, arguments[++index]);
+        } else if (arguments[index] == L"--at" && index + 2 < arguments.size()) {
+            query.AddPoint(agent_protocol::kPointXParameter, agent_protocol::kPointYParameter, arguments[index + 1], arguments[index + 2]);
+            index += 2;
+        } else if (!hasVertical) {
+            query.Add(agent_protocol::kScrollVerticalParameter, arguments[index]);
+            hasVertical = true;
+        } else {
+            return PrintUsage();
+        }
+    }
+    return hasVertical ? PostQuery(agent_protocol::kScrollPath, query) : PrintUsage();
 }
 
 int RunBodyCommand(const char* route, const std::string& body) {
@@ -225,8 +348,17 @@ int wmain(int argumentCount, wchar_t** argumentValues) {
     if (command == L"shot" && arguments.size() == 2) {
         return RunShot(arguments[1]);
     }
-    if (command == L"click" && arguments.size() == 3) {
-        return RunClick(arguments[1], arguments[2]);
+    if (command == L"click") {
+        return RunClick(arguments);
+    }
+    if (command == L"mouse") {
+        return RunMouse(arguments);
+    }
+    if (command == L"drag") {
+        return RunDrag(arguments);
+    }
+    if (command == L"scroll") {
+        return RunScroll(arguments);
     }
     if (command == L"type" && arguments.size() >= 2) {
         return RunBodyCommand(agent_protocol::kTypePath, JoinArguments(arguments, 1));
