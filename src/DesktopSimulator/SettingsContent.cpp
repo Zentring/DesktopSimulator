@@ -6,9 +6,12 @@
 #include "AiSettings.h"
 #include "AppConstants.h"
 #include "Clipboard.h"
+#include "Dialog.h"
 #include "EmbeddedTools.h"
 #include "ErrorText.h"
 #include "Localization.h"
+#include "Relaunch.h"
+#include "SessionGuard.h"
 
 namespace simulator {
 namespace {
@@ -20,12 +23,42 @@ void ShowFailure(HWND owner, TextId format, HRESULT result) {
     MessageBoxW(owner, text.c_str(), kMainWindowTitle, MB_OK | MB_ICONWARNING);
 }
 
-// 動作失敗時說明原因；成功不提示，結果已直接顯示在卡片上
-SettingsAction AiAgentAction(HWND owner, TextId label, bool primary, HRESULT (*perform)()) {
-    return SettingsAction{Text(label), primary, [owner, perform] {
+// 代理程式只在登入時啟動，所以安裝或更新之後，已經登入的 Child Session 要登出再連線才有代理程式。
+// 這會關掉 Child Session 裡所有開著的程式，所以先問；沒有 Child Session 時下次連線自然會啟動，不必問
+void OfferRelogin(HWND owner) {
+    const std::optional<session_guard::ChildSessionInfo> session = session_guard::FindChildSession();
+    if (!session) {
+        return;
+    }
+    const ConfirmDialogContent question{Text(TextId::ReloginHeading), Text(TextId::ReloginBody), Text(TextId::ReloginConfirm),
+                                        Text(TextId::ReloginLater)};
+    if (!ShowConfirmDialog(owner, question)) {
+        return;
+    }
+    const HRESULT logoff = session_guard::LogoffSession(session->id);
+    if (FAILED(logoff)) {
+        ShowFailure(owner, TextId::ReloginFailedFormat, logoff);
+        return;
+    }
+    const HRESULT relaunch = LaunchSelfAfterExit();
+    if (FAILED(relaunch)) {
+        ShowFailure(owner, TextId::RelaunchFailedFormat, relaunch);
+        return;
+    }
+    // 不自己關視窗：Session 真正結束時模擬器會收到斷線事件而自行關閉，新的模擬器就在等這一刻。
+    // 登出是從外面發起的，斷線原因不一定與使用者在 Session 內登出相同，所以通知主視窗「這次斷線就是要關閉」
+    PostMessageW(owner, kRelaunchPendingMessage, 0, 0);
+}
+
+// 動作失敗時說明原因；成功不提示，結果已直接顯示在卡片上。
+// 安裝與更新成功後另外詢問是否重新登入 Child Session，移除不需要
+SettingsAction AiAgentAction(HWND owner, TextId label, bool primary, HRESULT (*perform)(), bool needsRelogin) {
+    return SettingsAction{Text(label), primary, [owner, perform, needsRelogin] {
                               const HRESULT result = perform();
                               if (FAILED(result)) {
                                   ShowFailure(owner, TextId::AiAgentFailedFormat, result);
+                              } else if (needsRelogin) {
+                                  OfferRelogin(owner);
                               }
                           }};
 }
@@ -35,10 +68,10 @@ SettingsRow BuildTaskRow(HWND owner, bool taskInstalled) {
     row.label = Text(TextId::AiAgentRowTask);
     row.value = Text(taskInstalled ? TextId::AiAgentInstalled : TextId::AiAgentNotInstalled);
     if (taskInstalled) {
-        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionUpdate, true, InstallAiAgent));
-        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionRemove, false, RemoveAiAgent));
+        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionUpdate, true, InstallAiAgent, true));
+        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionRemove, false, RemoveAiAgent, false));
     } else {
-        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionInstall, true, InstallAiAgent));
+        row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionInstall, true, InstallAiAgent, true));
     }
     return row;
 }

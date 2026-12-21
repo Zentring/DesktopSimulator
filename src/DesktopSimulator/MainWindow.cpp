@@ -148,6 +148,9 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case WM_MOVE:
             DockToolbar();
             return 0;
+        case kRelaunchPendingMessage:
+            m_relaunchPending = true;
+            return 0;
         case kActivityChangedMessage:
             ApplyActivity();
             return 0;
@@ -603,8 +606,8 @@ void MainWindow::OnLoginComplete() {
 
 void MainWindow::OnDisconnected(long reason) {
     m_touch.Detach();
-    if (reason == kDisconnectReasonRemoteByUser) {
-        // 使用者自己在 session 內登出，沒有錯誤需要呈現，模擬器也沒有可用的畫面，直接結束。
+    if (reason == kDisconnectReasonRemoteByUser || m_relaunchPending) {
+        // 使用者自己在 session 內登出，或我們為了重新登入而登出，沒有錯誤需要呈現，模擬器也沒有可用的畫面，直接結束。
         // 事件在 ActiveX 內部觸發，用 WM_CLOSE 非同步關閉，不在事件中拆除控制項
         PostMessageW(m_window, WM_CLOSE, 0, 0);
         return;

@@ -9,6 +9,7 @@
 #include "ChildSessionSetup.h"
 #include "ErrorText.h"
 #include "MainWindow.h"
+#include "Relaunch.h"
 #include "Localization.h"
 #include "SessionGuard.h"
 
@@ -80,6 +81,11 @@ void ReportStartupFailure(HRESULT result) {
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCommand) {
     if (simulator::IsElevatedSetupRequested(commandLine)) {
         return simulator::RunElevatedChildSessionSetup();
+    }
+
+    // 由舊的模擬器重新開啟時，先等它結束；否則單一實例檢查會把這個新程序當成多開而退出
+    if (const std::optional<DWORD> previousProcess = simulator::ParseAfterExitArgument(commandLine)) {
+        simulator::WaitForPreviousInstance(*previousProcess);
     }
 
     if (IsAnotherInstanceRunning()) {

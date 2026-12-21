@@ -106,4 +106,11 @@ std::optional<ChildSessionInfo> FindChildSession() {
     return std::nullopt;
 }
 
+HRESULT LogoffSession(DWORD sessionId) {
+    if (!WTSLogoffSession(WTS_CURRENT_SERVER_HANDLE, sessionId, FALSE)) {
+        return simulator::Traced(simulator::LastErrorAsHResult(), L"WTSLogoffSession");
+    }
+    return S_OK;
+}
+
 }  // namespace session_guard

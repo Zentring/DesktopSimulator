@@ -91,6 +91,7 @@ private:
     ToolbarWindow m_toolbarWindow;
     SettingsWindow m_settingsWindow;
     ActivityOverlay m_activityOverlay;
+    bool m_relaunchPending = false;
     ActivityMonitor m_activityMonitor;
     ListPopup m_resolutionList;
     TouchController m_touch;

@@ -25,4 +25,8 @@ struct ChildSessionInfo {
 // 這台電腦上目前的 Child Session（用 IsRunningInChildSession 同一套特徵辨識）；一般權限就查得到。沒有時回傳空值
 std::optional<ChildSessionInfo> FindChildSession();
 
+// 登出指定的 Session（不強制：有程式不讓關時，Windows 會在那個 Session 裡詢問，不會遺失未存的資料）。
+// 一般權限即可登出自己的 Child Session；只是發起登出就返回，不等它結束
+HRESULT LogoffSession(DWORD sessionId);
+
 }  // namespace session_guard

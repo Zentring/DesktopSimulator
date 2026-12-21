@@ -224,6 +224,8 @@ flowchart LR
 - 代理程式在登入後才啟動，所以安裝後要等 Child Session **下次登入**才生效；要立刻生效就在 session 內登出（`sessionctl logout`）再連線。
 - **權限陷阱**：以管理員身分註冊的工作，一般權限的模擬器無法覆寫（`0x80070005`）。先用管理員視窗執行 `sessionctl install`、再從模擬器按「更新」會碰到。從零安裝與同一權限層級的更新不受影響 [實測]。
 
+- **安裝或更新後重新登入**：代理程式只在登入時啟動，所以安裝或更新成功後，若已有 Child Session，會彈出確認：「登出並重新開啟」或「稍後」。確認後以 `WTSLogoffSession` 登出 Child Session（不強制，有程式不讓關時 Windows 會在 Session 內詢問，不遺失未存的資料），並用自己的路徑啟動新的模擬器。目前這個不自己關：Session 真正結束時它收到斷線事件，沿用「使用者在 Session 內登出就自行關閉」的路徑結束（從外面登出的斷線原因不一定相同，所以先通知主視窗「這次斷線就關閉」）。新程序帶 `--after-exit=<舊程序 pid>`，等舊程序結束（最多 60 秒）才開始，等於等 Session 真正結束，不會被單一實例檢查擋掉，也不會去接上一個還在登出的 Session [曾經的做法是自己關視窗並以特徵輪詢等 Session 消失，使用者實測會連上「正在登出」的 Session；登出進行中用戶端資訊會先消失，用特徵判斷會提早放行]。沒有 Child Session 時下次連線自然會啟動代理程式，不詢問。移除不詢問。
+
 ### 代理程式的安全
 
 - 只監聽 `127.0.0.1`；每次啟動產生 32 位元組的隨機 token，以 `Authorization: Bearer` 驗證，常數時間比對。連線資訊（埠、token、Session 編號）寫在 `%LOCALAPPDATA%\DesktopSimulator\agent.json`。

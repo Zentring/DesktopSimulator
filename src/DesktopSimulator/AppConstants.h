@@ -13,6 +13,8 @@ inline constexpr wchar_t kTooltipWindowClassName[] = L"DesktopSimulator.Tooltip"
 inline constexpr wchar_t kListWindowClassName[] = L"DesktopSimulator.List";
 inline constexpr wchar_t kDialogWindowClassName[] = L"DesktopSimulator.Dialog";
 inline constexpr wchar_t kSettingsWindowClassName[] = L"DesktopSimulator.Settings";
+// 設定視窗通知主視窗：已發起登出並啟動接手的新模擬器，下一次斷線就該關閉
+inline constexpr unsigned int kRelaunchPendingMessage = 0x8000 + 3;  // WM_APP + 3
 inline constexpr wchar_t kActivityGlowClassName[] = L"DesktopSimulator.ActivityGlow";
 inline constexpr wchar_t kActivityBadgeClassName[] = L"DesktopSimulator.ActivityBadge";
 
@@ -20,6 +22,12 @@ inline constexpr wchar_t kActivityBadgeClassName[] = L"DesktopSimulator.Activity
 // 不留這段緩衝，光暈會在每個動作之間閃爍
 inline constexpr unsigned long long kActivityHoldMilliseconds = 2500;
 inline constexpr unsigned long kActivityPollMilliseconds = 400;
+
+// 登出 Child Session 後由新的模擬器接手：新程序帶這個參數，等舊程序結束才開始。
+// 舊程序是在 Session 真正結束、收到斷線事件後才自己關閉的，所以等它結束就等於等 Session 結束
+inline constexpr wchar_t kAfterExitArgumentPrefix[] = L"--after-exit=";
+// 登出可能要一陣子（程式要先關閉），所以等得久一點；逾時就放行，由單一實例檢查把舊視窗帶到前景
+inline constexpr unsigned long kPreviousInstanceWaitMilliseconds = 60000;
 
 // GetKeyState 回傳值的最高位元：按鍵目前是否按住
 inline constexpr SHORT kKeyDownMask = static_cast<SHORT>(0x8000);
