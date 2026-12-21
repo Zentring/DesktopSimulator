@@ -115,6 +115,26 @@ On launch the app connects automatically and shows the Windows credential prompt
 - Closing the window only disconnects. The Child Session is not signed out, and its programs and state remain until the next connection.
 - Signing out inside the session closes the simulator.
 
+## Set up with an AI tool
+
+Paste this into Claude Code, Codex CLI or Gemini CLI. Choosing Install in DesktopSimulator is the one step the AI cannot do, so it stops and asks for it. Manual steps: [setup](docs/ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
+
 ## Known limits
 
 - **No two-finger gestures** (pinch, rotate). The injector and the RDP input window both receive two contacts, but the remote side receives only one; the cause is inside `mstscax`. The investigation and possible directions are in [Feature spec](docs/features.md), section "Two-finger (pinch, rotate): shelved" (Traditional Chinese).

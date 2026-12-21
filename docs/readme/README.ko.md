@@ -115,6 +115,26 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 - 창을 닫으면 연결만 끊어집니다. Child Session은 로그아웃되지 않으며, 다음 연결 때까지 프로그램과 상태가 유지됩니다.
 - 세션 안에서 로그아웃하면 시뮬레이터가 닫힙니다.
 
+## AI 도구로 설정
+
+Claude Code, Codex CLI 또는 Gemini CLI에 붙여 넣습니다. DesktopSimulator에서 설치를 선택하는 단계만은 AI가 할 수 없어 그 지점에서 멈추고 요청합니다. 수동 절차: [설정 방법](../ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
+
 ## 알려진 제한
 
 - **두 손가락 제스처 없음**(핀치, 회전). 인젝터와 RDP 입력 창은 모두 두 개의 접점을 받지만 원격 쪽은 하나만 받습니다. 원인은 `mstscax` 내부에 있습니다. 조사 내용과 가능한 방향은 [기능 명세](../features.md)의 "雙指（捏合、旋轉）：擱置"(두 손가락(핀치, 회전): 보류) 절(번체 중국어)에 있습니다.

@@ -115,6 +115,26 @@ Beim Start verbindet sich die App automatisch und zeigt die Windows-Anmeldeauffo
 - Das Schließen des Fensters trennt nur die Verbindung. Die Child Session wird nicht abgemeldet; ihre Programme und ihr Zustand bleiben bis zur nächsten Verbindung erhalten.
 - Das Abmelden innerhalb der Sitzung schließt den Simulator.
 
+## Mit einem KI-Tool einrichten
+
+In Claude Code, Codex CLI oder Gemini CLI einfügen. „Installieren“ in DesktopSimulator ist der eine Schritt, den die KI nicht ausführen kann; sie hält dort an und bittet darum. Manuelle Schritte: [Einrichtung](../ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
+
 ## Bekannte Einschränkungen
 
 - **Keine Zwei-Finger-Gesten** (Zoomen, Drehen). Der Injektor und das RDP-Eingabefenster erhalten beide zwei Kontakte, die Gegenseite empfängt jedoch nur einen; die Ursache liegt in `mstscax`. Die Untersuchung und mögliche Ansätze stehen in der [Funktionsspezifikation](../features.md), Abschnitt „雙指（捏合、旋轉）：擱置" (Zwei Finger (Pinch, Drehen): zurückgestellt) (auf Traditionellem Chinesisch).

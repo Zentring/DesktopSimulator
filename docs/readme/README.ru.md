@@ -115,6 +115,26 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 - Закрытие окна только разрывает соединение. Из Child Session выход не выполняется, её программы и состояние сохраняются до следующего подключения.
 - Выход из системы внутри сеанса закрывает симулятор.
 
+## Настройка через ИИ-инструмент
+
+Вставьте в Claude Code, Codex CLI или Gemini CLI. Выбрать «Установить» в DesktopSimulator ИИ не может, поэтому он остановится и попросит это сделать. Ручные шаги: [настройка](../ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
+
 ## Известные ограничения
 
 - **Нет жестов двумя пальцами** (масштабирование щипком, поворот). Инжектор и окно ввода RDP получают по два касания, но удалённая сторона получает только одно; причина кроется в `mstscax`. Исследование и возможные направления описаны в [спецификации функций](../features.md), раздел «雙指（捏合、旋轉）：擱置» (два пальца (щипок, поворот): отложено) (на традиционном китайском).

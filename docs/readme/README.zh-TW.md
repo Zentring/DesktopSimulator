@@ -115,6 +115,26 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 - 關閉視窗只會中斷連線，不登出 Child Session，session 內的程式與狀態會保留到下次連線。
 - 在 session 內登出，模擬器會自動結束。
 
+## 用 AI 工具設定
+
+貼到 Claude Code、Codex CLI 或 Gemini CLI。在 DesktopSimulator 按「安裝」是 AI 做不到的一步，它會停下來請你操作。手動步驟：[設定方式](../ai-setup.md)。
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
+
 ## 已知限制
 
 - **不支援雙指手勢**（捏合、旋轉）。注入端與 RDP 輸入視窗都已確認收得到兩指，但遠端只收到一指，原因在 `mstscax` 內部。調查過程與可行方向記錄在 [功能規格](../features.md) 的「雙指（捏合、旋轉）：擱置」。

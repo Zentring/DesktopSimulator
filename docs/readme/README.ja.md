@@ -115,6 +115,26 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 - ウィンドウを閉じると切断のみ行う。Child Session はサインアウトされず、プログラムと状態は次回の接続まで残る。
 - セッション内でサインアウトすると、シミュレーターが閉じる。
 
+## AI ツールでセットアップ
+
+Claude Code、Codex CLI、Gemini CLI に貼り付けます。DesktopSimulator で「インストール」を選ぶ操作だけは AI にできないため、そこで止まって依頼します。手動の手順：[セットアップ](../ai-setup.md)。
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
+
 ## 既知の制限
 
 - **2 本指ジェスチャー（ピンチ、回転）は非対応。** インジェクターと RDP 入力ウィンドウはどちらも 2 点の接触を受け取るが、リモート側には 1 点しか届かない。原因は `mstscax` の内部にある。調査内容と今後の方向性は [機能仕様](../features.md) の「雙指（捏合、旋轉）：擱置」（2 本指（ピンチ、回転）: 保留）の節（繁体字中国語）にある。

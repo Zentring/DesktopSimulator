@@ -115,6 +115,26 @@ Au lancement, l'application se connecte automatiquement et affiche l'invite d'id
 - Fermer la fenêtre ne fait que déconnecter. La Child Session n'est pas fermée, et ses programmes et son état subsistent jusqu'à la connexion suivante.
 - Fermer la session depuis l'intérieur ferme le simulateur.
 
+## Configurer avec un outil d’IA
+
+À coller dans Claude Code, Codex CLI ou Gemini CLI. Choisir Installer dans DesktopSimulator est la seule étape que l’IA ne peut pas faire : elle s’arrête et vous la demande. Étapes manuelles : [configuration](../ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
+
 ## Limites connues
 
 - **Pas de gestes à deux doigts** (pincement, rotation). L'injecteur et la fenêtre d'entrée RDP reçoivent bien deux contacts, mais le côté distant n'en reçoit qu'un ; la cause se trouve dans `mstscax`. L'enquête et les pistes possibles figurent dans la [Spécification des fonctionnalités](../features.md), section « 雙指（捏合、旋轉）：擱置 » (Deux doigts (pincement, rotation) : mis de côté) (en chinois traditionnel).
