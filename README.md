@@ -24,7 +24,7 @@ Native C++ (Win32 + ATL), a single executable. No .NET, no Electron, no WebView.
 
 ## Features
 
-| | |
+| Feature | Description |
 |---|---|
 | **Device frame** | Borderless, rounded Windows 8 tablet look. The physical Windows button sits on the bezel and sends the Windows key; drag anywhere on the frame to move the window |
 | **Single-finger touch** | The mouse becomes real touch input, delivered over MS-RDPEI. Web pages receive Pointer Events with `pointerType: "touch"` |

@@ -24,7 +24,7 @@ C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebV
 
 ## Características
 
-| | |
+| Característica | Descripción |
 |---|---|
 | **Marco del dispositivo** | Aspecto de tableta Windows 8, sin bordes y con esquinas redondeadas. El botón físico de Windows, ubicado en el bisel, envía la tecla Windows; arrastre desde cualquier punto del marco para mover la ventana |
 | **Táctil de un dedo** | El ratón se convierte en entrada táctil real, enviada por MS-RDPEI. Las páginas web reciben Pointer Events con `pointerType: "touch"` |

@@ -24,7 +24,7 @@ C++ natif (Win32 + ATL), un seul exécutable. Sans .NET, sans Electron, sans Web
 
 ## Fonctionnalités
 
-| | |
+| Fonctionnalité | Description |
 |---|---|
 | **Cadre de l'appareil** | Aspect de tablette Windows 8, sans bordure, aux coins arrondis. Le bouton Windows physique, placé sur le cadre, envoie la touche Windows ; faire glisser n'importe où sur le cadre déplace la fenêtre |
 | **Toucher à un doigt** | La souris devient une véritable entrée tactile, transmise par MS-RDPEI. Les pages web reçoivent des Pointer Events avec `pointerType: "touch"` |

@@ -24,7 +24,7 @@ Visual Studio 2012/2013 に同梱されていた Windows Simulator を、Windows
 
 ## 機能
 
-| | |
+| 機能 | 説明 |
 |---|---|
 | **デバイスフレーム** | 枠なし、角丸の Windows 8 タブレット風デザイン。ベゼル上の物理 Windows ボタンは Windows キーを送信し、フレームのどこをドラッグしてもウィンドウを移動できる |
 | **シングルフィンガータッチ** | マウス操作を実際のタッチ入力に変換し、MS-RDPEI で送信する。Web ページは `pointerType: "touch"` の Pointer Events を受け取る |

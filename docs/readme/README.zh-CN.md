@@ -24,7 +24,7 @@
 
 ## 功能
 
-| | |
+| 功能 | 说明 |
 |---|---|
 | **设备外框** | 无边框、圆角的 Windows 8 平板外观。边框上的实体 Windows 按钮会发送 Windows 键；在外框任意位置拖动即可移动窗口 |
 | **单指触控** | 鼠标转为真实触控输入，通过 MS-RDPEI 传送。网页会收到 `pointerType: "touch"` 的 Pointer Events |

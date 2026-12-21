@@ -24,7 +24,7 @@ Natives C++ (Win32 + ATL), eine einzelne ausführbare Datei. Kein .NET, kein Ele
 
 ## Funktionen
 
-| | |
+| Funktion | Beschreibung |
 |---|---|
 | **Geräterahmen** | Randloses Windows-8-Tablet-Design mit abgerundeten Ecken. Die physische Windows-Taste auf dem Rahmen sendet die Windows-Taste; zum Verschieben des Fensters den Rahmen an beliebiger Stelle ziehen |
 | **Ein-Finger-Touch** | Die Maus wird zu echter Toucheingabe, übertragen über MS-RDPEI. Webseiten erhalten Pointer Events mit `pointerType: "touch"` |

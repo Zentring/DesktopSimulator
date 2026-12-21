@@ -24,7 +24,7 @@ C++ nativo (Win32 + ATL), um único executável. Sem .NET, sem Electron, sem Web
 
 ## Recursos
 
-| | |
+| Recurso | Descrição |
 |---|---|
 | **Moldura do dispositivo** | Aparência de tablet Windows 8, sem borda e com cantos arredondados. O botão físico do Windows fica na moldura e envia a tecla Windows; arraste em qualquer ponto da moldura para mover a janela |
 | **Toque com um dedo** | O mouse vira entrada de toque real, entregue por MS-RDPEI. As páginas web recebem Pointer Events com `pointerType: "touch"` |

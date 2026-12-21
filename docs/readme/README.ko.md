@@ -24,7 +24,7 @@ Visual Studio 2012/2013에 포함되어 있던 Windows Simulator를 Windows 11 C
 
 ## 기능
 
-| | |
+| 기능 | 설명 |
 |---|---|
 | **기기 프레임** | 테두리 없는 둥근 Windows 8 태블릿 외형. 베젤의 물리 Windows 버튼은 Windows 키를 전송하며, 프레임의 아무 곳이나 끌어서 창을 이동할 수 있음 |
 | **한 손가락 터치** | 마우스가 실제 터치 입력이 되어 MS-RDPEI로 전달됨. 웹 페이지는 `pointerType: "touch"`인 Pointer Events를 받음 |
