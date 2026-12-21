@@ -1,0 +1,133 @@
+<div align="center">
+
+[English](../../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
+
+# Desktop Simulator
+
+**Windows 11 上で Windows タブレットをシミュレート: タッチ、回転、解像度。Visual Studio は不要。**
+
+Visual Studio 2012/2013 に同梱されていた Windows Simulator を、Windows 11 の Child Session（子セッション）上で再実装したものです。<br>
+ネイティブ C++（Win32 + ATL）、単一の実行ファイル。.NET、Electron、WebView は使用しません。
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
+![Runtime](https://img.shields.io/badge/runtime-static%20CRT%20%2B%20ATL-lightgrey)
+
+</div>
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="左: ホストの Windows 11。右: Desktop Simulator 内の同じビルドの Windows 11。Windows 8 タブレットのフレームの右側にツールバーがある" width="1100">
+</div>
+
+---
+
+## 機能
+
+| | |
+|---|---|
+| **デバイスフレーム** | 枠なし、角丸の Windows 8 タブレット風デザイン。ベゼル上の物理 Windows ボタンは Windows キーを送信し、フレームのどこをドラッグしてもウィンドウを移動できる |
+| **シングルフィンガータッチ** | マウス操作を実際のタッチ入力に変換し、MS-RDPEI で送信する。Web ページは `pointerType: "touch"` の Pointer Events を受け取る |
+| **回転** | 時計回りまたは反時計回りに 90°。ウィンドウはその場で形状が変わり、Windows ボタンとフロントカメラは対応する辺に移動する |
+| **解像度** | 元のシミュレーターと同じ 9 つのプリセット。物理サイズとスケール係数も併せてシミュレートする |
+| **スクリーンショット** | PNG をデスクトップに保存する |
+| **常に手前に表示** | フレームとツールバーをまとめて最前面に保持する |
+| **分離型ツールバー** | フレームの横に配置される小さなウィンドウ。クリックしてもフォーカスを奪わないため、セッションへのキーボード入力は中断されない |
+
+## 仕組み
+
+```mermaid
+flowchart LR
+    subgraph Host["ホスト (DesktopSimulator.exe)"]
+        Skin["デバイスフレーム<br/>MainWindow"]
+        Tool["ツールバー<br/>ToolbarWindow"]
+        Touch["TouchController<br/>マウス → タッチ注入"]
+        Rdp["RdpHost<br/>MsRdpClient10 ActiveX"]
+        Skin --- Tool
+        Skin --> Rdp
+        Touch --> Rdp
+    end
+    Rdp -- "ConnectToChildSession<br/>localhost, CredSSP" --> Child["Child Session<br/>完全な Windows デスクトップ"]
+    Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
+```
+
+- 画面は **Child Session** から取得する。Child Session は Windows 11 に組み込まれた入れ子のローカルセッションで、ホストの Windows インストール、ユーザープロファイル、ファイルシステムを共有する。
+- タッチはアプリ自身のウィンドウに `InjectTouchInput` で注入され、RDP コントロールが MS-RDPEI で転送する。セッション内でエージェントは動作しない。
+- 解像度、物理サイズ、向き、スケールは `UpdateSessionDisplaySettings` により、再接続なしでリアルタイムに適用される。
+
+## 要件
+
+- Windows 11（Home を含む）。Home では「リモート デスクトップ」の設定ページに非対応と表示されるが、Child Session は動作する
+- リモート デスクトップ接続が無効化されていないこと（レジストリ値 `fDenyTSConnections` が 0、既定値）。RDP Wrapper などのツールは不要
+- **Child Sessions** が有効であること。アプリは起動時に最初の 2 項目を確認し、不足しているものをウィンドウ内に表示する
+- アカウントのパスワードでサインインしたセッション。PIN サインインで動作するかは検証中。[機能仕様](../features.md)（繁体字中国語）の「原版的限制與本專案的改進」（元のシミュレーターの制限と本プロジェクトでの改善）を参照
+
+<details>
+<summary>Child Sessions の確認と有効化</summary>
+
+Microsoft が公開しているのは API による方法のみで、設定画面のスイッチはありません。有効化は [`WTSEnableChildSessions`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsenablechildsessions)、確認は [`WTSIsChildSessionsEnabled`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsischildsessionsenabled) です。
+
+確認（標準権限）:
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSIsChildSessionsEnabled(out bool enabled);'
+$enabled = $false
+[void][Wts.Api]::WTSIsChildSessionsEnabled([ref]$enabled)
+$enabled
+```
+
+有効化後、サインアウトして再度サインインします。ドキュメントでは管理者権限が必要とされていますが、テストでは Windows 11 Home（ビルド 26300）の非昇格アカウントからでも成功しました:
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSEnableChildSessions(bool enable);'
+[Wts.Api]::WTSEnableChildSessions($true)
+```
+
+</details>
+
+## ビルド
+
+「C++ によるデスクトップ開発」ワークロードと ATL を含む Visual Studio が必要です。
+
+```powershell
+msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
+```
+
+出力は `bin\x64\Release\DesktopSimulator.exe` です。CRT と ATL は静的リンクされているため、ランタイムのインストールは不要です。
+
+## 使い方
+
+起動すると自動的に接続し、Windows の資格情報プロンプトが表示されます。現在のアカウントのパスワードを入力してください。
+
+| ボタン | 動作 |
+|---|---|
+| ✕ / − | 閉じる、最小化 |
+| 📌 | 常に手前に表示 |
+| ☝ | シングルフィンガータッチの オン/オフ |
+| ↻ / ↺ | 時計回り、反時計回りに回転 |
+| ⛶ | 解像度を選択 |
+| 📷 | デスクトップにスクリーンショットを保存 |
+
+- RDP ウィンドウにフォーカスがある間、Windows キーと `Alt+Tab` はそのままセッションに送られる。
+- **Ctrl+Alt+T** でタッチモードを強制的に無効にする。RDP コントロールにフォーカスがある間、キー入力はセッションに送られるため、このエスケープ用ホットキーはシミュレーター自身が横取りする。
+- ウィンドウを閉じると切断のみ行う。Child Session はサインアウトされず、プログラムと状態は次回の接続まで残る。
+- セッション内でサインアウトすると、シミュレーターが閉じる。
+
+## 既知の制限
+
+- **2 本指ジェスチャー（ピンチ、回転）は非対応。** インジェクターと RDP 入力ウィンドウはどちらも 2 点の接触を受け取るが、リモート側には 1 点しか届かない。原因は `mstscax` の内部にある。調査内容と今後の方向性は [機能仕様](../features.md) の「雙指（捏合、旋轉）：擱置」（2 本指（ピンチ、回転）: 保留）の節（繁体字中国語）にある。
+- **スクリーンショットは表示されているピクセルを取得する。** ウィンドウが縮小表示されている場合、画像はセッション解像度に拡大し直されるため、縮小で失われたディテールは戻らない。
+- セッションのキーボードレイアウトはローカルの設定と同期されない。
+- ネットワークと位置情報のシミュレーションは未実装。
+
+## ドキュメント
+
+[docs/features.md](../features.md)（繁体字中国語）では、元のシミュレーターの機能との比較、リバースエンジニアリングとテストで得られた知見（それぞれ「ドキュメント記載」「テスト済み」「推定」を明記）、タッチ注入のトレードオフ、ロードマップを扱っています。
+
+## ライセンス
+
+[MIT](../../LICENSE) © 2026 Zentring LTD.
+
+本プロジェクトは Microsoft とは無関係です。Windows および Visual Studio は Microsoft Corporation の商標です。
+
+スクリーンショットの壁紙は『ブルーアーカイブ』のファンアートです。著作権は原作者および権利者に帰属し、本プロジェクトの MIT ライセンスの対象外です。

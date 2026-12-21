@@ -1,0 +1,133 @@
+<div align="center">
+
+[English](../../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
+
+# Desktop Simulator
+
+**Ein Windows-Tablet unter Windows 11 simulieren: Touch, Drehung, Auflösung. Ohne Visual Studio.**
+
+Eine Neuimplementierung des Windows Simulators aus Visual Studio 2012/2013, aufgebaut auf den Child Sessions (untergeordnete Sitzungen) von Windows 11.<br>
+Natives C++ (Win32 + ATL), eine einzelne ausführbare Datei. Kein .NET, kein Electron, kein WebView.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
+![Runtime](https://img.shields.io/badge/runtime-static%20CRT%20%2B%20ATL-lightgrey)
+
+</div>
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="Links: das Windows 11 des Hosts. Rechts: derselbe Windows-11-Build im Desktop Simulator, in einem Windows-8-Tablet-Rahmen mit der Symbolleiste auf der rechten Seite" width="1100">
+</div>
+
+---
+
+## Funktionen
+
+| | |
+|---|---|
+| **Geräterahmen** | Randloses Windows-8-Tablet-Design mit abgerundeten Ecken. Die physische Windows-Taste auf dem Rahmen sendet die Windows-Taste; zum Verschieben des Fensters den Rahmen an beliebiger Stelle ziehen |
+| **Ein-Finger-Touch** | Die Maus wird zu echter Toucheingabe, übertragen über MS-RDPEI. Webseiten erhalten Pointer Events mit `pointerType: "touch"` |
+| **Drehung** | 90° im oder gegen den Uhrzeigersinn. Das Fenster wird an Ort und Stelle umgeformt; Windows-Taste und Frontkamera wandern an den passenden Rand |
+| **Auflösung** | Dieselben neun Voreinstellungen wie im ursprünglichen Simulator; physische Größe und Skalierungsfaktor werden gemeinsam simuliert |
+| **Screenshot** | Speichert ein PNG auf dem Desktop |
+| **Immer im Vordergrund** | Rahmen und Symbolleiste bleiben gemeinsam im Vordergrund |
+| **Abgesetzte Symbolleiste** | Ein kleines Fenster neben dem Rahmen. Ein Klick darauf übernimmt nicht den Fokus, sodass die Tastatureingabe in die Sitzung nicht unterbrochen wird |
+
+## Funktionsweise
+
+```mermaid
+flowchart LR
+    subgraph Host["Host (DesktopSimulator.exe)"]
+        Skin["Geräterahmen<br/>MainWindow"]
+        Tool["Symbolleiste<br/>ToolbarWindow"]
+        Touch["TouchController<br/>Maus → Touch-Injektion"]
+        Rdp["RdpHost<br/>MsRdpClient10 ActiveX"]
+        Skin --- Tool
+        Skin --> Rdp
+        Touch --> Rdp
+    end
+    Rdp -- "ConnectToChildSession<br/>localhost, CredSSP" --> Child["Child Session<br/>ein vollständiger Windows-Desktop"]
+    Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
+```
+
+- Das Bild stammt aus einer **Child Session**: einer in Windows 11 integrierten, verschachtelten lokalen Sitzung, die sich die Windows-Installation, das Benutzerprofil und das Dateisystem des Hosts teilt.
+- Touch wird mit `InjectTouchInput` in das eigene Fenster der App injiziert; das RDP-Steuerelement leitet ihn über MS-RDPEI weiter. In der Sitzung läuft kein Agent.
+- Auflösung, physische Größe, Ausrichtung und Skalierung werden über `UpdateSessionDisplaySettings` live angewendet, ohne neu zu verbinden.
+
+## Voraussetzungen
+
+- Windows 11, einschließlich Home. Unter Home meldet die Einstellungsseite für Remotedesktop die Funktion als nicht unterstützt, Child Sessions funktionieren dennoch
+- Remotedesktopverbindungen nicht deaktiviert (Registrierungswert `fDenyTSConnections` ist 0, der Standardwert). Werkzeuge wie RDP Wrapper sind nicht nötig
+- **Child Sessions** aktiviert. Die App prüft die ersten beiden Punkte beim Start und erklärt im Fenster, was fehlt
+- Eine Sitzung, die mit dem Kontopasswort angemeldet ist. Ob die Anmeldung per PIN funktioniert, wird noch geprüft; siehe „原版的限制與本專案的改進" (Grenzen des Originals und Verbesserungen hier) in der [Funktionsspezifikation](../features.md) (auf Traditionellem Chinesisch)
+
+<details>
+<summary>Child Sessions prüfen und aktivieren</summary>
+
+Microsoft dokumentiert nur den Weg über die API, keinen Schalter in den Einstellungen: [`WTSEnableChildSessions`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsenablechildsessions) aktiviert die Funktion, [`WTSIsChildSessionsEnabled`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsischildsessionsenabled) prüft sie.
+
+Prüfen (Standardrechte):
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSIsChildSessionsEnabled(out bool enabled);'
+$enabled = $false
+[void][Wts.Api]::WTSIsChildSessionsEnabled([ref]$enabled)
+$enabled
+```
+
+Aktivieren, danach ab- und wieder anmelden. Laut Dokumentation sind Administratorrechte erforderlich; im Test gelang es unter Windows 11 Home (Build 26300) auch aus einem Konto ohne erhöhte Rechte:
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSEnableChildSessions(bool enable);'
+[Wts.Api]::WTSEnableChildSessions($true)
+```
+
+</details>
+
+## Build
+
+Erfordert Visual Studio mit der Workload „Desktopentwicklung mit C++" und ATL.
+
+```powershell
+msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
+```
+
+Die Ausgabe ist `bin\x64\Release\DesktopSimulator.exe`. CRT und ATL sind statisch gelinkt, daher muss keine Laufzeitumgebung installiert werden.
+
+## Verwendung
+
+Beim Start verbindet sich die App automatisch und zeigt die Windows-Anmeldeaufforderung. Das Passwort des aktuellen Kontos eingeben.
+
+| Schaltfläche | Aktion |
+|---|---|
+| ✕ / − | Schließen, minimieren |
+| 📌 | Immer im Vordergrund |
+| ☝ | Ein-Finger-Touch ein/aus |
+| ↻ / ↺ | Im Uhrzeigersinn, gegen den Uhrzeigersinn drehen |
+| ⛶ | Auflösung wählen |
+| 📷 | Screenshot auf den Desktop |
+
+- Die Windows-Taste und `Alt+Tab` gehen direkt in die Sitzung, solange das RDP-Fenster den Fokus hat.
+- **Ctrl+Alt+T** deaktiviert den Touch-Modus zwangsweise. Solange das RDP-Steuerelement den Fokus hat, gehen Tastenanschläge in die Sitzung; dieses Notfall-Tastenkürzel wird daher vom Simulator selbst abgefangen.
+- Das Schließen des Fensters trennt nur die Verbindung. Die Child Session wird nicht abgemeldet; ihre Programme und ihr Zustand bleiben bis zur nächsten Verbindung erhalten.
+- Das Abmelden innerhalb der Sitzung schließt den Simulator.
+
+## Bekannte Einschränkungen
+
+- **Keine Zwei-Finger-Gesten** (Zoomen, Drehen). Der Injektor und das RDP-Eingabefenster erhalten beide zwei Kontakte, die Gegenseite empfängt jedoch nur einen; die Ursache liegt in `mstscax`. Die Untersuchung und mögliche Ansätze stehen in der [Funktionsspezifikation](../features.md), Abschnitt „雙指（捏合、旋轉）：擱置" (Zwei Finger (Pinch, Drehen): zurückgestellt) (auf Traditionellem Chinesisch).
+- **Screenshots erfassen die angezeigten Pixel.** Wird das Fenster verkleinert dargestellt, wird das Bild auf die Sitzungsauflösung hochskaliert; beim Verkleinern verlorene Details kehren nicht zurück.
+- Das Tastaturlayout der Sitzung wird nicht mit der lokalen Einstellung synchronisiert.
+- Netzwerk- und Standortsimulation sind nicht implementiert.
+
+## Dokumentation
+
+[docs/features.md](../features.md) (auf Traditionellem Chinesisch) behandelt den Vergleich mit den Funktionen des Originals, Erkenntnisse aus Reverse Engineering und Tests (jeweils als dokumentiert, getestet oder abgeleitet gekennzeichnet), die Abwägungen bei der Touch-Injektion und die Roadmap.
+
+## Lizenz
+
+[MIT](../../LICENSE) © 2026 Zentring LTD.
+
+Dieses Projekt steht in keiner Verbindung zu Microsoft. Windows und Visual Studio sind Marken der Microsoft Corporation.
+
+Das Hintergrundbild im Screenshot ist Fan-Art zu Blue Archive. Das Urheberrecht liegt bei der ursprünglichen Urheberin bzw. dem ursprünglichen Urheber und den Rechteinhabern und fällt nicht unter die MIT-Lizenz dieses Projekts.

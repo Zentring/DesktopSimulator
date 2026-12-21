@@ -1,0 +1,133 @@
+<div align="center">
+
+[English](../../README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
+
+# Desktop Simulator
+
+**Windows 11에서 Windows 태블릿을 시뮬레이션합니다: 터치, 회전, 해상도. Visual Studio가 필요 없습니다.**
+
+Visual Studio 2012/2013에 포함되어 있던 Windows Simulator를 Windows 11 Child Session(자식 세션) 기반으로 다시 구현했습니다.<br>
+네이티브 C++(Win32 + ATL), 단일 실행 파일. .NET, Electron, WebView를 사용하지 않습니다.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
+![Runtime](https://img.shields.io/badge/runtime-static%20CRT%20%2B%20ATL-lightgrey)
+
+</div>
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="왼쪽: 호스트의 Windows 11. 오른쪽: Desktop Simulator 안에서 실행 중인 동일한 빌드의 Windows 11. Windows 8 태블릿 프레임이며 툴바는 오른쪽에 있음" width="1100">
+</div>
+
+---
+
+## 기능
+
+| | |
+|---|---|
+| **기기 프레임** | 테두리 없는 둥근 Windows 8 태블릿 외형. 베젤의 물리 Windows 버튼은 Windows 키를 전송하며, 프레임의 아무 곳이나 끌어서 창을 이동할 수 있음 |
+| **한 손가락 터치** | 마우스가 실제 터치 입력이 되어 MS-RDPEI로 전달됨. 웹 페이지는 `pointerType: "touch"`인 Pointer Events를 받음 |
+| **회전** | 시계 방향 또는 반시계 방향으로 90°. 창이 제자리에서 모양을 바꾸고, Windows 버튼과 전면 카메라가 해당 가장자리로 이동함 |
+| **해상도** | 원본 시뮬레이터와 같은 9가지 프리셋. 물리적 크기와 배율을 함께 시뮬레이션함 |
+| **스크린샷** | 바탕 화면에 PNG로 저장 |
+| **항상 위** | 프레임과 툴바가 함께 맨 위에 유지됨 |
+| **분리형 툴바** | 프레임 옆에 도킹되는 작은 창. 클릭해도 포커스를 가져가지 않으므로 세션으로 가는 키보드 입력이 끊기지 않음 |
+
+## 동작 방식
+
+```mermaid
+flowchart LR
+    subgraph Host["호스트 (DesktopSimulator.exe)"]
+        Skin["기기 프레임<br/>MainWindow"]
+        Tool["툴바<br/>ToolbarWindow"]
+        Touch["TouchController<br/>마우스 → 터치 주입"]
+        Rdp["RdpHost<br/>MsRdpClient10 ActiveX"]
+        Skin --- Tool
+        Skin --> Rdp
+        Touch --> Rdp
+    end
+    Rdp -- "ConnectToChildSession<br/>localhost, CredSSP" --> Child["Child Session<br/>완전한 Windows 데스크톱"]
+    Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
+```
+
+- 화면은 **Child Session**에서 가져옵니다. Child Session은 Windows 11에 내장된 중첩 로컬 세션으로, 호스트의 Windows 설치, 사용자 프로필, 파일 시스템을 공유합니다.
+- 터치는 `InjectTouchInput`으로 앱 자체의 창에 주입되고, RDP 컨트롤이 이를 MS-RDPEI로 전달합니다. 세션 안에서 실행되는 에이전트는 없습니다.
+- 해상도, 물리적 크기, 방향, 배율은 `UpdateSessionDisplaySettings`를 통해 재연결 없이 실시간으로 적용됩니다.
+
+## 요구 사항
+
+- Windows 11(Home 포함). Home에서는 원격 데스크톱 설정 페이지가 지원되지 않는다고 표시하지만 Child Session은 동작함
+- 원격 데스크톱 연결이 비활성화되지 않았을 것(레지스트리 값 `fDenyTSConnections`가 0, 기본값). RDP Wrapper 같은 도구는 필요하지 않음
+- **Child Session** 활성화. 앱은 시작할 때 앞의 두 항목을 확인하고, 부족한 것을 창에 설명함
+- 계정 암호로 로그인한 세션. PIN 로그인이 동작하는지는 아직 검증 중임. [기능 명세](../features.md)(번체 중국어)의 "原版的限制與本專案的改進"(원본의 한계와 여기서의 개선)을 참조
+
+<details>
+<summary>Child Session 확인 및 활성화</summary>
+
+Microsoft는 설정 스위치 없이 API 방식만 문서화합니다. 활성화는 [`WTSEnableChildSessions`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsenablechildsessions), 확인은 [`WTSIsChildSessionsEnabled`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsischildsessionsenabled)를 사용합니다.
+
+확인(표준 권한):
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSIsChildSessionsEnabled(out bool enabled);'
+$enabled = $false
+[void][Wts.Api]::WTSIsChildSessionsEnabled([ref]$enabled)
+$enabled
+```
+
+활성화한 뒤 로그아웃했다가 다시 로그인합니다. 문서에는 관리자 권한이 필요하다고 되어 있으나, 테스트에서는 Windows 11 Home(빌드 26300)의 관리자 권한이 아닌 계정에서도 성공했습니다:
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSEnableChildSessions(bool enable);'
+[Wts.Api]::WTSEnableChildSessions($true)
+```
+
+</details>
+
+## 빌드
+
+"C++를 사용한 데스크톱 개발" 워크로드와 ATL이 설치된 Visual Studio가 필요합니다.
+
+```powershell
+msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
+```
+
+출력은 `bin\x64\Release\DesktopSimulator.exe`입니다. CRT와 ATL이 정적으로 링크되므로 런타임을 설치할 필요가 없습니다.
+
+## 사용법
+
+실행하면 앱이 자동으로 연결하고 Windows 자격 증명 프롬프트를 표시합니다. 현재 계정의 암호를 입력합니다.
+
+| 버튼 | 동작 |
+|---|---|
+| ✕ / − | 닫기, 최소화 |
+| 📌 | 항상 위 |
+| ☝ | 한 손가락 터치 켜기/끄기 |
+| ↻ / ↺ | 시계 방향, 반시계 방향 회전 |
+| ⛶ | 해상도 선택 |
+| 📷 | 바탕 화면에 스크린샷 저장 |
+
+- RDP 창에 포커스가 있는 동안 Windows 키와 `Alt+Tab`은 세션으로 바로 전달됩니다.
+- **Ctrl+Alt+T**는 터치 모드를 강제로 끕니다. RDP 컨트롤에 포커스가 있으면 키 입력이 세션으로 들어가므로, 이 탈출용 단축키는 시뮬레이터가 직접 가로챕니다.
+- 창을 닫으면 연결만 끊어집니다. Child Session은 로그아웃되지 않으며, 다음 연결 때까지 프로그램과 상태가 유지됩니다.
+- 세션 안에서 로그아웃하면 시뮬레이터가 닫힙니다.
+
+## 알려진 제한
+
+- **두 손가락 제스처 없음**(핀치, 회전). 인젝터와 RDP 입력 창은 모두 두 개의 접점을 받지만 원격 쪽은 하나만 받습니다. 원인은 `mstscax` 내부에 있습니다. 조사 내용과 가능한 방향은 [기능 명세](../features.md)의 "雙指（捏合、旋轉）：擱置"(두 손가락(핀치, 회전): 보류) 절(번체 중국어)에 있습니다.
+- **스크린샷은 표시된 픽셀을 캡처합니다.** 창이 축소된 경우 이미지는 세션 해상도로 다시 확대되므로, 축소하면서 잃은 세부 정보는 복원되지 않습니다.
+- 세션의 키보드 레이아웃은 로컬 설정과 동기화되지 않습니다.
+- 네트워크 및 위치 시뮬레이션은 구현되어 있지 않습니다.
+
+## 문서
+
+[docs/features.md](../features.md)(번체 중국어)는 원본 기능과의 비교, 리버스 엔지니어링과 테스트에서 얻은 결과(각각 문서화됨, 테스트됨, 추정됨으로 표시), 터치 주입의 절충점, 로드맵을 다룹니다.
+
+## 라이선스
+
+[MIT](../../LICENSE) © 2026 Zentring LTD.
+
+이 프로젝트는 Microsoft와 관련이 없습니다. Windows와 Visual Studio는 Microsoft Corporation의 상표입니다.
+
+스크린샷의 배경 화면은 Blue Archive(블루 아카이브)의 팬 아트입니다. 저작권은 원 제작자와 권리자에게 있으며, 이 프로젝트의 MIT 라이선스 범위에 포함되지 않습니다.

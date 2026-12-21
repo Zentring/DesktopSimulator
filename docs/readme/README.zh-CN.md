@@ -1,0 +1,133 @@
+<div align="center">
+
+[English](../../README.md) · [繁體中文](README.zh-TW.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
+
+# Desktop Simulator
+
+**在 Windows 11 上模拟 Windows 平板：触控、旋转、分辨率。无需 Visual Studio。**
+
+基于 Windows 11 Child Session（子会话）重新实现 Visual Studio 2012/2013 附带的 Windows Simulator。<br>
+原生 C++（Win32 + ATL），单一可执行文件。无 .NET，无 Electron，无 WebView。
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
+![Runtime](https://img.shields.io/badge/runtime-static%20CRT%20%2B%20ATL-lightgrey)
+
+</div>
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="左：主机的 Windows 11。右：同一版本的 Windows 11 运行在 Desktop Simulator 内，套用 Windows 8 平板外框，工具栏位于右侧" width="1100">
+</div>
+
+---
+
+## 功能
+
+| | |
+|---|---|
+| **设备外框** | 无边框、圆角的 Windows 8 平板外观。边框上的实体 Windows 按钮会发送 Windows 键；在外框任意位置拖动即可移动窗口 |
+| **单指触控** | 鼠标转为真实触控输入，通过 MS-RDPEI 传送。网页会收到 `pointerType: "touch"` 的 Pointer Events |
+| **旋转** | 顺时针或逆时针 90°。窗口原地改变形状；Windows 按钮与前置摄像头移到对应的边 |
+| **分辨率** | 与原版模拟器相同的九种预设，同时模拟物理尺寸与缩放比例 |
+| **截图** | 将 PNG 存到桌面 |
+| **置顶** | 外框与工具栏一并置顶 |
+| **独立工具栏** | 停靠在外框旁的小窗口。点击时不会取得焦点，因此不会中断送往会话的键盘输入 |
+
+## 运作方式
+
+```mermaid
+flowchart LR
+    subgraph Host["主机 (DesktopSimulator.exe)"]
+        Skin["设备外框<br/>MainWindow"]
+        Tool["工具栏<br/>ToolbarWindow"]
+        Touch["TouchController<br/>鼠标 → 触控注入"]
+        Rdp["RdpHost<br/>MsRdpClient10 ActiveX"]
+        Skin --- Tool
+        Skin --> Rdp
+        Touch --> Rdp
+    end
+    Rdp -- "ConnectToChildSession<br/>localhost, CredSSP" --> Child["Child Session<br/>完整的 Windows 桌面"]
+    Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
+```
+
+- 画面来自 **Child Session**：Windows 11 内置的嵌套本地会话，与主机共用 Windows 安装、用户配置文件与文件系统。
+- 触控通过 `InjectTouchInput` 注入应用自己的窗口，再由 RDP 控件经 MS-RDPEI 转送。会话内不运行任何代理程序。
+- 分辨率、物理尺寸、方向与缩放通过 `UpdateSessionDisplaySettings` 即时套用，无需重新连接。
+
+## 系统需求
+
+- Windows 11，包含家庭版。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
+- 未禁用远程桌面连接（注册表值 `fDenyTSConnections` 为 0，即默认值）。不需要 RDP Wrapper 之类的工具
+- 已启用 **Child Sessions**。应用在启动时检查前两项，并在窗口中说明缺少的项目
+- 以账户密码登录的会话。PIN 登录是否可行仍在验证中；参见 [功能规格](../features.md)（繁体中文）的“原版的限制與本專案的改進”
+
+<details>
+<summary>检查并启用 Child Sessions</summary>
+
+Microsoft 只记载了 API 途径，没有设置开关：[`WTSEnableChildSessions`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsenablechildsessions) 用于启用，[`WTSIsChildSessionsEnabled`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsischildsessionsenabled) 用于检查。
+
+检查（标准权限）：
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSIsChildSessionsEnabled(out bool enabled);'
+$enabled = $false
+[void][Wts.Api]::WTSIsChildSessionsEnabled([ref]$enabled)
+$enabled
+```
+
+启用后，需注销并重新登录。文档要求管理员权限；实测在 Windows 11 家庭版（build 26300）上，非提升权限的账户也能成功：
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSEnableChildSessions(bool enable);'
+[Wts.Api]::WTSEnableChildSessions($true)
+```
+
+</details>
+
+## 构建
+
+需要安装含“使用 C++ 的桌面开发”工作负载与 ATL 的 Visual Studio。
+
+```powershell
+msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
+```
+
+输出为 `bin\x64\Release\DesktopSimulator.exe`。CRT 与 ATL 为静态链接，因此无需安装运行库。
+
+## 使用方式
+
+启动时应用会自动连接，并显示 Windows 凭据提示。输入当前账户的密码。
+
+| 按钮 | 操作 |
+|---|---|
+| ✕ / − | 关闭、最小化 |
+| 📌 | 置顶 |
+| ☝ | 单指触控开/关 |
+| ↻ / ↺ | 顺时针、逆时针旋转 |
+| ⛶ | 选择分辨率 |
+| 📷 | 截图到桌面 |
+
+- RDP 窗口取得焦点时，Windows 键与 `Alt+Tab` 会直接送入会话。
+- **Ctrl+Alt+T** 强制关闭触控模式。RDP 控件取得焦点时，按键会送入会话，因此这个脱离用热键由模拟器自行拦截。
+- 关闭窗口只会断开连接。Child Session 不会注销，其中的程序与状态会保留到下次连接。
+- 在会话内注销会关闭模拟器。
+
+## 已知限制
+
+- **不支持双指手势**（缩放、旋转）。注入端与 RDP 输入窗口都收到两个接触点，但远程端只收到一个；原因在 `mstscax` 内部。调查过程与可能的方向见 [功能规格](../features.md) 的“雙指（捏合、旋轉）：擱置”一节（繁体中文）。
+- **截图捕获的是显示出来的像素。** 窗口缩小时，图像会放大回会话分辨率，因此缩小时丢失的细节不会恢复。
+- 会话的键盘布局不与本机设置同步。
+- 未实现网络与位置模拟。
+
+## 文档
+
+[docs/features.md](../features.md)（繁体中文）涵盖与原版功能的对照、逆向工程与测试的发现（各标注为文档记载、实测或推断）、触控注入的取舍，以及路线图。
+
+## 许可
+
+[MIT](../../LICENSE) © 2026 Zentring LTD.
+
+本项目与 Microsoft 无关。Windows 与 Visual Studio 为 Microsoft Corporation 的商标。
+
+截图中的壁纸为《碧蓝档案》（Blue Archive）的同人作品。版权归原作者与权利人所有，不属于本项目的 MIT 许可范围。
