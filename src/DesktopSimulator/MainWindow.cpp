@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <format>
 
+#include "AiAgentSetup.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
 #include "DoubleBuffer.h"
@@ -190,6 +191,7 @@ LRESULT MainWindow::OnCreate() {
     // 沒有工具列只是少了按鈕，仍可由工作列關閉；原因已由 Traced 記錄
     m_toolbarWindow.Create(GetModuleHandleW(nullptr), m_window,
                            [this](ToolbarCommand command) { ExecuteCommand(command); });
+    m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, IsAiAgentInstalled());
     // 沒有清單只是無法切換解析度；原因已由 Traced 記錄
     m_resolutionList.Create(GetModuleHandleW(nullptr), m_window);
     // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
@@ -368,6 +370,9 @@ void MainWindow::ExecuteCommand(ToolbarCommand command) {
         case ToolbarCommand::Screenshot:
             CaptureScreenshot();
             break;
+        case ToolbarCommand::AiAgent:
+            ShowAiAgent();
+            break;
     }
 }
 
@@ -394,6 +399,12 @@ void MainWindow::CaptureScreenshot() {
         const std::wstring text = FormatText(TextId::ScreenshotFailedFormat, FormatHResult(result));
         MessageBoxW(m_window, text.c_str(), kMainWindowTitle, MB_OK | MB_ICONWARNING);
     }
+}
+
+void MainWindow::ShowAiAgent() {
+    ShowAiAgentPanel(m_window);
+    // 按鈕亮起代表登入工作已安裝；實際狀態以排程器為準，不另外記一份
+    m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, IsAiAgentInstalled());
 }
 
 void MainWindow::AttachTouchToSession() {
@@ -566,6 +577,10 @@ void MainWindow::OnFatalError(long errorCode) {
 }
 
 void MainWindow::OnLogonError(long errorCode) {
+    if (errorCode == kLogonNotificationContinueLogon) {
+        // 進度通知，緊接著就會登入完成；顯示成錯誤只會讓狀態文字閃一下
+        return;
+    }
     ShowStatus(FormatText(TextId::StatusLogonErrorFormat, errorCode));
 }
 

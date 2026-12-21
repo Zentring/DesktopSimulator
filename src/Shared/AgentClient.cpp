@@ -1,0 +1,88 @@
+#include "AgentClient.h"
+
+#include <winhttp.h>
+
+#include <memory>
+
+#include "AgentProtocol.h"
+
+namespace agent_client {
+namespace {
+
+constexpr wchar_t kUserAgent[] = L"sessionctl";
+constexpr wchar_t kLoopbackHost[] = L"127.0.0.1";
+
+struct CloseWinHttpHandle {
+    void operator()(HINTERNET handle) const { WinHttpCloseHandle(handle); }
+};
+using ScopedHandle = std::unique_ptr<std::remove_pointer_t<HINTERNET>, CloseWinHttpHandle>;
+
+std::wstring ToWide(std::string_view text) {
+    if (text.empty()) {
+        return {};
+    }
+    const int length = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
+    std::wstring wide(static_cast<std::size_t>(length), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), wide.data(), length);
+    return wide;
+}
+
+bool ReadResponseBody(HINTERNET request, std::vector<char>& body) {
+    for (;;) {
+        DWORD available = 0;
+        if (!WinHttpQueryDataAvailable(request, &available)) {
+            return false;
+        }
+        if (available == 0) {
+            return true;
+        }
+        const std::size_t offset = body.size();
+        body.resize(offset + available);
+        DWORD read = 0;
+        if (!WinHttpReadData(request, body.data() + offset, available, &read)) {
+            return false;
+        }
+        body.resize(offset + read);
+    }
+}
+
+bool QueryStatus(HINTERNET request, DWORD& status) {
+    DWORD size = sizeof(status);
+    return WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX,
+                               &status, &size, WINHTTP_NO_HEADER_INDEX) != FALSE;
+}
+
+}  // namespace
+
+bool SendAgentRequest(const AgentEndpoint& endpoint, const wchar_t* method, const std::wstring& pathAndQuery,
+                      std::string_view body, AgentReply& reply, std::string& errorMessage) {
+    const ScopedHandle session(WinHttpOpen(kUserAgent, WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_NO_PROXY_NAME,
+                                           WINHTTP_NO_PROXY_BYPASS, 0));
+    const ScopedHandle connection(session ? WinHttpConnect(session.get(), kLoopbackHost, endpoint.port, 0) : nullptr);
+    const ScopedHandle request(connection ? WinHttpOpenRequest(connection.get(), method, pathAndQuery.c_str(), nullptr,
+                                                               WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, 0)
+                                          : nullptr);
+    if (!request) {
+        errorMessage = "cannot create the HTTP request";
+        return false;
+    }
+
+    const std::wstring header = std::wstring(ToWide(agent_protocol::kAuthorizationHeader)) + L": " +
+                                ToWide(agent_protocol::kBearerPrefix) + ToWide(endpoint.token);
+    const DWORD bodySize = static_cast<DWORD>(body.size());
+    void* bodyData = body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char*>(body.data());
+    const bool sent = WinHttpSendRequest(request.get(), header.c_str(), static_cast<DWORD>(header.size()), bodyData, bodySize,
+                                         bodySize, 0) &&
+                      WinHttpReceiveResponse(request.get(), nullptr);
+    if (!sent) {
+        errorMessage = "agent is not reachable; reconnect the Child Session so the agent restarts";
+        return false;
+    }
+    if (!QueryStatus(request.get(), reply.status) || !ReadResponseBody(request.get(), reply.body)) {
+        errorMessage = "cannot read the agent response";
+        return false;
+    }
+    return true;
+}
+
+}  // namespace agent_client

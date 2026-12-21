@@ -1,0 +1,162 @@
+#include "EmbeddedTools.h"
+
+#include <shlobj.h>
+
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+
+#include "AgentProtocol.h"
+#include "ErrorText.h"
+#include "Resource.h"
+
+namespace simulator {
+namespace {
+
+constexpr wchar_t kToolsFolderName[] = L"DesktopSimulator\\bin";
+constexpr wchar_t kControlExecutableName[] = L"sessionctl.exe";
+constexpr wchar_t kStagingSuffix[] = L".new";
+constexpr wchar_t kReplacedSuffix[] = L".old";
+
+struct EmbeddedFile {
+    int resourceId;
+    const wchar_t* fileName;
+};
+
+constexpr EmbeddedFile kEmbeddedFiles[] = {
+    {IDR_SESSION_AGENT, agent_protocol::kAgentExecutableName},
+    {IDR_SESSION_CTL, kControlExecutableName},
+};
+
+struct ResourceBytes {
+    const void* data = nullptr;
+    DWORD size = 0;
+};
+
+HRESULT LoadEmbeddedBytes(int resourceId, ResourceBytes& bytes) {
+    const HRSRC resource = FindResourceW(nullptr, MAKEINTRESOURCEW(resourceId), RT_RCDATA);
+    if (resource == nullptr) {
+        return Traced(LastErrorAsHResult(), L"FindResource");
+    }
+    const HGLOBAL loaded = LoadResource(nullptr, resource);
+    if (loaded == nullptr) {
+        return Traced(LastErrorAsHResult(), L"LoadResource");
+    }
+    bytes.data = LockResource(loaded);
+    bytes.size = SizeofResource(nullptr, resource);
+    return bytes.data != nullptr ? S_OK : Traced(E_FAIL, L"LockResource");
+}
+
+bool FileHasContent(const std::filesystem::path& path, const ResourceBytes& expected) {
+    std::error_code error;
+    if (std::filesystem::file_size(path, error) != expected.size || error) {
+        return false;
+    }
+    std::ifstream stream(path, std::ios::binary);
+    std::string actual(expected.size, '\0');
+    return stream.read(actual.data(), static_cast<std::streamsize>(actual.size())) &&
+           std::memcmp(actual.data(), expected.data, expected.size) == 0;
+}
+
+HRESULT WriteFile(const std::filesystem::path& path, const ResourceBytes& bytes) {
+    std::ofstream stream(path, std::ios::binary | std::ios::trunc);
+    stream.write(static_cast<const char*>(bytes.data), bytes.size);
+    stream.close();
+    return stream ? S_OK : Traced(HRESULT_FROM_WIN32(ERROR_WRITE_FAULT), L"write extracted tool");
+}
+
+// 執行中的 exe 不能覆寫也不能刪，但可以改名：先把舊檔挪開，新檔才放得進原本的名字
+HRESULT ReplaceFile(const std::filesystem::path& target, const ResourceBytes& bytes) {
+    std::filesystem::path staging = target;
+    staging += kStagingSuffix;
+    std::filesystem::path replaced = target;
+    replaced += kReplacedSuffix;
+
+    HRESULT result = WriteFile(staging, bytes);
+    if (FAILED(result)) {
+        return result;
+    }
+    std::error_code ignored;
+    std::filesystem::remove(replaced, ignored);  // 上次留下的，仍被佔用時刪不掉也無妨，下面改名會失敗並回報
+    if (std::filesystem::exists(target) && !MoveFileExW(target.c_str(), replaced.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+        return Traced(LastErrorAsHResult(), L"set aside old tool");
+    }
+    if (!MoveFileExW(staging.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING)) {
+        return Traced(LastErrorAsHResult(), L"place new tool");
+    }
+    return S_OK;
+}
+
+HRESULT ExtractOne(const std::filesystem::path& folder, const EmbeddedFile& file) {
+    ResourceBytes bytes;
+    HRESULT result = LoadEmbeddedBytes(file.resourceId, bytes);
+    if (FAILED(result)) {
+        return result;
+    }
+    const std::filesystem::path target = folder / file.fileName;
+    return FileHasContent(target, bytes) ? S_OK : ReplaceFile(target, bytes);
+}
+
+HRESULT ResolveToolsFolder(std::wstring& folder) {
+    PWSTR localAppData = nullptr;
+    const HRESULT result = SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &localAppData);
+    if (FAILED(result)) {
+        return Traced(result, L"SHGetKnownFolderPath");
+    }
+    folder = (std::filesystem::path(localAppData) / kToolsFolderName).wstring();
+    CoTaskMemFree(localAppData);
+    return S_OK;
+}
+
+}  // namespace
+
+HRESULT ResolveToolPaths(ExtractedTools& tools) {
+    std::wstring folder;
+    const HRESULT result = ResolveToolsFolder(folder);
+    if (FAILED(result)) {
+        return result;
+    }
+    tools.agentPath = (std::filesystem::path(folder) / agent_protocol::kAgentExecutableName).wstring();
+    tools.controlPath = (std::filesystem::path(folder) / kControlExecutableName).wstring();
+    return S_OK;
+}
+
+HRESULT ExtractEmbeddedTools(ExtractedTools& tools) {
+    HRESULT result = ResolveToolPaths(tools);
+    if (FAILED(result)) {
+        return result;
+    }
+    const std::filesystem::path folder = std::filesystem::path(tools.agentPath).parent_path();
+    std::error_code error;
+    std::filesystem::create_directories(folder, error);
+    if (error) {
+        return Traced(HRESULT_FROM_WIN32(static_cast<DWORD>(error.value())), L"create tools folder");
+    }
+    for (const EmbeddedFile& file : kEmbeddedFiles) {
+        result = ExtractOne(folder, file);
+        if (FAILED(result)) {
+            return result;
+        }
+    }
+    return S_OK;
+}
+
+bool RemoveExtractedTools() {
+    ExtractedTools tools;
+    if (FAILED(ResolveToolPaths(tools))) {
+        return false;
+    }
+    const std::filesystem::path folder = std::filesystem::path(tools.agentPath).parent_path();
+    bool allRemoved = true;
+    for (const EmbeddedFile& file : kEmbeddedFiles) {
+        for (const wchar_t* suffix : {L"", kStagingSuffix, kReplacedSuffix}) {
+            const std::filesystem::path path = folder / (std::wstring(file.fileName) + suffix);
+            std::error_code error;
+            std::filesystem::remove(path, error);
+            allRemoved = allRemoved && !error;
+        }
+    }
+    return allRemoved;
+}
+
+}  // namespace simulator

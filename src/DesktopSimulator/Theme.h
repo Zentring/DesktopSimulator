@@ -48,6 +48,10 @@ inline constexpr int kDialogPaddingDips = 24;
 inline constexpr int kDialogCornerDiameterDips = 16;
 inline constexpr int kDialogHeadingGapDips = 12;
 inline constexpr int kDialogButtonRowGapDips = 24;
+inline constexpr int kDialogRowGapDips = 8;
+inline constexpr int kDialogRowLabelGapDips = 16;
+// 資料列的標籤欄最多佔內容寬度的比例，其餘給值，避免長標籤把值擠成窄欄
+inline constexpr int kDialogRowLabelMaxPercent = 40;
 inline constexpr int kDialogButtonHeightDips = 32;
 inline constexpr int kDialogButtonMinWidthDips = 88;
 inline constexpr int kDialogButtonPaddingXDips = 20;
@@ -70,6 +74,7 @@ inline constexpr wchar_t kGlyphRotateClockwise[] = L"\u21BB";
 inline constexpr wchar_t kGlyphRotateCounterClockwise[] = L"\u21BA";
 inline constexpr wchar_t kGlyphResolution[] = L"\uE9A6";
 inline constexpr wchar_t kGlyphScreenshot[] = L"\uE722";
+inline constexpr wchar_t kGlyphAiAgent[] = L"\uE99A";
 inline constexpr wchar_t kGlyphCheck[] = L"\uE73E";
 
 inline constexpr COLORREF kBezelColor = RGB(14, 14, 14);

@@ -1,3 +1,7 @@
 #include "Resource.h"
 
 IDI_APP ICON "app.ico"
+
+// 檔名靠 vcxproj 把輸出資料夾加進資源編譯器的 include 路徑來解析
+IDR_SESSION_AGENT RCDATA "SessionAgent.exe"
+IDR_SESSION_CTL RCDATA "sessionctl.exe"

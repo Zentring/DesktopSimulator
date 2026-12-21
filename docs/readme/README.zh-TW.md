@@ -33,6 +33,7 @@
 | **截圖** | 存成 PNG 到桌面 |
 | **置頂** | 外框與工具列一起置頂 |
 | **獨立工具列** | 貼在外框旁的小視窗，點擊不搶焦點，遠端的鍵盤輸入不會中斷 |
+| **AI 操控** | Child Session 內的選配代理程式，讓 AI 工具透過 `sessionctl` 指令在模擬的桌面截圖、點擊與輸入，不會動到主機的滑鼠與鍵盤。從工具列安裝 |
 
 ## 運作方式
 
@@ -52,7 +53,7 @@ flowchart LR
 ```
 
 - 畫面來自 **Child Session**：Windows 11 內建的本機巢狀工作階段，與主機共用同一個 Windows、使用者設定檔與檔案系統。
-- 觸控由 `InjectTouchInput` 注入到自己的視窗，RDP 控制項再以 MS-RDPEI 轉送，遠端不需要任何代理程式。
+- 觸控由 `InjectTouchInput` 注入到自己的視窗，RDP 控制項再以 MS-RDPEI 轉送，觸控本身不需要在遠端執行任何代理程式。
 - 解析度、實體尺寸、方向與縮放透過 `UpdateSessionDisplaySettings` 即時套用，不必重新連線。
 
 ## 需求

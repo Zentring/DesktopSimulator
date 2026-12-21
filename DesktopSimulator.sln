@@ -5,6 +5,10 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DesktopSimulator", "src\DesktopSimulator\DesktopSimulator.vcxproj", "{A3F1C5D2-7B84-4E19-9C6A-5D2E8F0B1A47}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SessionAgent", "src\SessionAgent\SessionAgent.vcxproj", "{7D2B0E64-3C51-4A8F-B6D9-1E4C9A52F803}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SessionCtl", "src\SessionCtl\SessionCtl.vcxproj", "{2E9A47B1-5D38-4C60-A1F7-8B3C60D92E15}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -12,9 +16,17 @@ Global
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{A3F1C5D2-7B84-4E19-9C6A-5D2E8F0B1A47}.Debug|x64.ActiveCfg = Debug|x64
+		{7D2B0E64-3C51-4A8F-B6D9-1E4C9A52F803}.Debug|x64.ActiveCfg = Debug|x64
+		{2E9A47B1-5D38-4C60-A1F7-8B3C60D92E15}.Debug|x64.ActiveCfg = Debug|x64
 		{A3F1C5D2-7B84-4E19-9C6A-5D2E8F0B1A47}.Debug|x64.Build.0 = Debug|x64
+		{7D2B0E64-3C51-4A8F-B6D9-1E4C9A52F803}.Debug|x64.Build.0 = Debug|x64
+		{2E9A47B1-5D38-4C60-A1F7-8B3C60D92E15}.Debug|x64.Build.0 = Debug|x64
 		{A3F1C5D2-7B84-4E19-9C6A-5D2E8F0B1A47}.Release|x64.ActiveCfg = Release|x64
+		{7D2B0E64-3C51-4A8F-B6D9-1E4C9A52F803}.Release|x64.ActiveCfg = Release|x64
+		{2E9A47B1-5D38-4C60-A1F7-8B3C60D92E15}.Release|x64.ActiveCfg = Release|x64
 		{A3F1C5D2-7B84-4E19-9C6A-5D2E8F0B1A47}.Release|x64.Build.0 = Release|x64
+		{7D2B0E64-3C51-4A8F-B6D9-1E4C9A52F803}.Release|x64.Build.0 = Release|x64
+		{2E9A47B1-5D38-4C60-A1F7-8B3C60D92E15}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

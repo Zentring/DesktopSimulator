@@ -4,8 +4,9 @@
 #include <wtsapi32.h>
 
 #include "AppConstants.h"
-#include "ConfirmDialog.h"
+#include "Dialog.h"
 #include "ErrorText.h"
+#include "ExecutablePath.h"
 #include "Localization.h"
 #include "Prerequisites.h"
 
@@ -20,21 +21,6 @@ HRESULT EnableChildSessionsInThisProcess() {
         return Traced(LastErrorAsHResult(), L"WTSEnableChildSessions");
     }
     return S_OK;
-}
-
-std::wstring GetOwnExecutablePath() {
-    std::wstring path(MAX_PATH, L'\0');
-    for (;;) {
-        const DWORD length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
-        if (length == 0) {
-            return {};
-        }
-        if (length < path.size()) {
-            path.resize(length);
-            return path;
-        }
-        path.resize(path.size() * 2);
-    }
 }
 
 // 使用者在 UAC 提示按取消時回傳 ERROR_CANCELLED，呼叫端視為拒絕而不是錯誤
@@ -69,7 +55,7 @@ HRESULT EnableChildSessionsElevated() {
 
 SetupResult OfferChildSessionSetup(HWND owner) {
     const ConfirmDialogContent question{Text(TextId::ChildSessionSetupHeading), Text(TextId::ChildSessionSetupBody),
-                                        Text(TextId::ChildSessionSetupEnable), Text(TextId::ChildSessionSetupCancel)};
+                                        Text(TextId::ChildSessionSetupEnable), Text(TextId::DialogCancel)};
     if (!ShowConfirmDialog(owner, question)) {
         return {SetupOutcome::Declined, S_OK};
     }

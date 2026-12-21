@@ -33,6 +33,7 @@ Natives C++ (Win32 + ATL), eine einzelne ausführbare Datei. Kein .NET, kein Ele
 | **Screenshot** | Speichert ein PNG auf dem Desktop |
 | **Immer im Vordergrund** | Rahmen und Symbolleiste bleiben gemeinsam im Vordergrund |
 | **Abgesetzte Symbolleiste** | Ein kleines Fenster neben dem Rahmen. Ein Klick darauf übernimmt nicht den Fokus, sodass die Tastatureingabe in die Sitzung nicht unterbrochen wird |
+| **KI-Steuerung** | Ein optionaler Agent in der Child Session lässt KI-Werkzeuge über den Befehl `sessionctl` Screenshots machen, klicken und tippen, ohne Maus und Tastatur des Hosts zu berühren. Wird über die Symbolleiste installiert |
 
 ## Funktionsweise
 
@@ -52,7 +53,7 @@ flowchart LR
 ```
 
 - Das Bild stammt aus einer **Child Session**: einer in Windows 11 integrierten, verschachtelten lokalen Sitzung, die sich die Windows-Installation, das Benutzerprofil und das Dateisystem des Hosts teilt.
-- Touch wird mit `InjectTouchInput` in das eigene Fenster der App injiziert; das RDP-Steuerelement leitet ihn über MS-RDPEI weiter. In der Sitzung läuft kein Agent.
+- Touch wird mit `InjectTouchInput` in das eigene Fenster der App injiziert; das RDP-Steuerelement leitet ihn über MS-RDPEI weiter. Für Touch selbst ist kein Agent in der Sitzung nötig.
 - Auflösung, physische Größe, Ausrichtung und Skalierung werden über `UpdateSessionDisplaySettings` live angewendet, ohne neu zu verbinden.
 
 ## Voraussetzungen

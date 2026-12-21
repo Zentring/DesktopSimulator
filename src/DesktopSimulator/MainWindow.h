@@ -60,6 +60,7 @@ private:
     void ToggleTouch();
     void ToggleTopmost();
     void CaptureScreenshot();
+    void ShowAiAgent();
     void PaintStatus(HDC deviceContext, const RECT& screen) const;
     void InvalidateWindowsButton();
 

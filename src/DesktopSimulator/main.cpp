@@ -39,6 +39,30 @@ int RunMessageLoop() {
     return status == 0 ? static_cast<int>(message.wParam) : simulator::kExitFailure;
 }
 
+// 同一個登入工作階段只能有一個 Child Session，第二個視窗只會把第一個擠掉，所以只留一個模擬器
+bool IsAnotherInstanceRunning() {
+    // 控制代碼刻意不關閉：行程結束時系統才釋放，互斥物也就活到那時
+    const HANDLE mutex = CreateMutexW(nullptr, FALSE, simulator::kSingleInstanceMutexName);
+    if (mutex == nullptr) {
+        // 無法判斷時放行，寧可多開也不要讓使用者打不開
+        simulator::TraceFailure(L"CreateMutex(single instance)", simulator::LastErrorAsHResult());
+        return false;
+    }
+    return GetLastError() == ERROR_ALREADY_EXISTS;
+}
+
+void BringExistingWindowToFront() {
+    const HWND existing = FindWindowW(simulator::kMainWindowClassName, nullptr);
+    if (existing == nullptr) {
+        // 第一個還在啟動中、視窗尚未建立；它自己會顯示出來
+        return;
+    }
+    if (IsIconic(existing)) {
+        ShowWindow(existing, SW_RESTORE);
+    }
+    SetForegroundWindow(existing);
+}
+
 void ReportStartupFailure(HRESULT result) {
     const std::wstring text = simulator::FormatText(simulator::TextId::StartupFailureFormat, simulator::FormatHResult(result));
     MessageBoxW(nullptr, text.c_str(), simulator::kMainWindowTitle, MB_OK | MB_ICONERROR);
@@ -49,6 +73,11 @@ void ReportStartupFailure(HRESULT result) {
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCommand) {
     if (simulator::IsElevatedSetupRequested(commandLine)) {
         return simulator::RunElevatedChildSessionSetup();
+    }
+
+    if (IsAnotherInstanceRunning()) {
+        BringExistingWindowToFront();
+        return 0;
     }
 
     simulator::SetLanguage(

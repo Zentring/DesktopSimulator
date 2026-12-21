@@ -1,0 +1,45 @@
+#pragma once
+
+// 代理程式與 sessionctl 之間的約定：路徑、設定檔位置、認證標頭。兩邊都包含這個檔，才不會各寫一份而不一致
+namespace agent_protocol {
+
+inline constexpr unsigned short kDefaultPort = 47980;
+
+// 登入時啟動代理程式的排程工作名稱，也是安裝與移除時認的名字
+inline constexpr wchar_t kLogonTaskName[] = L"DesktopSimulatorSessionAgent";
+inline constexpr wchar_t kAgentExecutableName[] = L"SessionAgent.exe";
+
+// 代理程式啟動時把連線資訊（埠號、token、所在工作階段）寫在這裡，sessionctl 從這裡讀。
+// 位在使用者設定檔底下，所以只有同一個使用者讀得到，主控台與 Child Session 看到的是同一份
+inline constexpr wchar_t kConfigFolderName[] = L"DesktopSimulator";
+inline constexpr wchar_t kConfigFileName[] = L"agent.json";
+inline constexpr char kConfigPortKey[] = "port";
+inline constexpr char kConfigTokenKey[] = "token";
+inline constexpr char kConfigSessionKey[] = "session";
+
+inline constexpr char kHealthPath[] = "/health";
+inline constexpr char kScreenshotPath[] = "/screenshot";
+inline constexpr char kClickPath[] = "/click";
+inline constexpr char kTypePath[] = "/type";
+inline constexpr char kKeyPath[] = "/key";
+inline constexpr char kLogoutPath[] = "/logout";
+
+inline constexpr char kKeyActionParameter[] = "action";
+inline constexpr char kKeyHoldParameter[] = "hold_ms";
+inline constexpr char kKeyActionPress[] = "press";
+inline constexpr char kKeyActionDown[] = "down";
+inline constexpr char kKeyActionUp[] = "up";
+
+inline constexpr char kLogoutForceParameter[] = "force";
+
+inline constexpr char kClickXParameter[] = "x";
+inline constexpr char kClickYParameter[] = "y";
+
+inline constexpr char kAuthorizationHeader[] = "Authorization";
+inline constexpr char kBearerPrefix[] = "Bearer ";
+
+inline constexpr char kPngContentType[] = "image/png";
+inline constexpr char kJsonContentType[] = "application/json";
+inline constexpr char kTextContentType[] = "text/plain; charset=utf-8";
+
+}  // namespace agent_protocol

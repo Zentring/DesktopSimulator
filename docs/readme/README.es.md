@@ -33,6 +33,7 @@ C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebV
 | **Captura de pantalla** | Guarda un PNG en el escritorio |
 | **Siempre visible** | El marco y la barra de herramientas permanecen al frente juntos |
 | **Barra de herramientas independiente** | Una ventana pequeña acoplada junto al marco. Al hacer clic en ella no toma el foco, por lo que la entrada de teclado hacia la sesión no se interrumpe |
+| **Control por IA** | Un agente opcional dentro del Child Session permite que las herramientas de IA capturen pantalla, hagan clic y escriban en el escritorio simulado mediante el comando `sessionctl`, sin tocar el ratón ni el teclado del equipo. Se instala desde la barra de herramientas |
 
 ## Funcionamiento
 
@@ -52,7 +53,7 @@ flowchart LR
 ```
 
 - La imagen proviene de una **Child Session** (sesión secundaria): una sesión local anidada incluida en Windows 11, que comparte la instalación de Windows, el perfil de usuario y el sistema de archivos del host.
-- La entrada táctil se inyecta en la ventana de la propia aplicación con `InjectTouchInput`; el control RDP la reenvía por MS-RDPEI. No se ejecuta ningún agente dentro de la sesión.
+- La entrada táctil se inyecta en la ventana de la propia aplicación con `InjectTouchInput`; el control RDP la reenvía por MS-RDPEI. La entrada táctil en sí no necesita ningún agente dentro de la sesión.
 - La resolución, el tamaño físico, la orientación y la escala se aplican en vivo mediante `UpdateSessionDisplaySettings`, sin reconectar.
 
 ## Requisitos

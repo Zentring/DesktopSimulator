@@ -44,6 +44,8 @@
 | | | |
 | `Help` | 說明 | |
 
+本專案在截圖之後多一顆「AI 操控」按鈕（機器人圖示），開啟安裝與狀態面板，見「AI 操控」一節。原版沒有對應功能。
+
 ## 觸控操作 [文件]
 
 核心是**靶心圖示加滑鼠滾輪**，不是單純的按鈕。
@@ -116,7 +118,7 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 
 ## 觸控注入 [實測]
 
-- **架構已確定**：觸控以 `InjectTouchInput` 注入到**我們自己的視窗**，RDP 控制項以 MS-RDPEI 轉送進 Child Session，不需要遠端代理程式。測試頁（Edge／Chrome 的 Pointer Events）同時看到 `touch` 與 `mouse` 事件，確認觸控真的以觸控身分抵達遠端。
+- **架構已確定**：觸控以 `InjectTouchInput` 注入到**我們自己的視窗**，RDP 控制項以 MS-RDPEI 轉送進 Child Session，觸控不需要遠端代理程式（AI 操控另有代理程式，見該節）。測試頁（Edge／Chrome 的 Pointer Events）同時看到 `touch` 與 `mouse` 事件，確認觸控真的以觸控身分抵達遠端。
 - `RDP 控制項預設轉送觸控`（`DisableTouchRemoting` 預設 False）[文件]。
 - `InitializeTouchInjection` 在連線**之前**呼叫（虛擬觸控裝置）。是否為必要條件未單獨驗證。
 - 滑鼠要在觸控模式下被擋住，遠端才不會收到 `mouse` 事件。試過的做法：
@@ -189,11 +191,94 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 - 啟動時檢查兩項：Child Session 是否啟用（`WTSIsChildSessionsEnabled`）、遠端桌面是否允許連線（`fDenyTSConnections`）。
 - **Home 版不看 `fDenyTSConnections`**：Win11 Home 上該值為 1、Child Session 啟用，照樣連得上；而 Home 的「設定」沒有遠端桌面開關，照樣檢查只會擋住使用者。以 `EditionID` 開頭為 `Core` 辨識 Home，其他版本維持檢查（Pro 的行為未驗證）。
 - Child Session 未啟用時跳出確認對話框，按「啟用」才動手：先在本行程呼叫 `WTSEnableChildSessions`，權限不足（`ERROR_ACCESS_DENIED`）就以 `runas` 帶 `--enable-child-sessions` 重新啟動自己，由提升權限的那個行程完成後離開。UAC 按取消視為拒絕，不顯示錯誤。
-- 對話框是自繪的深色版（`ConfirmDialog`），支援 Ctrl+C 複製標題與內文。
+- `OnLogonError` 也傳登入進度通知（負值），不全是錯誤。`-2`（`ARBITRATION_CODE_CONTINUE_LOGON`，「登入繼續進行」）連上既有的 Child Session 時每次都會收到，不能顯示成登入失敗，否則狀態文字會閃一下 [實測：事件順序 `OnConnected` → `OnLogonError -2` → 125 毫秒後 `OnLoginComplete`]。
+- 對話框是自繪的深色版（`Dialog`，確認對話框與 AI 操控面板共用），支援 Ctrl+C 複製全部文字。
+
+## AI 操控 [實測]
+
+目標：讓 AI 工具能在隔離的 Child Session 內截圖、點擊、輸入，電腦擁有者同時照常使用自己的桌面。傳統的電腦操控工具會搶走主機的滑鼠與鍵盤，這裡不會。
+
+### 架構
+
+```mermaid
+flowchart LR
+    AI["AI 工具"] -- "命令列" --> Ctl["sessionctl.exe"]
+    Ctl -- "HTTP 127.0.0.1:47980<br/>Bearer token" --> Agent
+    subgraph Child["Child Session"]
+        Agent["SessionAgent.exe"] --> Desk["桌面<br/>截圖 · SendInput"]
+    end
+    Sim["DesktopSimulator.exe<br/>工具列「AI 操控」"] -. "安裝登入工作" .-> Agent
+```
+
+- **代理程式在 Child Session 內**，不是從外面遙控 RDP 視窗：送鍵需要焦點，外部遙控會跟擁有者搶。`SendInput` 的輸入佇列是每個工作階段各自一份，所以注入到 Child Session 不會碰到擁有者的實體滑鼠與鍵盤。
+- Child Session 與主機是**同一個使用者帳號**：看得到同一份使用者設定檔與檔案，但看不到擁有者已登入的應用程式。
+- 兩個執行檔內嵌在 `DesktopSimulator.exe`，安裝時才解到 `%LOCALAPPDATA%\DesktopSimulator\bin\`。位置固定，排程工作與外部的 AI 工具才有地方可指。內容不同時以「舊檔改名、新檔就位」替換，因為執行中的 exe 不能覆寫但可以改名。
+
+### 安裝與面板
+
+- 工具列「AI 操控」開啟自繪的深色面板：登入工作（已安裝／未安裝）、代理程式（執行中的 Session 編號，或未執行）、`sessionctl` 的完整路徑；按鈕為安裝或更新、移除、複製路徑、關閉。
+- 「代理程式」一列以實際連線 `/health` 判斷，不看設定檔：代理程式被強制結束時設定檔會留著。
+- 安裝＝解出工具＋註冊工作排程器的「登入時」工作（`DesktopSimulatorSessionAgent`，互動式權杖、最低權限、不限執行時間）。不需要系統管理員權限。同樣的邏輯由 `sessionctl install／uninstall／status` 提供，兩邊共用 `Shared/AgentInstaller`。
+- **為什麼不用啟動資料夾**：啟動資料夾由 Explorer 處理，Explorer 會等系統閒置才執行，新的 Child Session 登入兩分鐘後代理程式仍沒有啟動，連 `HKCU\Run` 的項目也沒跑 [實測]。工作排程器的登入觸發由登入事件直接驅動，與 Explorer 同一秒啟動 [實測]。
+- 代理程式在登入後才啟動，所以安裝後要等 Child Session **下次登入**才生效；要立刻生效就在 session 內登出（`sessionctl logout`）再連線。
+- **權限陷阱**：以管理員身分註冊的工作，一般權限的模擬器無法覆寫（`0x80070005`）。先用管理員視窗執行 `sessionctl install`、再從模擬器按「更新」會碰到。從零安裝與同一權限層級的更新不受影響 [實測]。
+
+### 代理程式的安全
+
+- 只監聽 `127.0.0.1`；每次啟動產生 32 位元組的隨機 token，以 `Authorization: Bearer` 驗證，常數時間比對。連線資訊（埠、token、Session 編號）寫在 `%LOCALAPPDATA%\DesktopSimulator\agent.json`。
+- **只在 Child Session 內啟動**：正面辨識「RDP 協定，且用戶端名稱等於本機電腦名稱」（本機連本機才有的特徵）。不用「不是主控台就算」，因為使用者自己可能就是遠端連線進來工作，他的主 session 也不是主控台 [實測：主控台 session 與 SSH 的 session 0 都被擋下並寫入紀錄]。查不到任何一項就不啟動。
+- 請求上限：標頭 8 KB、本文 64 KB、socket 逾時 5 秒、單執行緒處理。
+- **邊界**：token 檔在使用者設定檔內，同帳號的任何程式都讀得到。防得住別的使用者與網路，防不住同帳號的惡意程式；這是 Child Session 同帳號的先天限制。
+- 事件紀錄在 `agent.log`（超過 256 KB 輪替為 `.old`）。
+
+### HTTP 介面
+
+| 路徑 | 說明 |
+|---|---|
+| `GET /health` | `{"session","width","height"}` |
+| `GET /screenshot` | PNG，擷取 Child Session 的桌面 |
+| `POST /click?x=&y=` | 左鍵點擊，絕對座標 |
+| `POST /type` | 本文為 UTF-8 文字，以 Unicode 事件輸入，不受輸入法與鍵盤配置影響 |
+| `POST /key?action=press｜down｜up&hold_ms=` | 本文為按鍵序列；`hold_ms` 最多 5000 |
+| `POST /logout[?force]` | 登出 Child Session；`force` 會關閉拒絕結束的程式 |
+
+錯誤回 JSON `{"error":…}`：401（沒有或錯誤的 token）、404、400、413、500。
+
+### 按鍵語法
+
+用鍵盤上沒有的字元當分隔，所以任何連按、同時按的組合都能無歧義地表達：
+
+- `·`（U+00B7）：同時按下，例如 `CTRL·A`、`W·D`。
+- 空白或 `→`（U+2192）：依序，例如 `CTRL·A CTRL·C`、`CTRL·V → CTRL·V`。
+- 單一字元就是那個字元的按鍵（需要 Shift 時自動加上），具名按鍵有 `CTRL ALT SHIFT WIN ENTER ESC TAB SPACE BACKSPACE DELETE HOME END PGUP PGDN UP DOWN LEFT RIGHT F1`–`F12`。
+- `down`、`up` 只接受單一步驟；`hold_ms` 按住不會連發（`SendInput` 只送一次按下）。步驟之間間隔 30 毫秒。
+
+### sessionctl
+
+```
+info                       session 編號與解析度
+shot <file.png>            截圖
+click <x> <y>              左鍵點擊
+type <text…>               輸入文字
+key <keys> [--down|--up|--hold <ms>]
+logout [--force]
+install | uninstall | status
+```
+
+結束碼：0 成功、1 失敗（含代理程式回報的錯誤）、2 用法錯誤。
+
+### 已知限制
+
+- **`key` 送的是實體按鍵，受 session 的輸入法狀態影響**：中文輸入法下字母與標點會被收去組字，沒有直接進文字框。要輸入文字用 `type`；快捷鍵與功能鍵用 `key` [實測]。
+- **單獨按 Shift 會切換輸入法**，這是 Windows 輸入法的行為。不要單獨送 `SHIFT`；`SHIFT --down` 之後緊接別的鍵沒有這個問題。
+- 每個父工作階段只有一個 Child Session，代理程式固定使用埠 47980，所以同時只會有一個 [文件]。
+- 內嵌再解出的 exe 可能被防毒軟體誤報；解出位置在使用者可寫的資料夾，同帳號的程式可以替換它，風險與啟動資料夾同級。
+- 尚未做：滑鼠按下／放開／右鍵／拖曳、UI Automation 控制項樹、MCP 伺服器與技能包。
 
 ## 生命週期
 
 - 原版：模擬器是 VS 除錯的附屬品，**被除錯的 App 結束，模擬器就關閉** [實測]。
+- 本專案：同一個登入工作階段只能有一個模擬器（`Local\DesktopSimulator.SingleInstance` 互斥物）：每個父工作階段只有一個 Child Session，第二個視窗只會把第一個擠掉。再次啟動時把既有視窗拉到前景（縮小則還原）後結束 [實測：不產生第二個行程]。
 - 本專案：沒有被測 App，**關閉模擬器視窗才結束**。關閉時只中斷連線，**不登出** Child Session：session 內的程式與狀態會保留，下次連線接續使用。要完全重來得在 session 內登出（模擬器隨之自動結束）。是否改成關閉時登出尚未決定，登出會丟失 session 內未儲存的資料。
 
 ## 原版的限制與本專案的改進
@@ -230,4 +315,5 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 3. **觸控**：滑鼠模式、單指（已完成）；捏合、旋轉、靶心疊加層（擱置，原因見「雙指」一節）。以 `InjectTouchInput` 注入。
 4. **工具列**：置頂、截圖（已完成）；截圖設定、自訂解析度（未做）。
 5. **選配**：模擬網路、模擬定位。
-6. **發布**：README（含 9 種語言）已完成；Release、GitHub Actions 建置未做。
+6. **發布**：README（含 9 種語言）、GitHub Actions 建置與 v0.1.0 Release 已完成。
+7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；滑鼠進階操作、UI Automation 控制項樹、MCP 伺服器與技能包未做。

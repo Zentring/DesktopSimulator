@@ -6,6 +6,8 @@ namespace simulator {
 
 inline constexpr wchar_t kMainWindowClassName[] = L"DesktopSimulator.MainWindow";
 inline constexpr wchar_t kMainWindowTitle[] = L"Desktop Simulator";
+// Local\ 命名空間是每個登入工作階段各自一份，與「每個父工作階段只有一個 Child Session」的限制一致
+inline constexpr wchar_t kSingleInstanceMutexName[] = L"Local\\DesktopSimulator.SingleInstance";
 inline constexpr wchar_t kToolbarWindowClassName[] = L"DesktopSimulator.Toolbar";
 inline constexpr wchar_t kTooltipWindowClassName[] = L"DesktopSimulator.Tooltip";
 inline constexpr wchar_t kListWindowClassName[] = L"DesktopSimulator.List";
@@ -55,6 +57,9 @@ inline constexpr UINT kDisableTouchHotkeyKey = 'T';
 
 // IMsTscAxEvents::OnDisconnected 的原因碼：使用者在遠端 session 內登出或中斷（exDiscReasonRemoteByUser）
 inline constexpr long kDisconnectReasonRemoteByUser = 2;
+// OnLogonError 也用來傳登入進度通知（負值），不是錯誤。-2 是 ARBITRATION_CODE_CONTINUE_LOGON：
+// 登入繼續進行，連上既有的 Child Session 時每次都會收到
+inline constexpr long kLogonNotificationContinueLogon = -2;
 
 // RDP 控制項內部負責接收輸入的視窗類別，連線之後才會出現
 inline constexpr wchar_t kRdpInputWindowClassName[] = L"IHWindowClass";

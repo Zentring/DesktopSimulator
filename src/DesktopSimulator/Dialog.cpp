@@ -1,4 +1,4 @@
-#include "ConfirmDialog.h"
+#include "Dialog.h"
 
 #include <windowsx.h>
 
@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "AppConstants.h"
+#include "Clipboard.h"
 #include "DoubleBuffer.h"
 #include "Dpi.h"
 #include "ErrorText.h"
@@ -19,15 +20,13 @@ namespace {
 
 constexpr DWORD kDialogStyle = WS_POPUP;
 
-constexpr wchar_t kClipboardLineBreak[] = L"\r\n\r\n";
+constexpr wchar_t kClipboardParagraphBreak[] = L"\r\n\r\n";
+constexpr wchar_t kClipboardLineBreak[] = L"\r\n";
+constexpr wchar_t kClipboardRowSeparator[] = L": ";
 constexpr UINT kTextFormat = DT_LEFT | DT_TOP | DT_WORDBREAK | DT_NOPREFIX;
 
 bool Contains(const RECT& bounds, POINT position) {
     return PtInRect(&bounds, position) != FALSE;
-}
-
-int WidthOf(const RECT& bounds) {
-    return bounds.right - bounds.left;
 }
 
 // border 為空值時不畫邊框
@@ -58,44 +57,26 @@ void DrawFocusRing(HDC deviceContext, const RECT& buttonBounds, int ringWidth, i
     DeleteObject(pen);
 }
 
-// 剪貼簿拿到的是 UNICODE 文字的全域記憶體，所有權在 SetClipboardData 成功後交給系統
-bool PutTextOnClipboard(HWND owner, const std::wstring& text) {
-    if (!OpenClipboard(owner)) {
-        TraceFailure(L"OpenClipboard", LastErrorAsHResult());
-        return false;
-    }
-    bool stored = false;
-    const std::size_t byteCount = (text.size() + 1) * sizeof(wchar_t);
-    const HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, byteCount);
-    if (memory == nullptr) {
-        TraceFailure(L"GlobalAlloc(clipboard)", LastErrorAsHResult());
-    } else if (void* locked = GlobalLock(memory)) {
-        memcpy(locked, text.c_str(), byteCount);
-        GlobalUnlock(memory);
-        EmptyClipboard();
-        stored = SetClipboardData(CF_UNICODETEXT, memory) != nullptr;
-        if (!stored) {
-            TraceFailure(L"SetClipboardData", LastErrorAsHResult());
-            GlobalFree(memory);
-        }
-    } else {
-        TraceFailure(L"GlobalLock(clipboard)", LastErrorAsHResult());
-        GlobalFree(memory);
-    }
-    CloseClipboard();
-    return stored;
-}
-
 }  // namespace
 
-bool ShowConfirmDialog(HWND owner, const ConfirmDialogContent& content) {
-    ConfirmDialog dialog;
-    bool confirmed = false;
-    // 對話框建立失敗時視為未確認：呼叫端的動作會改變系統設定，不能在使用者沒看到的情況下進行
-    return SUCCEEDED(dialog.Run(owner, content, confirmed)) && confirmed;
+std::optional<std::size_t> ShowDialog(HWND owner, const DialogContent& content) {
+    Dialog dialog;
+    std::optional<std::size_t> chosen;
+    if (FAILED(dialog.Run(owner, content, chosen))) {
+        return std::nullopt;
+    }
+    return chosen;
 }
 
-ConfirmDialog::~ConfirmDialog() {
+bool ShowConfirmDialog(HWND owner, const ConfirmDialogContent& content) {
+    const DialogContent dialog{content.heading,
+                               content.body,
+                               {},
+                               {DialogButton{content.confirmLabel, true, nullptr}, DialogButton{content.cancelLabel, false, nullptr}}};
+    return ShowDialog(owner, dialog) == std::optional<std::size_t>(0);
+}
+
+Dialog::~Dialog() {
     for (const HFONT font : {m_headingFont, m_bodyFont}) {
         if (font != nullptr) {
             DeleteObject(font);
@@ -103,10 +84,10 @@ ConfirmDialog::~ConfirmDialog() {
     }
 }
 
-bool ConfirmDialog::RegisterWindowClass(HINSTANCE instance) {
+bool Dialog::RegisterWindowClass(HINSTANCE instance) {
     WNDCLASSEXW windowClass{};
     windowClass.cbSize = sizeof(windowClass);
-    windowClass.lpfnWndProc = &ForwardWindowMessage<ConfirmDialog>;
+    windowClass.lpfnWndProc = &ForwardWindowMessage<Dialog>;
     windowClass.hInstance = instance;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     windowClass.lpszClassName = kDialogWindowClassName;
@@ -114,12 +95,12 @@ bool ConfirmDialog::RegisterWindowClass(HINSTANCE instance) {
     return RegisterClassExW(&windowClass) != 0 || GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
 }
 
-void ConfirmDialog::RecreateFonts() {
+void Dialog::RecreateFonts() {
     m_headingFont = CreateHeadingFont(m_dpi);
     m_bodyFont = CreateMessageFont(m_dpi);
 }
 
-int ConfirmDialog::MeasureTextHeight(HFONT font, const std::wstring& text, int width) const {
+int Dialog::MeasureTextHeight(HFONT font, const std::wstring& text, int width) const {
     const HDC deviceContext = GetDC(m_window);
     const HGDIOBJ previousFont = SelectObject(deviceContext, font);
     RECT bounds{0, 0, width, 0};
@@ -129,7 +110,7 @@ int ConfirmDialog::MeasureTextHeight(HFONT font, const std::wstring& text, int w
     return bounds.bottom - bounds.top;
 }
 
-int ConfirmDialog::MeasureTextWidth(HFONT font, const std::wstring& text) const {
+int Dialog::MeasureTextWidth(HFONT font, const std::wstring& text) const {
     const HDC deviceContext = GetDC(m_window);
     const HGDIOBJ previousFont = SelectObject(deviceContext, font);
     RECT bounds{};
@@ -139,51 +120,82 @@ int ConfirmDialog::MeasureTextWidth(HFONT font, const std::wstring& text) const 
     return bounds.right - bounds.left;
 }
 
-// 由上而下排：標題、內文、按鈕列（靠右，確認在左、取消在右）
-void ConfirmDialog::LayoutContent() {
+// 由上而下排：標題、內文、資料列、按鈕列（靠右）。按鈕太多放不下時加寬對話框，而不是換行
+SIZE Dialog::LayoutContent() {
     const int padding = ScaleDips(kDialogPaddingDips, m_dpi);
-    const int contentWidth = ScaleDips(kDialogWidthDips, m_dpi) - 2 * padding;
-    const int headingHeight = MeasureTextHeight(m_headingFont, m_content.heading, contentWidth);
-    const int bodyHeight = MeasureTextHeight(m_bodyFont, m_content.body, contentWidth);
-    const int headingGap = ScaleDips(kDialogHeadingGapDips, m_dpi);
-    const int buttonGap = ScaleDips(kDialogButtonRowGapDips, m_dpi);
+    const int sectionGap = ScaleDips(kDialogHeadingGapDips, m_dpi);
+    const int rowGap = ScaleDips(kDialogRowGapDips, m_dpi);
+    const int buttonRowGap = ScaleDips(kDialogButtonRowGapDips, m_dpi);
     const int buttonHeight = ScaleDips(kDialogButtonHeightDips, m_dpi);
     const int buttonSpacing = ScaleDips(kDialogButtonSpacingDips, m_dpi);
 
-    m_headingBounds = RECT{padding, padding, padding + contentWidth, padding + headingHeight};
-    const int bodyTop = m_headingBounds.bottom + headingGap;
-    m_bodyBounds = RECT{padding, bodyTop, padding + contentWidth, bodyTop + bodyHeight};
-
-    const auto buttonWidth = [this](const std::wstring& label) {
+    std::vector<int> buttonWidths;
+    int buttonsWidth = buttonSpacing * (static_cast<int>(m_content.buttons.size()) - 1);
+    for (const DialogButton& button : m_content.buttons) {
         const int minimum = ScaleDips(kDialogButtonMinWidthDips, m_dpi);
-        return std::max(minimum, MeasureTextWidth(m_bodyFont, label) + 2 * ScaleDips(kDialogButtonPaddingXDips, m_dpi));
-    };
-    const int buttonTop = m_bodyBounds.bottom + buttonGap;
-    const int cancelWidth = buttonWidth(m_content.cancelLabel);
-    const int confirmWidth = buttonWidth(m_content.confirmLabel);
-    m_cancelBounds = RECT{padding + contentWidth - cancelWidth, buttonTop, padding + contentWidth, buttonTop + buttonHeight};
-    m_confirmBounds = RECT{m_cancelBounds.left - buttonSpacing - confirmWidth, buttonTop,
-                           m_cancelBounds.left - buttonSpacing, buttonTop + buttonHeight};
+        const int width = std::max(minimum, MeasureTextWidth(m_bodyFont, button.label) + 2 * ScaleDips(kDialogButtonPaddingXDips, m_dpi));
+        buttonWidths.push_back(width);
+        buttonsWidth += width;
+    }
+
+    const int dialogWidth = std::max(ScaleDips(kDialogWidthDips, m_dpi), buttonsWidth + 2 * padding);
+    const int contentWidth = dialogWidth - 2 * padding;
+
+    int top = padding;
+    const int headingHeight = MeasureTextHeight(m_headingFont, m_content.heading, contentWidth);
+    m_headingBounds = RECT{padding, top, padding + contentWidth, top + headingHeight};
+    top = m_headingBounds.bottom;
+
+    if (!m_content.body.empty()) {
+        top += sectionGap;
+        const int bodyHeight = MeasureTextHeight(m_bodyFont, m_content.body, contentWidth);
+        m_bodyBounds = RECT{padding, top, padding + contentWidth, top + bodyHeight};
+        top = m_bodyBounds.bottom;
+    }
+
+    m_rowBounds.clear();
+    if (!m_content.rows.empty()) {
+        top += sectionGap;
+        int labelWidth = 0;
+        for (const DialogRow& row : m_content.rows) {
+            labelWidth = std::max(labelWidth, MeasureTextWidth(m_bodyFont, row.label));
+        }
+        labelWidth = std::min(labelWidth, contentWidth * kDialogRowLabelMaxPercent / 100);
+        const int valueLeft = padding + labelWidth + ScaleDips(kDialogRowLabelGapDips, m_dpi);
+        const int valueWidth = padding + contentWidth - valueLeft;
+        for (const DialogRow& row : m_content.rows) {
+            const int height = std::max(MeasureTextHeight(m_bodyFont, row.label, labelWidth),
+                                        MeasureTextHeight(m_bodyFont, row.value, valueWidth));
+            m_rowBounds.push_back(RowBounds{RECT{padding, top, padding + labelWidth, top + height},
+                                            RECT{valueLeft, top, valueLeft + valueWidth, top + height}});
+            top += height + rowGap;
+        }
+        top -= rowGap;
+    }
+
+    top += buttonRowGap;
+    m_buttonBounds.clear();
+    int left = padding + contentWidth - buttonsWidth;
+    for (const int width : buttonWidths) {
+        m_buttonBounds.push_back(RECT{left, top, left + width, top + buttonHeight});
+        left += width + buttonSpacing;
+    }
+    return SIZE{dialogWidth, top + buttonHeight + padding};
 }
 
-const RECT& ConfirmDialog::BoundsOf(Button button) const {
-    return button == Button::Confirm ? m_confirmBounds : m_cancelBounds;
-}
-
-const std::wstring& ConfirmDialog::LabelOf(Button button) const {
-    return button == Button::Confirm ? m_content.confirmLabel : m_content.cancelLabel;
-}
-
-std::optional<ConfirmDialog::Button> ConfirmDialog::ButtonAt(POINT position) const {
-    for (const Button button : {Button::Confirm, Button::Cancel}) {
-        if (Contains(BoundsOf(button), position)) {
-            return button;
+std::optional<std::size_t> Dialog::ButtonAt(POINT position) const {
+    for (std::size_t index = 0; index < m_buttonBounds.size(); ++index) {
+        if (Contains(m_buttonBounds[index], position)) {
+            return index;
         }
     }
     return std::nullopt;
 }
 
-HRESULT ConfirmDialog::Run(HWND owner, const ConfirmDialogContent& content, bool& confirmed) {
+HRESULT Dialog::Run(HWND owner, const DialogContent& content, std::optional<std::size_t>& chosen) {
+    if (content.buttons.empty()) {
+        return Traced(E_INVALIDARG, L"dialog without buttons");
+    }
     const HINSTANCE instance = GetModuleHandleW(nullptr);
     if (!RegisterWindowClass(instance)) {
         return Traced(LastErrorAsHResult(), L"RegisterClassEx(dialog)");
@@ -199,9 +211,7 @@ HRESULT ConfirmDialog::Run(HWND owner, const ConfirmDialogContent& content, bool
     }
 
     RecreateFonts();
-    LayoutContent();
-    const int padding = ScaleDips(kDialogPaddingDips, m_dpi);
-    const SIZE size{ScaleDips(kDialogWidthDips, m_dpi), m_confirmBounds.bottom + padding};
+    const SIZE size = LayoutContent();
 
     RECT around{};
     if (owner == nullptr || !GetWindowRect(owner, &around)) {
@@ -223,11 +233,11 @@ HRESULT ConfirmDialog::Run(HWND owner, const ConfirmDialogContent& content, bool
     }
     DestroyWindow(m_window);
 
-    confirmed = m_confirmed;
+    chosen = m_chosen;
     return S_OK;
 }
 
-void ConfirmDialog::PumpMessagesUntilFinished() {
+void Dialog::PumpMessagesUntilFinished() {
     MSG message{};
     while (!m_finished) {
         const BOOL status = GetMessageW(&message, nullptr, 0, 0);
@@ -245,31 +255,50 @@ void ConfirmDialog::PumpMessagesUntilFinished() {
     }
 }
 
-void ConfirmDialog::Finish(bool confirmed) {
-    m_confirmed = confirmed;
+void Dialog::Finish(std::optional<std::size_t> chosen) {
+    m_chosen = chosen;
     m_finished = true;
     // 訊息迴圈可能正卡在 GetMessage，丟一則空訊息讓它醒來檢查旗標
     PostMessageW(m_window, WM_NULL, 0, 0);
 }
 
-void ConfirmDialog::FocusNext() {
-    m_focused = m_focused == Button::Confirm ? Button::Cancel : Button::Confirm;
+void Dialog::Activate(std::size_t index) {
+    const DialogButton& button = m_content.buttons[index];
+    if (button.action) {
+        button.action();
+    } else {
+        Finish(index);
+    }
+}
+
+void Dialog::FocusNext() {
+    m_focused = (m_focused + 1) % m_content.buttons.size();
     InvalidateRect(m_window, nullptr, FALSE);
 }
 
-void ConfirmDialog::CopyContentToClipboard() {
-    PutTextOnClipboard(m_window, m_content.heading + kClipboardLineBreak + m_content.body);
+void Dialog::CopyContentToClipboard() {
+    std::wstring text = m_content.heading;
+    if (!m_content.body.empty()) {
+        text += kClipboardParagraphBreak + m_content.body;
+    }
+    if (!m_content.rows.empty()) {
+        text += kClipboardParagraphBreak;
+        for (std::size_t index = 0; index < m_content.rows.size(); ++index) {
+            text += (index > 0 ? kClipboardLineBreak : L"") + m_content.rows[index].label + kClipboardRowSeparator + m_content.rows[index].value;
+        }
+    }
+    CopyTextToClipboard(m_window, text);
 }
 
-LRESULT ConfirmDialog::OnHitTest(POINT screenPosition) {
+LRESULT Dialog::OnHitTest(POINT screenPosition) {
     POINT clientPosition = screenPosition;
     ScreenToClient(m_window, &clientPosition);
     // 沒有標題列，按住按鈕以外的任何地方都能拖曳
     return ButtonAt(clientPosition) ? HTCLIENT : HTCAPTION;
 }
 
-void ConfirmDialog::OnMouseMove(POINT position) {
-    const std::optional<Button> hovered = ButtonAt(position);
+void Dialog::OnMouseMove(POINT position) {
+    const std::optional<std::size_t> hovered = ButtonAt(position);
     if (hovered != m_hovered) {
         m_hovered = hovered;
         InvalidateRect(m_window, nullptr, FALSE);
@@ -278,7 +307,7 @@ void ConfirmDialog::OnMouseMove(POINT position) {
     TrackMouseEvent(&track);
 }
 
-void ConfirmDialog::OnLeftButtonDown(POINT position) {
+void Dialog::OnLeftButtonDown(POINT position) {
     m_pressed = ButtonAt(position);
     if (m_pressed) {
         m_focused = *m_pressed;
@@ -287,8 +316,8 @@ void ConfirmDialog::OnLeftButtonDown(POINT position) {
     }
 }
 
-void ConfirmDialog::OnLeftButtonUp(POINT position) {
-    const std::optional<Button> pressed = m_pressed;
+void Dialog::OnLeftButtonUp(POINT position) {
+    const std::optional<std::size_t> pressed = m_pressed;
     m_pressed.reset();
     if (GetCapture() == m_window) {
         ReleaseCapture();
@@ -296,15 +325,15 @@ void ConfirmDialog::OnLeftButtonUp(POINT position) {
     InvalidateRect(m_window, nullptr, FALSE);
     // 在同一顆按鈕上放開才算按下；按住後移開再放開視為取消這次點擊
     if (pressed && ButtonAt(position) == pressed) {
-        Finish(*pressed == Button::Confirm);
+        Activate(*pressed);
     }
 }
 
-void ConfirmDialog::OnKeyDown(WPARAM virtualKey) {
+void Dialog::OnKeyDown(WPARAM virtualKey) {
     const bool controlHeld = (GetKeyState(VK_CONTROL) & kKeyDownMask) != 0;
     switch (virtualKey) {
         case VK_ESCAPE:
-            Finish(false);
+            Finish(std::nullopt);
             break;
         case VK_TAB:
         case VK_LEFT:
@@ -313,7 +342,7 @@ void ConfirmDialog::OnKeyDown(WPARAM virtualKey) {
             break;
         case VK_RETURN:
         case VK_SPACE:
-            Finish(m_focused == Button::Confirm);
+            Activate(m_focused);
             break;
         case 'C':
         case VK_INSERT:
@@ -326,7 +355,7 @@ void ConfirmDialog::OnKeyDown(WPARAM virtualKey) {
     }
 }
 
-LRESULT ConfirmDialog::HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
+LRESULT Dialog::HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
         case WM_ERASEBKGND:
             return 1;
@@ -352,35 +381,35 @@ LRESULT ConfirmDialog::HandleMessage(HWND window, UINT message, WPARAM wParam, L
             OnKeyDown(wParam);
             return 0;
         case WM_CLOSE:
-            // Alt+F4 視為取消；預設處理會在還沒恢復擁有者之前就銷毀視窗
-            Finish(false);
+            // Alt+F4 視為關閉；預設處理會在還沒恢復擁有者之前就銷毀視窗
+            Finish(std::nullopt);
             return 0;
         default:
             return DefWindowProcW(window, message, wParam, lParam);
     }
 }
 
-void ConfirmDialog::PaintButton(HDC deviceContext, Button button) {
-    const bool primary = button == Button::Confirm;
-    const bool pressed = m_pressed == button;
-    const bool hovered = m_hovered == button;
+void Dialog::PaintButton(HDC deviceContext, std::size_t index) {
+    const bool primary = m_content.buttons[index].primary;
+    const bool pressed = m_pressed == index;
+    const bool hovered = m_hovered == index;
     const COLORREF fill = primary ? (pressed ? kDialogPrimaryPressedColor : hovered ? kDialogPrimaryHoverColor : kDialogPrimaryColor)
                                   : (pressed ? kButtonPressedColor : hovered ? kButtonHoverColor : kDialogSecondaryColor);
-    const RECT& bounds = BoundsOf(button);
+    const RECT& bounds = m_buttonBounds[index];
     const int corner = ScaleDips(kDialogButtonCornerDips, m_dpi);
     FillRoundedRectangle(deviceContext, bounds, corner, fill);
-    if (m_focused == button) {
+    if (m_focused == index) {
         DrawFocusRing(deviceContext, bounds, ScaleDips(kDialogFocusRingDips, m_dpi), corner);
     }
 
     SetTextColor(deviceContext, primary ? kDialogPrimaryTextColor : kGlyphColor);
     RECT textBounds = bounds;
     const HGDIOBJ previousFont = SelectObject(deviceContext, m_bodyFont);
-    DrawTextW(deviceContext, LabelOf(button).c_str(), -1, &textBounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    DrawTextW(deviceContext, m_content.buttons[index].label.c_str(), -1, &textBounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(deviceContext, previousFont);
 }
 
-void ConfirmDialog::OnPaint() {
+void Dialog::OnPaint() {
     PaintDoubleBuffered(m_window, [this](HDC deviceContext, const RECT& client) {
         const int corner = ScaleDips(kDialogCornerDiameterDips, m_dpi);
         FillRoundedRectangle(deviceContext, RECT{client.left, client.top, client.right, client.bottom}, corner,
@@ -390,13 +419,22 @@ void ConfirmDialog::OnPaint() {
         SetTextColor(deviceContext, kGlyphColor);
         HGDIOBJ previousFont = SelectObject(deviceContext, m_headingFont);
         DrawTextW(deviceContext, m_content.heading.c_str(), -1, &m_headingBounds, kTextFormat);
-        SetTextColor(deviceContext, kStatusTextColor);
         SelectObject(deviceContext, m_bodyFont);
-        DrawTextW(deviceContext, m_content.body.c_str(), -1, &m_bodyBounds, kTextFormat);
+        if (!m_content.body.empty()) {
+            SetTextColor(deviceContext, kStatusTextColor);
+            DrawTextW(deviceContext, m_content.body.c_str(), -1, &m_bodyBounds, kTextFormat);
+        }
+        for (std::size_t index = 0; index < m_rowBounds.size(); ++index) {
+            SetTextColor(deviceContext, kStatusTextColor);
+            DrawTextW(deviceContext, m_content.rows[index].label.c_str(), -1, &m_rowBounds[index].label, kTextFormat);
+            SetTextColor(deviceContext, kGlyphColor);
+            DrawTextW(deviceContext, m_content.rows[index].value.c_str(), -1, &m_rowBounds[index].value, kTextFormat);
+        }
         SelectObject(deviceContext, previousFont);
 
-        PaintButton(deviceContext, Button::Confirm);
-        PaintButton(deviceContext, Button::Cancel);
+        for (std::size_t index = 0; index < m_buttonBounds.size(); ++index) {
+            PaintButton(deviceContext, index);
+        }
     });
 }
 

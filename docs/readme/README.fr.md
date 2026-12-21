@@ -33,6 +33,7 @@ C++ natif (Win32 + ATL), un seul exécutable. Sans .NET, sans Electron, sans Web
 | **Capture d'écran** | Enregistre un PNG sur le bureau |
 | **Toujours au premier plan** | Le cadre et la barre d'outils restent ensemble au premier plan |
 | **Barre d'outils détachée** | Une petite fenêtre ancrée à côté du cadre. Un clic dessus ne prend pas le focus, la saisie au clavier vers la session n'est donc pas interrompue |
+| **Contrôle par IA** | Un agent facultatif dans le Child Session permet aux outils d'IA de faire des captures d'écran, de cliquer et de saisir du texte dans le bureau simulé via la commande `sessionctl`, sans toucher à la souris ni au clavier de l'hôte. Installé depuis la barre d'outils |
 
 ## Fonctionnement
 
@@ -52,7 +53,7 @@ flowchart LR
 ```
 
 - L'image provient d'une **Child Session** : une session locale imbriquée, intégrée à Windows 11, qui partage l'installation de Windows, le profil utilisateur et le système de fichiers de l'hôte.
-- Le toucher est injecté dans la fenêtre de l'application avec `InjectTouchInput` ; le contrôle RDP le transmet par MS-RDPEI. Aucun agent ne s'exécute dans la session.
+- Le toucher est injecté dans la fenêtre de l'application avec `InjectTouchInput` ; le contrôle RDP le transmet par MS-RDPEI. Le toucher lui-même n'a besoin d'aucun agent dans la session.
 - La résolution, la taille physique, l'orientation et l'échelle sont appliquées à chaud par `UpdateSessionDisplaySettings`, sans reconnexion.
 
 ## Prérequis

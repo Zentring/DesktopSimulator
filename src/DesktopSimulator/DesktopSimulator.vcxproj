@@ -52,13 +52,17 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\Shared;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(OutDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>wtsapi32.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>wtsapi32.lib;windowscodecs.lib;winhttp.lib;taskschd.lib;secur32.lib;oleaut32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <AdditionalManifestFiles>$(ProjectDir)app.manifest %(AdditionalManifestFiles)</AdditionalManifestFiles>
@@ -85,8 +89,26 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <!-- 只要求先建好再內嵌，不是要連結它們 -->
+    <ProjectReference Include="..\SessionAgent\SessionAgent.vcxproj">
+      <Project>{7D2B0E64-3C51-4A8F-B6D9-1E4C9A52F803}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <ProjectReference Include="..\SessionCtl\SessionCtl.vcxproj">
+      <Project>{2E9A47B1-5D38-4C60-A1F7-8B3C60D92E15}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Shared\AgentInstaller.cpp" />
+    <ClCompile Include="..\Shared\AgentClient.cpp" />
+    <ClCompile Include="..\Shared\AgentEndpoint.cpp" />
+    <ClCompile Include="AiAgentSetup.cpp" />
+    <ClCompile Include="Clipboard.cpp" />
+    <ClCompile Include="EmbeddedTools.cpp" />
+    <ClCompile Include="ExecutablePath.cpp" />
     <ClCompile Include="ChildSessionSetup.cpp" />
-    <ClCompile Include="ConfirmDialog.cpp" />
+    <ClCompile Include="Dialog.cpp" />
     <ClCompile Include="DeviceSkin.cpp" />
     <ClCompile Include="DisplayProfile.cpp" />
     <ClCompile Include="ListPopup.cpp" />
@@ -119,8 +141,12 @@
     <ClInclude Include="TouchController.h" />
     <ClInclude Include="ErrorText.h" />
     <ClInclude Include="MainWindow.h" />
+    <ClInclude Include="AiAgentSetup.h" />
+    <ClInclude Include="Clipboard.h" />
+    <ClInclude Include="EmbeddedTools.h" />
+    <ClInclude Include="ExecutablePath.h" />
     <ClInclude Include="ChildSessionSetup.h" />
-    <ClInclude Include="ConfirmDialog.h" />
+    <ClInclude Include="Dialog.h" />
     <ClInclude Include="Prerequisites.h" />
     <ClInclude Include="ScreenCapture.h" />
     <ClInclude Include="RdpEventSink.h" />

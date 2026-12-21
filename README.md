@@ -33,6 +33,7 @@ Native C++ (Win32 + ATL), a single executable. No .NET, no Electron, no WebView.
 | **Screenshot** | Saves a PNG to the desktop |
 | **Always on top** | Frame and toolbar stay on top together |
 | **Detached toolbar** | A small window docked beside the frame. Clicking it does not take focus, so keyboard input to the session is not interrupted |
+| **AI control** | An optional agent inside the Child Session lets AI tools take screenshots, click and type in the simulated desktop through the `sessionctl` command, without touching the host's mouse or keyboard. Installed from the toolbar |
 
 ## How it works
 
@@ -52,7 +53,7 @@ flowchart LR
 ```
 
 - The picture comes from a **Child Session**: a nested local session built into Windows 11 that shares the host's Windows installation, user profile and file system.
-- Touch is injected into the app's own window with `InjectTouchInput`; the RDP control forwards it over MS-RDPEI. No agent runs inside the session.
+- Touch is injected into the app's own window with `InjectTouchInput`; the RDP control forwards it over MS-RDPEI. Touch itself needs no agent inside the session.
 - Resolution, physical size, orientation and scale are applied live through `UpdateSessionDisplaySettings`, without reconnecting.
 
 ## Requirements
