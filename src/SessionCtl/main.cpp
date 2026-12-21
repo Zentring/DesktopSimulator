@@ -23,6 +23,9 @@ constexpr int kExitSuccess = 0;
 constexpr int kExitFailure = 1;
 constexpr int kExitUsage = 2;
 
+// 從命令列直接下指令時沒有 AI 用戶端可以自報，模擬器就顯示這個名稱
+constexpr char kCommandLineClientName[] = "sessionctl";
+
 constexpr char kUsage[] =
     "usage: sessionctl <command>\n"
     "  info                  session, screen size\n"
@@ -326,6 +329,7 @@ int RunStatus() {
 }  // namespace
 
 int wmain(int argumentCount, wchar_t** argumentValues) {
+    agent_client::SetClientName(kCommandLineClientName);
     const std::vector<std::wstring> arguments(argumentValues + 1, argumentValues + argumentCount);
     const std::wstring command = arguments.empty() ? L"" : arguments[0];
 

@@ -8,6 +8,7 @@
 #include <string_view>
 
 #include "AgentProtocol.h"
+#include "ActivityTracker.h"
 #include "AuthToken.h"
 #include "DesktopCapture.h"
 #include "ErrorText.h"
@@ -77,6 +78,15 @@ HttpResponse HandleHealth() {
     const SIZE screen = PrimaryScreenSize();
     return MakeResponse(kStatusOk, kJsonContentType,
                         std::format("{{\"session\":{},\"width\":{},\"height\":{}}}", session, screen.cx, screen.cy));
+}
+
+HttpResponse HandleActivity() {
+    const Activity activity = ReadActivity();
+    DWORD session = 0;
+    ProcessIdToSessionId(GetCurrentProcessId(), &session);
+    return MakeResponse(kStatusOk, kJsonContentType,
+                        std::format("{{\"{}\":\"{}\",\"{}\":{},\"{}\":{}}}", kActivityClientKey, EscapeJson(activity.client),
+                                    kActivityIdleKey, activity.idleMilliseconds, kConfigSessionKey, session));
 }
 
 HttpResponse HandleScreenshot() {
@@ -244,15 +254,7 @@ HttpResponse HandleLogout(const HttpRequest& request) {
     return OkResponse();
 }
 
-}  // namespace
-
-HttpResponse RouteRequest(const HttpRequest& request, const std::string& token) {
-    if (!IsAuthorized(request.authorization, token)) {
-        return ErrorResponse(kStatusUnauthorized, "missing or wrong token");
-    }
-    if (request.method == kGet && request.path == kHealthPath) {
-        return HandleHealth();
-    }
+HttpResponse RouteControlRequest(const HttpRequest& request) {
     if (request.method == kGet && request.path == kScreenshotPath) {
         return HandleScreenshot();
     }
@@ -281,6 +283,26 @@ HttpResponse RouteRequest(const HttpRequest& request, const std::string& token) 
         return HandleLogout(request);
     }
     return ErrorResponse(kStatusNotFound, "no such route");
+}
+
+}  // namespace
+
+HttpResponse RouteRequest(const HttpRequest& request, const std::string& token) {
+    if (!IsAuthorized(request.authorization, token)) {
+        return ErrorResponse(kStatusUnauthorized, "missing or wrong token");
+    }
+    if (request.method == kGet && request.path == kHealthPath) {
+        return HandleHealth();
+    }
+    if (request.method == kGet && request.path == kActivityPath) {
+        return HandleActivity();
+    }
+    // 模擬器每隔一會兒就問 /health 與 /activity，那不是 AI 在操作，不能算進去；其餘路由都算一次操作。
+    // 開始與結束各記一次：伺服器一次只處理一個請求，長時間的操作（例如打很長的字）做完時才不會顯得「早就閒置了」
+    RecordActivity(request.client);
+    HttpResponse response = RouteControlRequest(request);
+    RecordActivity(request.client);
+    return response;
 }
 
 }  // namespace agent

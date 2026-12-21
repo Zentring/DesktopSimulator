@@ -6,6 +6,7 @@
 #include <format>
 
 #include "AiAgentSetup.h"
+#include "AiSettings.h"
 #include "SettingsContent.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
@@ -32,6 +33,7 @@ constexpr int kInitialWindowSize = 100;
 
 // 觸控注入失敗而自動退回滑鼠模式時，由控制項執行緒通知 UI 執行緒更新按鈕
 constexpr UINT kTouchAutoDisabledMessage = WM_APP + 1;
+constexpr UINT kActivityChangedMessage = WM_APP + 2;
 
 // 依需要的尺寸從資源挑出最合適的那一張；載入失敗時回傳空值，系統會改用預設圖示
 HICON LoadAppIcon(HINSTANCE instance, int width, int height) {
@@ -146,6 +148,9 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case WM_MOVE:
             DockToolbar();
             return 0;
+        case kActivityChangedMessage:
+            ApplyActivity();
+            return 0;
         case kTouchAutoDisabledMessage:
             m_toolbarWindow.SetToggled(ToolbarCommand::Touch, false);
             return 0;
@@ -195,6 +200,9 @@ LRESULT MainWindow::OnCreate() {
     m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, IsAiAgentInstalled());
     // 按鈕亮起代表登入工作已安裝；實際狀態以排程器為準，不另外記一份，設定視窗每次重讀後同步
     m_settingsWindow.SetReloadedHandler([this] { m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, IsAiAgentInstalled()); });
+    // 沒有提示只是看不出誰在操作，不影響其餘功能；原因已由 Traced 記錄
+    m_activityOverlay.Create(GetModuleHandleW(nullptr), m_window);
+    m_activityMonitor.Start(m_window, kActivityChangedMessage);
     // 沒有清單只是無法切換解析度；原因已由 Traced 記錄
     m_resolutionList.Create(GetModuleHandleW(nullptr), m_window);
     // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
@@ -258,6 +266,31 @@ void MainWindow::DockToolbar() {
         return;
     }
     m_toolbarWindow.DockTo(bounds, GetDpiForWindow(m_window));
+    PlaceActivityOverlay();
+}
+
+// 光暈與標章蓋在螢幕區上，所以要用螢幕座標
+void MainWindow::PlaceActivityOverlay() {
+    RECT screen = ComputeLayout().screen;
+    POINT topLeft{screen.left, screen.top};
+    POINT bottomRight{screen.right, screen.bottom};
+    if (!ClientToScreen(m_window, &topLeft) || !ClientToScreen(m_window, &bottomRight)) {
+        TraceFailure(L"ClientToScreen(activity overlay)", LastErrorAsHResult());
+        return;
+    }
+    m_activityOverlay.Place(RECT{topLeft.x, topLeft.y, bottomRight.x, bottomRight.y}, GetDpiForWindow(m_window));
+}
+
+// 設定可以隨時關掉提示，所以每次狀態改變時才讀一次設定
+void MainWindow::ApplyActivity() {
+    const ActivityState state = m_activityMonitor.Latest();
+    // 代理程式上線或離線時，設定視窗裡的狀態列也要跟著變
+    m_settingsWindow.RefreshIfOpen();
+    if (state.active && ai_settings::ReadActivityOverlayEnabled()) {
+        m_activityOverlay.Show(state.client);
+    } else {
+        m_activityOverlay.Hide();
+    }
 }
 
 void MainWindow::OnPaint() {
@@ -289,6 +322,7 @@ void MainWindow::OnDpiChanged(const RECT& suggestedBounds) {
 }
 
 void MainWindow::OnDestroy() {
+    m_activityMonitor.Stop();
     UnregisterHotKey(m_window, kDisableTouchHotkeyId);
     // ActiveX 必須在訊息迴圈結束、OLE 反初始化之前釋放
     m_rdpHost.Destroy();
@@ -408,7 +442,7 @@ void MainWindow::CaptureScreenshot() {
 // 「AI 操控」與齒輪開同一個設定視窗：目前設定只有 AI 操控一類，之後有別的類別再分頁
 void MainWindow::ShowSettings() {
     const HRESULT result = m_settingsWindow.Show(m_window, std::wstring(Text(TextId::TooltipSettings)),
-                                                 [window = m_window] { return BuildSettingsSections(window); });
+                                                 [this] { return BuildSettingsSections(m_window, m_activityMonitor.Latest().runningSession); });
     if (FAILED(result)) {
         TraceFailure(L"SettingsWindow::Show", result);
     }

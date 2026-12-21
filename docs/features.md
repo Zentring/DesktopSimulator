@@ -295,6 +295,15 @@ install | uninstall | status
   - **儲存**：`%LOCALAPPDATA%\DesktopSimulator\settings.ini` 的 `[ai] screenshot=inline｜file`。模擬器與 `sessionctl mcp` 是不同程序，所以存成檔案；每次截圖都重讀，設定視窗改了立刻生效，不必重啟 AI 工具。沒設定、讀不到或值不認得時一律用預設，設定壞掉不該讓截圖用不了。
   - `sessionctl shot <file>` 不受影響，本來就是存檔。 [實測：VM 上以真實代理程式手送 JSON-RPC 跑過 `initialize`、`session_info`、`screenshot`、`ui_tree`、`click`、錯誤路徑；再用 Claude Code（`claude -p --mcp-config`，SSH 轉發連到 VM 的代理程式）實際呼叫 `session_info`、`ui_tree`、`screenshot`，文字與影像內容都讀得正確。Codex CLI 試跑時撞到帳號用量上限，Gemini CLI 未安裝，這兩個尚未驗證]
 
+### 誰在操作的提示
+
+AI 操作時，模擬器的螢幕區沿四邊出現光暈，頂端出現標章（標誌或通用圖示＋用戶端名稱＋「操作中」）；最後一次操作後約 2.5 秒淡出。設定視窗的「操作提示」可關閉，預設顯示。
+
+- **名稱從哪來**：MCP 連線用 `initialize` 的 `clientInfo.name`，直接下 `sessionctl` 指令則是 `sessionctl`。`sessionctl` 以 `X-Client` 標頭帶給代理程式，代理程式記下「誰、什麼時候」，由 `GET /activity` 回報；模擬器的背景執行緒每 0.4 秒輪詢，狀態改變才通知畫面。名稱是用戶端自報、沒有驗證，只當顯示提示；代理程式只留可見字元並限制 64 位元組。
+- **為什麼畫在模擬器上、不畫在 Child Session 裡**：疊加視窗是模擬器自己的點擊穿透視窗（擁有者是主視窗，跟著最小化），不在遠端桌面內，所以 AI 的截圖看不到，也不會擋住遠端的內容。
+- **顏色與標誌**：光暈與標章邊框用各家主體色（Claude 橘、Codex 藍紫、Gemini 藍），認不得的用灰色。標誌放在 `assets/clients/`，授權與移除方式見 [TRADEMARKS.md](../TRADEMARKS.md)；三個 PNG 不齊時整組不編譯，退回通用圖示加名稱。
+- `/health` 與 `/activity` 本身不算操作（模擬器一直在問）；其餘路由在請求開始與結束各記一次，長時間的操作做完時才不會顯得早就閒置。
+
 ### 已知限制
 
 - **`key` 送的是實體按鍵，受 session 的輸入法狀態影響**：中文輸入法下字母與標點會被收去組字，沒有直接進文字框。要輸入文字用 `type`；快捷鍵與功能鍵用 `key` [實測]。

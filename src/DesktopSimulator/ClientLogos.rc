@@ -1,0 +1,6 @@
+// 各 AI 用戶端的標誌，顯示在「誰在操作」的標章上。這些圖像屬於各自的商標權人，見根目錄 TRADEMARKS.md。
+// 只有 assets\clients 裡三個 PNG 都在時才會編譯進去（見 DesktopSimulator.vcxproj）；
+// 移除退路：刪掉 assets\clients 的 PNG，程式就退回通用圖示加名稱文字，不必改程式碼
+LOGO_CLAUDE RCDATA "..\\..\\assets\\clients\\claude.png"
+LOGO_CODEX RCDATA "..\\..\\assets\\clients\\codex.png"
+LOGO_GEMINI RCDATA "..\\..\\assets\\clients\\gemini.png"

@@ -13,6 +13,8 @@ constexpr wchar_t kUserAgent[] = L"sessionctl";
 constexpr wchar_t kLoopbackHost[] = L"127.0.0.1";
 constexpr DWORD kStatusOk = 200;
 
+std::string g_clientName;
+
 struct CloseWinHttpHandle {
     void operator()(HINTERNET handle) const { WinHttpCloseHandle(handle); }
 };
@@ -55,6 +57,10 @@ bool QueryStatus(HINTERNET request, DWORD& status) {
 
 }  // namespace
 
+void SetClientName(std::string_view name) {
+    g_clientName.assign(name);
+}
+
 bool SendAgentRequest(const AgentEndpoint& endpoint, const wchar_t* method, const std::wstring& pathAndQuery,
                       std::string_view body, AgentReply& reply, std::string& errorMessage) {
     const ScopedHandle session(WinHttpOpen(kUserAgent, WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_NO_PROXY_NAME,
@@ -68,8 +74,11 @@ bool SendAgentRequest(const AgentEndpoint& endpoint, const wchar_t* method, cons
         return false;
     }
 
-    const std::wstring header = std::wstring(ToWide(agent_protocol::kAuthorizationHeader)) + L": " +
-                                ToWide(agent_protocol::kBearerPrefix) + ToWide(endpoint.token);
+    std::wstring header = std::wstring(ToWide(agent_protocol::kAuthorizationHeader)) + L": " +
+                          ToWide(agent_protocol::kBearerPrefix) + ToWide(endpoint.token);
+    if (!g_clientName.empty()) {
+        header += L"\r\n" + ToWide(agent_protocol::kClientHeader) + L": " + ToWide(g_clientName);
+    }
     const DWORD bodySize = static_cast<DWORD>(body.size());
     void* bodyData = body.empty() ? WINHTTP_NO_REQUEST_DATA : const_cast<char*>(body.data());
     const bool sent = WinHttpSendRequest(request.get(), header.c_str(), static_cast<DWORD>(header.size()), bodyData, bodySize,

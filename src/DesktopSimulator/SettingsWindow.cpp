@@ -84,6 +84,12 @@ void SettingsWindow::Close() {
     }
 }
 
+void SettingsWindow::RefreshIfOpen() {
+    if (m_window != nullptr && !m_isRunningAction) {
+        Reload();
+    }
+}
+
 void SettingsWindow::RecreateFonts() {
     for (HFONT* font : {&m_headingFont, &m_bodyFont, &m_iconFont}) {
         if (*font != nullptr) {

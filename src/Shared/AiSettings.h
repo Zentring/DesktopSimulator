@@ -18,6 +18,10 @@ enum class ScreenshotDelivery {
 ScreenshotDelivery ReadScreenshotDelivery();
 HRESULT WriteScreenshotDelivery(ScreenshotDelivery delivery);
 
+// AI 操作時，模擬器是否顯示光暈與「誰在操作」的標章。預設顯示
+bool ReadActivityOverlayEnabled();
+HRESULT WriteActivityOverlayEnabled(bool enabled);
+
 // 存成檔案時的截圖資料夾
 HRESULT ResolveScreenshotFolder(std::wstring& folder, bool createIfMissing);
 

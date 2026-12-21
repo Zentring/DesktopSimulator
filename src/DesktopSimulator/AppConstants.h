@@ -13,6 +13,13 @@ inline constexpr wchar_t kTooltipWindowClassName[] = L"DesktopSimulator.Tooltip"
 inline constexpr wchar_t kListWindowClassName[] = L"DesktopSimulator.List";
 inline constexpr wchar_t kDialogWindowClassName[] = L"DesktopSimulator.Dialog";
 inline constexpr wchar_t kSettingsWindowClassName[] = L"DesktopSimulator.Settings";
+inline constexpr wchar_t kActivityGlowClassName[] = L"DesktopSimulator.ActivityGlow";
+inline constexpr wchar_t kActivityBadgeClassName[] = L"DesktopSimulator.ActivityBadge";
+
+// 代理程式最近一次操作距今不到這麼久，就視為「正在操作」；AI 兩次動作之間通常有思考的空檔，
+// 不留這段緩衝，光暈會在每個動作之間閃爍
+inline constexpr unsigned long long kActivityHoldMilliseconds = 2500;
+inline constexpr unsigned long kActivityPollMilliseconds = 400;
 
 // GetKeyState 回傳值的最高位元：按鍵目前是否按住
 inline constexpr SHORT kKeyDownMask = static_cast<SHORT>(0x8000);

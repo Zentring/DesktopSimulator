@@ -30,11 +30,11 @@ SettingsAction AiAgentAction(HWND owner, TextId label, bool primary, HRESULT (*p
                           }};
 }
 
-SettingsRow BuildTaskRow(HWND owner, const AiAgentState& state) {
+SettingsRow BuildTaskRow(HWND owner, bool taskInstalled) {
     SettingsRow row;
     row.label = Text(TextId::AiAgentRowTask);
-    row.value = Text(state.taskInstalled ? TextId::AiAgentInstalled : TextId::AiAgentNotInstalled);
-    if (state.taskInstalled) {
+    row.value = Text(taskInstalled ? TextId::AiAgentInstalled : TextId::AiAgentNotInstalled);
+    if (taskInstalled) {
         row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionUpdate, true, InstallAiAgent));
         row.actions.push_back(AiAgentAction(owner, TextId::AiAgentActionRemove, false, RemoveAiAgent));
     } else {
@@ -43,10 +43,10 @@ SettingsRow BuildTaskRow(HWND owner, const AiAgentState& state) {
     return row;
 }
 
-SettingsRow BuildAgentRow(const AiAgentState& state) {
+SettingsRow BuildAgentRow(std::optional<int> runningSession) {
     SettingsRow row;
     row.label = Text(TextId::AiAgentRowAgent);
-    row.value = state.runningSession ? FormatText(TextId::AiAgentRunningFormat, *state.runningSession)
+    row.value = runningSession ? FormatText(TextId::AiAgentRunningFormat, *runningSession)
                                      : std::wstring(Text(TextId::AiAgentNotRunning));
     return row;
 }
@@ -82,6 +82,21 @@ SettingsRow BuildScreenshotRow(HWND owner, ScreenshotDelivery current) {
     return row;
 }
 
+SettingsRow BuildOverlayRow(HWND owner, bool enabled) {
+    SettingsRow row;
+    row.label = Text(TextId::SettingsRowOverlay);
+    row.value = Text(enabled ? TextId::SettingsOverlayShown : TextId::SettingsOverlayHidden);
+    row.actions.push_back(SettingsAction{Text(enabled ? TextId::SettingsActionHideOverlay : TextId::SettingsActionShowOverlay), false,
+                                         [owner, enabled] {
+                                             const HRESULT result = ai_settings::WriteActivityOverlayEnabled(!enabled);
+                                             if (FAILED(result)) {
+                                                 TraceFailure(L"WriteActivityOverlayEnabled", result);
+                                                 ShowFailure(owner, TextId::SettingsFailedFormat, result);
+                                             }
+                                         }});
+    return row;
+}
+
 std::optional<SettingsRow> BuildFolderRow(ScreenshotDelivery current) {
     std::wstring folder;
     if (current != ScreenshotDelivery::File || FAILED(ai_settings::ResolveScreenshotFolder(folder, false))) {
@@ -95,20 +110,21 @@ std::optional<SettingsRow> BuildFolderRow(ScreenshotDelivery current) {
 
 }  // namespace
 
-std::vector<SettingsSection> BuildSettingsSections(HWND owner) {
-    const AiAgentState state = ReadAiAgentState();
+std::vector<SettingsSection> BuildSettingsSections(HWND owner, std::optional<int> runningAgentSession) {
+    const bool taskInstalled = IsAiAgentInstalled();
     const ScreenshotDelivery delivery = ai_settings::ReadScreenshotDelivery();
 
     SettingsSection ai;
     ai.heading = Text(TextId::TooltipAiAgent);
     ai.intro = Text(TextId::AiAgentInstallBody);
-    ai.rows.push_back(BuildTaskRow(owner, state));
-    ai.rows.push_back(BuildAgentRow(state));
-    if (state.taskInstalled) {
+    ai.rows.push_back(BuildTaskRow(owner, taskInstalled));
+    ai.rows.push_back(BuildAgentRow(runningAgentSession));
+    if (taskInstalled) {
         if (std::optional<SettingsRow> tools = BuildToolsRow(owner)) {
             ai.rows.push_back(std::move(*tools));
         }
     }
+    ai.rows.push_back(BuildOverlayRow(owner, ai_settings::ReadActivityOverlayEnabled()));
     ai.rows.push_back(BuildScreenshotRow(owner, delivery));
     if (std::optional<SettingsRow> folder = BuildFolderRow(delivery)) {
         ai.rows.push_back(std::move(*folder));

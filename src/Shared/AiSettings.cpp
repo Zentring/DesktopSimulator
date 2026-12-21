@@ -8,6 +8,9 @@ namespace {
 constexpr wchar_t kSettingsFileName[] = L"settings.ini";
 constexpr wchar_t kAiSection[] = L"ai";
 constexpr wchar_t kScreenshotKey[] = L"screenshot";
+constexpr wchar_t kOverlayKey[] = L"overlay";
+constexpr wchar_t kOverlayOff[] = L"off";
+constexpr wchar_t kOverlayOn[] = L"on";
 constexpr wchar_t kDeliveryInline[] = L"inline";
 constexpr wchar_t kDeliveryFile[] = L"file";
 constexpr wchar_t kScreenshotFolderName[] = L"screenshots";
@@ -43,6 +46,27 @@ HRESULT WriteScreenshotDelivery(ScreenshotDelivery delivery) {
     const wchar_t* value = delivery == ScreenshotDelivery::File ? kDeliveryFile : kDeliveryInline;
     return WritePrivateProfileStringW(kAiSection, kScreenshotKey, value, path.c_str()) ? S_OK
                                                                                       : HRESULT_FROM_WIN32(GetLastError());
+}
+
+bool ReadActivityOverlayEnabled() {
+    std::wstring path;
+    if (FAILED(ResolveSettingsPath(path, false))) {
+        return true;
+    }
+    wchar_t value[kValueBufferChars]{};
+    GetPrivateProfileStringW(kAiSection, kOverlayKey, kOverlayOn, value, kValueBufferChars, path.c_str());
+    return std::wstring(value) != kOverlayOff;
+}
+
+HRESULT WriteActivityOverlayEnabled(bool enabled) {
+    std::wstring path;
+    const HRESULT result = ResolveSettingsPath(path, true);
+    if (FAILED(result)) {
+        return result;
+    }
+    return WritePrivateProfileStringW(kAiSection, kOverlayKey, enabled ? kOverlayOn : kOverlayOff, path.c_str())
+               ? S_OK
+               : HRESULT_FROM_WIN32(GetLastError());
 }
 
 HRESULT ResolveScreenshotFolder(std::wstring& folder, bool createIfMissing) {

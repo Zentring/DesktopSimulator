@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 // 代理程式與 sessionctl 之間的約定：路徑、設定檔位置、認證標頭。兩邊都包含這個檔，才不會各寫一份而不一致
 namespace agent_protocol {
 
@@ -27,6 +29,14 @@ inline constexpr char kMousePath[] = "/mouse";
 inline constexpr char kDragPath[] = "/drag";
 inline constexpr char kScrollPath[] = "/scroll";
 inline constexpr char kTreePath[] = "/tree";
+// 最近一次操作是誰、多久以前，以及代理程式所在的 Session；模擬器輪詢它來顯示「誰在操作」與代理程式是否在跑
+inline constexpr char kActivityPath[] = "/activity";
+
+// 呼叫端自報的用戶端名稱（例如 MCP 的 clientInfo.name）。沒有驗證，只當顯示提示，不能當安全依據
+inline constexpr char kClientHeader[] = "X-Client";
+inline constexpr std::size_t kClientNameMaxLength = 64;
+inline constexpr char kActivityClientKey[] = "client";
+inline constexpr char kActivityIdleKey[] = "idle_ms";
 
 inline constexpr char kTreeRootParameter[] = "root";
 inline constexpr char kTreeRootForeground[] = "foreground";

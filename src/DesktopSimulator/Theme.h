@@ -60,6 +60,22 @@ inline constexpr int kDialogButtonCornerDips = 8;
 inline constexpr int kDialogFocusRingDips = 2;
 
 // 設定視窗：獨立的長駐視窗，內容是一張張卡片（一個設定一張），超過視窗高度時捲動
+// 「誰在操作」：沿螢幕邊緣的光暈與頂端的標章
+inline constexpr int kGlowWidthDips = 36;
+inline constexpr int kGlowPeakAlphaPercent = 70;
+inline constexpr int kBadgeTopMarginDips = 12;
+inline constexpr int kBadgeHeightDips = 36;
+inline constexpr int kBadgePaddingDips = 12;
+inline constexpr int kBadgeLogoDips = 22;
+inline constexpr int kBadgeLogoGapDips = 8;
+inline constexpr int kBadgeBorderDips = 2;
+inline constexpr int kOverlayFadeInMilliseconds = 160;
+inline constexpr int kOverlayFadeOutMilliseconds = 500;
+inline constexpr int kOverlayFrameMilliseconds = 33;
+inline constexpr int kOverlayPulsePeriodMilliseconds = 1800;
+// 脈動只在這個範圍內起伏，最暗時仍清楚看得到
+inline constexpr int kOverlayPulseMinPercent = 70;
+
 inline constexpr int kSettingsWidthDips = 560;
 inline constexpr int kSettingsPaddingDips = 24;
 inline constexpr int kSettingsTitleHeightDips = 56;
@@ -118,6 +134,8 @@ inline constexpr COLORREF kDialogPrimaryHoverColor = RGB(255, 255, 255);
 inline constexpr COLORREF kDialogPrimaryPressedColor = RGB(190, 190, 190);
 inline constexpr COLORREF kDialogPrimaryTextColor = RGB(20, 20, 20);
 inline constexpr COLORREF kDialogFocusRingColor = RGB(138, 180, 248);
+inline constexpr COLORREF kUnknownClientColor = RGB(154, 160, 166);
+inline constexpr COLORREF kBadgeBackgroundColor = RGB(32, 32, 32);
 inline constexpr COLORREF kSettingsCardColor = RGB(48, 48, 48);
 inline constexpr COLORREF kSettingsDescriptionColor = RGB(160, 160, 160);
 inline constexpr COLORREF kSettingsScrollbarColor = RGB(110, 110, 110);

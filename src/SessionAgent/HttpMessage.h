@@ -11,6 +11,7 @@ struct HttpRequest {
     std::string path;
     std::map<std::string, std::string> query;
     std::string authorization;
+    std::string client;  // X-Client 標頭，已清理過；沒帶就是空的
     std::string body;
 };
 

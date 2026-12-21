@@ -132,4 +132,6 @@ On launch the app connects automatically and shows the Windows credential prompt
 
 This project is not affiliated with Microsoft. Windows and Visual Studio are trademarks of Microsoft Corporation.
 
+The names and logos of Claude, Codex and Gemini belong to their owners; see [TRADEMARKS.md](TRADEMARKS.md).
+
 The wallpaper in the screenshot is fan art of Blue Archive. Copyright belongs to the original creator and rights holders, and is outside this project's MIT license.

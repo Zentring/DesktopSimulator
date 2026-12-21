@@ -15,6 +15,9 @@ struct AgentReply {
     std::vector<char> body;
 };
 
+// 之後每個請求都帶上這個用戶端名稱（X-Client 標頭），讓模擬器顯示誰在操作。沒設定就不帶
+void SetClientName(std::string_view name);
+
 // 對代理程式送一個請求並等回應。連不上時回傳 false，並在 errorMessage 說明
 bool SendAgentRequest(const AgentEndpoint& endpoint, const wchar_t* method, const std::wstring& pathAndQuery,
                       std::string_view body, AgentReply& reply, std::string& errorMessage);

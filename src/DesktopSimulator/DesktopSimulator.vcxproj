@@ -118,6 +118,9 @@
     <ClCompile Include="Localization.cpp" />
     <ClCompile Include="Translations.cpp" />
     <ClCompile Include="Toolbar.cpp" />
+    <ClCompile Include="ActivityMonitor.cpp" />
+    <ClCompile Include="ActivityOverlay.cpp" />
+    <ClCompile Include="ClientBrand.cpp" />
     <ClCompile Include="ToolbarWindow.cpp" />
     <ClCompile Include="TooltipWindow.cpp" />
     <ClCompile Include="TouchController.cpp" />
@@ -139,6 +142,9 @@
     <ClInclude Include="Dpi.h" />
     <ClInclude Include="Theme.h" />
     <ClInclude Include="Toolbar.h" />
+    <ClInclude Include="ActivityMonitor.h" />
+    <ClInclude Include="ActivityOverlay.h" />
+    <ClInclude Include="ClientBrand.h" />
     <ClInclude Include="ToolbarWindow.h" />
     <ClInclude Include="TooltipWindow.h" />
     <ClInclude Include="WorkArea.h" />
@@ -171,6 +177,7 @@
     <Manifest Include="app.manifest" />
     <Image Include="app.ico" />
     <ResourceCompile Include="DesktopSimulator.rc" />
+    <ResourceCompile Include="ClientLogos.rc" Condition="Exists('$(MSBuildThisFileDirectory)..\..\assets\clients\claude.png') And Exists('$(MSBuildThisFileDirectory)..\..\assets\clients\codex.png') And Exists('$(MSBuildThisFileDirectory)..\..\assets\clients\gemini.png')" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

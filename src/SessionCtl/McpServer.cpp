@@ -11,6 +11,7 @@
 #include <string>
 #include <string_view>
 
+#include "AgentClient.h"
 #include "Json.h"
 #include "McpTools.h"
 
@@ -21,6 +22,7 @@ constexpr int kExitSuccess = 0;
 constexpr int kExitFailure = 1;
 
 constexpr char kServerName[] = "desktop-simulator";
+constexpr char kUnknownClientName[] = "MCP client";
 // 協定介面的版本，不是發行版號：工具或參數有不相容的改動時才調整
 constexpr char kServerVersion[] = "0.1";
 
@@ -85,7 +87,17 @@ std::string NegotiateProtocolVersion(const json::Value& params) {
     return std::string(kSupportedProtocolVersions.back());
 }
 
+// 用戶端在 initialize 自報的名稱（Claude Code、Codex、Gemini CLI…）。帶給代理程式，模擬器才能顯示誰在操作；
+// 沒帶時用通用名稱，仍表示「有 AI 在操作」
+void RememberClientName(const json::Value& params) {
+    const json::Value* clientInfo = params.Find("clientInfo");
+    const json::Value* name = clientInfo ? clientInfo->Find("name") : nullptr;
+    const std::string* text = name ? name->AsString() : nullptr;
+    agent_client::SetClientName(text && !text->empty() ? *text : std::string(kUnknownClientName));
+}
+
 json::Value HandleInitialize(const json::Value& params) {
+    RememberClientName(params);
     return json::Object{
         {"protocolVersion", NegotiateProtocolVersion(params)},
         {"capabilities", json::Object{{"tools", json::Object{}}}},

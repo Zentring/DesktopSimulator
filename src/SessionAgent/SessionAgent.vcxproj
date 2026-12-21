@@ -92,6 +92,7 @@
     <ClCompile Include="HttpServer.cpp" />
     <ClCompile Include="InputInjector.cpp" />
     <ClCompile Include="KeyboardInjector.cpp" />
+    <ClCompile Include="ActivityTracker.cpp" />
     <ClCompile Include="Routes.cpp" />
     <ClCompile Include="..\Shared\SessionGuard.cpp" />
     <ClCompile Include="UiTree.cpp" />
@@ -109,6 +110,7 @@
     <ClInclude Include="InputInjector.h" />
     <ClInclude Include="KeyboardInjector.h" />
     <ClInclude Include="..\Shared\SessionGuard.h" />
+    <ClInclude Include="ActivityTracker.h" />
     <ClInclude Include="UiTree.h" />
     <ClInclude Include="Utf8.h" />
   </ItemGroup>

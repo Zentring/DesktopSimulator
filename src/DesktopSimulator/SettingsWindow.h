@@ -53,6 +53,9 @@ public:
 
     void Close();
 
+    // 視窗開著時重新取得內容；沒開就什麼都不做。外部狀態（例如代理程式上線）改變時呼叫
+    void RefreshIfOpen();
+
 private:
     friend LRESULT CALLBACK ForwardWindowMessage<SettingsWindow>(HWND, UINT, WPARAM, LPARAM);
 

@@ -45,6 +45,20 @@ std::string ToLower(std::string_view text) {
     return lower;
 }
 
+// 用戶端名稱會顯示在使用者的螢幕上，所以只留可見字元並限制長度，不讓控制字元或過長的字串進到畫面
+std::string SanitizeClientName(std::string_view value) {
+    std::string name;
+    for (const char character : value) {
+        if (name.size() >= agent_protocol::kClientNameMaxLength) {
+            break;
+        }
+        if (static_cast<unsigned char>(character) >= 0x20 && character != 0x7F) {
+            name.push_back(character);
+        }
+    }
+    return name;
+}
+
 std::string_view Trim(std::string_view text) {
     while (!text.empty() && (text.front() == ' ' || text.front() == '\t')) {
         text.remove_prefix(1);
@@ -108,7 +122,7 @@ bool ParseRequestLine(std::string_view line, HttpRequest& request) {
     return !request.method.empty() && !request.path.empty();
 }
 
-// 逐行讀標頭，只留下用得到的兩個：Authorization 與 Content-Length
+// 逐行讀標頭，只留下用得到的：Authorization、X-Client 與 Content-Length
 bool ParseHeaders(std::string_view headerBlock, HttpRequest& request, std::size_t& contentLength) {
     bool first = true;
     while (!headerBlock.empty()) {
@@ -130,6 +144,8 @@ bool ParseHeaders(std::string_view headerBlock, HttpRequest& request, std::size_
         const std::string_view value = Trim(line.substr(colon + 1));
         if (name == ToLower(agent_protocol::kAuthorizationHeader)) {
             request.authorization = std::string(value);
+        } else if (name == ToLower(agent_protocol::kClientHeader)) {
+            request.client = SanitizeClientName(value);
         } else if (name == "content-length") {
             const auto [pointer, error] = std::from_chars(value.data(), value.data() + value.size(), contentLength);
             if (error != std::errc{}) {

@@ -5,6 +5,8 @@
 #include <functional>
 #include <string>
 
+#include "ActivityMonitor.h"
+#include "ActivityOverlay.h"
 #include "DeviceSkin.h"
 #include "DisplayProfile.h"
 #include "ListPopup.h"
@@ -57,6 +59,8 @@ private:
     SkinLayout ComputeLayout() const;
     void ApplyWindowShape();
     void DockToolbar();
+    void PlaceActivityOverlay();
+    void ApplyActivity();
     void AttachTouchToSession();
     void ToggleTouch();
     void ToggleTopmost();
@@ -86,6 +90,8 @@ private:
     DisplayProfile m_profile;
     ToolbarWindow m_toolbarWindow;
     SettingsWindow m_settingsWindow;
+    ActivityOverlay m_activityOverlay;
+    ActivityMonitor m_activityMonitor;
     ListPopup m_resolutionList;
     TouchController m_touch;
     RdpHost m_rdpHost;
