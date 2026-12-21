@@ -10,6 +10,7 @@
 #include "Dpi.h"
 #include "ErrorText.h"
 #include "Prerequisites.h"
+#include "Resource.h"
 #include "ScreenCapture.h"
 #include "Theme.h"
 #include "Localization.h"
@@ -27,6 +28,15 @@ constexpr int kInitialWindowSize = 100;
 
 // 觸控注入失敗而自動退回滑鼠模式時，由控制項執行緒通知 UI 執行緒更新按鈕
 constexpr UINT kTouchAutoDisabledMessage = WM_APP + 1;
+
+// 依需要的尺寸從資源挑出最合適的那一張；載入失敗時回傳空值，系統會改用預設圖示
+HICON LoadAppIcon(HINSTANCE instance, int width, int height) {
+    const HANDLE icon = LoadImageW(instance, MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON, width, height, LR_DEFAULTCOLOR);
+    if (icon == nullptr) {
+        TraceFailure(L"LoadImage(app icon)", LastErrorAsHResult());
+    }
+    return static_cast<HICON>(icon);
+}
 
 const wchar_t* DescribePrerequisite(PrerequisiteStatus status) {
     switch (status) {
@@ -122,6 +132,8 @@ bool MainWindow::RegisterWindowClass(HINSTANCE instance) {
     windowClass.lpfnWndProc = &ForwardWindowMessage<MainWindow>;
     windowClass.hInstance = instance;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    windowClass.hIcon = LoadAppIcon(instance, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON));
+    windowClass.hIconSm = LoadAppIcon(instance, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON));
     windowClass.lpszClassName = kMainWindowClassName;
     return RegisterClassExW(&windowClass) != 0;
 }

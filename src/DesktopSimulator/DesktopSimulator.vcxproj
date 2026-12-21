@@ -103,6 +103,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AppConstants.h" />
+    <ClInclude Include="Resource.h" />
     <ClInclude Include="DeviceSkin.h" />
     <ClInclude Include="DisplayProfile.h" />
     <ClInclude Include="DoubleBuffer.h" />
@@ -130,6 +131,8 @@
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="app.manifest" />
+    <Image Include="app.ico" />
+    <ResourceCompile Include="DesktopSimulator.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
