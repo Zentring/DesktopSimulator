@@ -66,6 +66,10 @@ inline constexpr wchar_t kChildSessionServer[] = L"localhost";
 inline constexpr wchar_t kConnectToChildSessionProperty[] = L"ConnectToChildSession";
 inline constexpr wchar_t kIgnoreServerMouseMovesProperty[] = L"IgnoreServerGeneratedMouseMoves";
 
+// KeyboardHookMode：1 表示 Win 鍵、Alt+Tab 等系統組合鍵一律交給遠端。
+// 預設 2 只在全螢幕時轉送，視窗模式下這些鍵會被主機自己處理
+inline constexpr long kKeyboardHookModeRemote = 1;
+
 // IMsTscAx::get_Connected 在已連線時回傳的值
 inline constexpr short kRdpConnectedState = 1;
 

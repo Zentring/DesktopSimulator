@@ -106,7 +106,20 @@ HRESULT RdpHost::ApplyConnectionSettings(int sessionWidth, int sessionHeight) {
     if (FAILED(result)) {
         return result;
     }
-    return Traced(advancedSettings->put_SmartSizing(VARIANT_TRUE), L"put_SmartSizing");
+    result = Traced(advancedSettings->put_SmartSizing(VARIANT_TRUE), L"put_SmartSizing");
+    if (FAILED(result)) {
+        return result;
+    }
+    return ApplyKeyboardSettings();
+}
+
+HRESULT RdpHost::ApplyKeyboardSettings() {
+    ATL::CComPtr<IMsRdpClientSecuredSettings> securedSettings;
+    HRESULT result = Traced(m_client->get_SecuredSettings2(&securedSettings), L"get_SecuredSettings2");
+    if (FAILED(result)) {
+        return result;
+    }
+    return Traced(securedSettings->put_KeyboardHookMode(kKeyboardHookModeRemote), L"put_KeyboardHookMode");
 }
 
 HRESULT RdpHost::ApplyExtendedSettings() {

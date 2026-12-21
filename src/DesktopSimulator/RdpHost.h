@@ -52,6 +52,7 @@ private:
     HRESULT AttachEventSink(RdpSessionObserver& observer);
     void DetachEventSink();
     HRESULT ApplyConnectionSettings(int sessionWidth, int sessionHeight);
+    HRESULT ApplyKeyboardSettings();
     HRESULT ApplyExtendedSettings();
     static HRESULT EnableProperty(IMsRdpExtendedSettings& settings, const wchar_t* propertyName);
     void DisconnectIfConnected();

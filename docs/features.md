@@ -108,6 +108,12 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 - 可用的格式：資料為掃描碼本身，擴充鍵再加 0x100（左 Windows 鍵為 0x15B），按下或放開由 `pbArrayKeyUp` 陣列決定。
 - 一次呼叫最多 20 個按鍵 [文件]。
 
+## 系統鍵轉送 [實測]
+
+- `KeyboardHookMode`（在 `get_SecuredSettings2` 取得的 `IMsRdpClientSecuredSettings` 上，不在 AdvancedSettings）預設為 2，只在全螢幕時把 Win 鍵、Alt+Tab 等系統組合鍵轉給遠端。視窗模式下這些鍵會由主機處理。
+- 連線前設為 1 後，控制項有鍵盤焦點時，實體 Win 鍵與 Alt+Tab 都進入遠端；焦點在別處時仍由主機處理。
+- `Ctrl+Alt+Del` 是 Windows 的安全序列，不受此設定影響。
+
 ## 觸控注入 [實測]
 
 - **架構已確定**：觸控以 `InjectTouchInput` 注入到**我們自己的視窗**，RDP 控制項以 MS-RDPEI 轉送進 Child Session，不需要遠端代理程式。測試頁（Edge／Chrome 的 Pointer Events）同時看到 `touch` 與 `mouse` 事件，確認觸控真的以觸控身分抵達遠端。
