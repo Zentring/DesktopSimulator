@@ -6,6 +6,7 @@
 #include <format>
 
 #include "AppConstants.h"
+#include "ChildSessionSetup.h"
 #include "DoubleBuffer.h"
 #include "Dpi.h"
 #include "ErrorText.h"
@@ -13,6 +14,7 @@
 #include "Resource.h"
 #include "ScreenCapture.h"
 #include "Theme.h"
+#include "UiFont.h"
 #include "Localization.h"
 
 namespace simulator {
@@ -57,16 +59,6 @@ std::wstring AppendDetail(std::wstring status, const std::wstring& detail) {
         status += detail;
     }
     return status;
-}
-
-HFONT CreateStatusFont(UINT dpi) {
-    NONCLIENTMETRICSW metrics{};
-    metrics.cbSize = sizeof(metrics);
-    if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi)) {
-        TraceFailure(L"SystemParametersInfoForDpi", LastErrorAsHResult());
-        return nullptr;
-    }
-    return CreateFontIndirectW(&metrics.lfMessageFont);
 }
 
 POINT PointFromLParam(LPARAM lParam) {
@@ -488,7 +480,11 @@ void MainWindow::StartSession() {
     }
 
     const PrerequisiteStatus prerequisites = CheckPrerequisites();
-    if (prerequisites != PrerequisiteStatus::Satisfied) {
+    if (prerequisites == PrerequisiteStatus::ChildSessionsDisabled) {
+        if (!EnableChildSessionsWithConsent()) {
+            return;
+        }
+    } else if (prerequisites != PrerequisiteStatus::Satisfied) {
         ShowStatus(DescribePrerequisite(prerequisites));
         return;
     }
@@ -501,6 +497,22 @@ void MainWindow::StartSession() {
     }
 }
 
+// 回傳 true 表示已啟用、可以接著連線；否則已把原因顯示在狀態文字
+bool MainWindow::EnableChildSessionsWithConsent() {
+    const SetupResult setup = OfferChildSessionSetup(m_window);
+    switch (setup.outcome) {
+        case SetupOutcome::Enabled:
+            return true;
+        case SetupOutcome::Failed:
+            ShowStatus(FormatText(TextId::ChildSessionSetupFailedFormat, FormatHResult(setup.error)));
+            return false;
+        case SetupOutcome::Declined:
+            break;
+    }
+    ShowStatus(Text(TextId::StatusChildSessionsDisabled));
+    return false;
+}
+
 void MainWindow::ShowStatus(std::wstring text) {
     m_statusText = std::move(text);
     m_rdpHost.SetVisible(false);
@@ -509,7 +521,7 @@ void MainWindow::ShowStatus(std::wstring text) {
 
 void MainWindow::RecreateStatusFont() {
     ReleaseStatusFont();
-    m_statusFont = CreateStatusFont(GetDpiForWindow(m_window));
+    m_statusFont = CreateMessageFont(GetDpiForWindow(m_window), kStatusFontScalePercent);
     InvalidateRect(m_window, nullptr, FALSE);
 }
 

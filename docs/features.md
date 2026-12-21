@@ -184,6 +184,13 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 - 構圖仿 Office 2013：左邊是帶透視的主色書皮與白色字母 D，右邊是白色平板，螢幕裡有觸控點與漣漪。只借鑑風格，不使用 Office 的標誌。
 - 資源檔為 `DesktopSimulator.rc`，視窗類別的大小圖示在執行時從資源載入。
 
+## 首次啟動的前置條件 [實測]
+
+- 啟動時檢查兩項：Child Session 是否啟用（`WTSIsChildSessionsEnabled`）、遠端桌面是否允許連線（`fDenyTSConnections`）。
+- **Home 版不看 `fDenyTSConnections`**：Win11 Home 上該值為 1、Child Session 啟用，照樣連得上；而 Home 的「設定」沒有遠端桌面開關，照樣檢查只會擋住使用者。以 `EditionID` 開頭為 `Core` 辨識 Home，其他版本維持檢查（Pro 的行為未驗證）。
+- Child Session 未啟用時跳出確認對話框，按「啟用」才動手：先在本行程呼叫 `WTSEnableChildSessions`，權限不足（`ERROR_ACCESS_DENIED`）就以 `runas` 帶 `--enable-child-sessions` 重新啟動自己，由提升權限的那個行程完成後離開。UAC 按取消視為拒絕，不顯示錯誤。
+- 對話框是自繪的深色版（`ConfirmDialog`），支援 Ctrl+C 複製標題與內文。
+
 ## 生命週期
 
 - 原版：模擬器是 VS 除錯的附屬品，**被除錯的 App 結束，模擬器就關閉** [實測]。

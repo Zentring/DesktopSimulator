@@ -65,6 +65,7 @@ private:
 
     void SizeWindowForSession();
     void StartSession();
+    bool EnableChildSessionsWithConsent();
     void ShowStatus(std::wstring text);
     void RecreateStatusFont();
     void ReleaseStatusFont();

@@ -43,6 +43,22 @@ inline constexpr int kListCheckColumnDips = 24;
 inline constexpr int kListCheckFontHeightDips = 16;
 inline constexpr int kListCornerDiameterDips = 12;
 
+inline constexpr int kDialogWidthDips = 440;
+inline constexpr int kDialogPaddingDips = 24;
+inline constexpr int kDialogCornerDiameterDips = 16;
+inline constexpr int kDialogHeadingGapDips = 12;
+inline constexpr int kDialogButtonRowGapDips = 24;
+inline constexpr int kDialogButtonHeightDips = 32;
+inline constexpr int kDialogButtonMinWidthDips = 88;
+inline constexpr int kDialogButtonPaddingXDips = 20;
+inline constexpr int kDialogButtonSpacingDips = 8;
+inline constexpr int kDialogButtonCornerDips = 8;
+inline constexpr int kDialogFocusRingDips = 2;
+
+// 系統訊息字型的放大倍率：螢幕中央的狀態文字要在縮小的裝置畫面上仍讀得清楚，對話框標題要比內文醒目
+inline constexpr int kStatusFontScalePercent = 170;
+inline constexpr int kDialogHeadingScalePercent = 135;
+
 // Windows 11 內建的單色線條圖示字型；符號字型只用於它沒有的旋轉箭頭（沒有逆時針版）
 inline constexpr wchar_t kIconFontFace[] = L"Segoe Fluent Icons";
 inline constexpr wchar_t kSymbolFontFace[] = L"Segoe UI Symbol";
@@ -74,5 +90,11 @@ inline constexpr COLORREF kTooltipTextColor = RGB(235, 235, 235);
 inline constexpr COLORREF kGlyphColor = RGB(235, 235, 235);
 inline constexpr COLORREF kButtonHoverColor = RGB(68, 68, 68);
 inline constexpr COLORREF kButtonPressedColor = RGB(96, 96, 96);
+inline constexpr COLORREF kDialogSecondaryColor = RGB(56, 56, 56);
+inline constexpr COLORREF kDialogPrimaryColor = RGB(235, 235, 235);
+inline constexpr COLORREF kDialogPrimaryHoverColor = RGB(255, 255, 255);
+inline constexpr COLORREF kDialogPrimaryPressedColor = RGB(190, 190, 190);
+inline constexpr COLORREF kDialogPrimaryTextColor = RGB(20, 20, 20);
+inline constexpr COLORREF kDialogFocusRingColor = RGB(138, 180, 248);
 
 }  // namespace simulator

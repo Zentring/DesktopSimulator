@@ -34,4 +34,13 @@ inline POINT PlaceBeside(const RECT& anchor, SIZE size, int gap) {
     return POINT{left, top};
 }
 
+// 讓 size 大小的視窗置中於 around，並限制在 around 所在螢幕的工作區內
+inline POINT CenterInWorkArea(const RECT& around, SIZE size) {
+    const RECT workArea = WorkAreaNear(around);
+    const LONG rightmost = std::max<LONG>(workArea.left, workArea.right - size.cx);
+    const LONG lowest = std::max<LONG>(workArea.top, workArea.bottom - size.cy);
+    return POINT{std::clamp<LONG>((around.left + around.right - size.cx) / 2, workArea.left, rightmost),
+                 std::clamp<LONG>((around.top + around.bottom - size.cy) / 2, workArea.top, lowest)};
+}
+
 }  // namespace simulator

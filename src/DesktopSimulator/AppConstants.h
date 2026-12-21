@@ -9,6 +9,10 @@ inline constexpr wchar_t kMainWindowTitle[] = L"Desktop Simulator";
 inline constexpr wchar_t kToolbarWindowClassName[] = L"DesktopSimulator.Toolbar";
 inline constexpr wchar_t kTooltipWindowClassName[] = L"DesktopSimulator.Tooltip";
 inline constexpr wchar_t kListWindowClassName[] = L"DesktopSimulator.List";
+inline constexpr wchar_t kDialogWindowClassName[] = L"DesktopSimulator.Dialog";
+
+// GetKeyState 回傳值的最高位元：按鍵目前是否按住
+inline constexpr SHORT kKeyDownMask = static_cast<SHORT>(0x8000);
 
 // 滑鼠停在按鈕上多久之後顯示提示
 inline constexpr UINT kTooltipDelayMilliseconds = 500;
@@ -77,6 +81,15 @@ inline constexpr short kRdpConnectedState = 1;
 inline constexpr wchar_t kTerminalServerRegistryKey[] =
     L"SYSTEM\\CurrentControlSet\\Control\\Terminal Server";
 inline constexpr wchar_t kDenyConnectionsValueName[] = L"fDenyTSConnections";
+
+// Home 版以 EditionID 開頭為 Core 辨識（Core、CoreN、CoreSingleLanguage 等）
+inline constexpr wchar_t kWindowsVersionRegistryKey[] = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+inline constexpr wchar_t kEditionIdValueName[] = L"EditionID";
+inline constexpr wchar_t kHomeEditionIdPrefix[] = L"Core";
+
+// 啟用 Child Session 需要系統管理員權限，由自身以這個旗標提升權限重新啟動來完成
+inline constexpr wchar_t kEnableChildSessionsArgument[] = L"--enable-child-sessions";
+inline constexpr wchar_t kElevationVerb[] = L"runas";
 
 inline constexpr int kExitFailure = 1;
 

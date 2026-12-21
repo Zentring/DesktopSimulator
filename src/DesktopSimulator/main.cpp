@@ -6,6 +6,7 @@
 #include <format>
 
 #include "AppConstants.h"
+#include "ChildSessionSetup.h"
 #include "ErrorText.h"
 #include "MainWindow.h"
 #include "Localization.h"
@@ -46,6 +47,10 @@ void ReportStartupFailure(HRESULT result) {
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCommand) {
+    if (simulator::IsElevatedSetupRequested(commandLine)) {
+        return simulator::RunElevatedChildSessionSetup();
+    }
+
     simulator::SetLanguage(
         simulator::ParseLanguageArgument(commandLine).value_or(simulator::DetectSystemLanguage()));
 

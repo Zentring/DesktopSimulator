@@ -85,6 +85,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="ChildSessionSetup.cpp" />
+    <ClCompile Include="ConfirmDialog.cpp" />
     <ClCompile Include="DeviceSkin.cpp" />
     <ClCompile Include="DisplayProfile.cpp" />
     <ClCompile Include="ListPopup.cpp" />
@@ -117,6 +119,8 @@
     <ClInclude Include="TouchController.h" />
     <ClInclude Include="ErrorText.h" />
     <ClInclude Include="MainWindow.h" />
+    <ClInclude Include="ChildSessionSetup.h" />
+    <ClInclude Include="ConfirmDialog.h" />
     <ClInclude Include="Prerequisites.h" />
     <ClInclude Include="ScreenCapture.h" />
     <ClInclude Include="RdpEventSink.h" />

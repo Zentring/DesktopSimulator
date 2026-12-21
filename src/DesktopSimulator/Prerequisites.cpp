@@ -3,6 +3,8 @@
 #include <windows.h>
 #include <wtsapi32.h>
 
+#include <cwchar>
+
 #include "AppConstants.h"
 #include "ErrorText.h"
 
@@ -24,6 +26,19 @@ bool TryReadRemoteDesktopEnabled(bool& enabled) {
     return true;
 }
 
+// 讀不到版本時視為非 Home，寧可多檢查一項
+bool IsHomeEdition() {
+    wchar_t editionId[64] = {};
+    DWORD valueSize = sizeof(editionId);
+    const LSTATUS status = RegGetValueW(HKEY_LOCAL_MACHINE, kWindowsVersionRegistryKey, kEditionIdValueName,
+                                        RRF_RT_REG_SZ, nullptr, editionId, &valueSize);
+    if (status != ERROR_SUCCESS) {
+        TraceFailure(L"RegGetValue(EditionID)", HRESULT_FROM_WIN32(status));
+        return false;
+    }
+    return wcsncmp(editionId, kHomeEditionIdPrefix, wcslen(kHomeEditionIdPrefix)) == 0;
+}
+
 bool TryReadChildSessionsEnabled(bool& enabled) {
     BOOL childSessionsEnabled = FALSE;
     if (!WTSIsChildSessionsEnabled(&childSessionsEnabled)) {
@@ -37,12 +52,16 @@ bool TryReadChildSessionsEnabled(bool& enabled) {
 }  // namespace
 
 PrerequisiteStatus CheckPrerequisites() {
-    bool remoteDesktopEnabled = false;
-    if (!TryReadRemoteDesktopEnabled(remoteDesktopEnabled)) {
-        return PrerequisiteStatus::CheckFailed;
-    }
-    if (!remoteDesktopEnabled) {
-        return PrerequisiteStatus::RemoteDesktopDisabled;
+    // Home 版的 Child Session 是本機連本機，不看 fDenyTSConnections（Win11 Home 實測：值為 1 仍可連上），
+    // 而 Home 的設定裡又沒有遠端桌面的開關，照樣檢查只會擋住使用者
+    if (!IsHomeEdition()) {
+        bool remoteDesktopEnabled = false;
+        if (!TryReadRemoteDesktopEnabled(remoteDesktopEnabled)) {
+            return PrerequisiteStatus::CheckFailed;
+        }
+        if (!remoteDesktopEnabled) {
+            return PrerequisiteStatus::RemoteDesktopDisabled;
+        }
     }
 
     bool childSessionsEnabled = false;
