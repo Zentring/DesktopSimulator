@@ -1,0 +1,87 @@
+#pragma once
+
+#include <windows.h>
+
+#include <string>
+
+#include "DeviceSkin.h"
+#include "DisplayProfile.h"
+#include "RdpHost.h"
+#include "RdpSessionObserver.h"
+#include "ToolbarWindow.h"
+#include "TouchController.h"
+#include "WindowThunk.h"
+
+namespace simulator {
+
+// 無邊框的裝置外框視窗：外形就是裝置本身，工具列是貼在旁邊的另一個視窗
+class MainWindow final : public RdpSessionObserver {
+public:
+    MainWindow() = default;
+    ~MainWindow();
+
+    MainWindow(const MainWindow&) = delete;
+    MainWindow& operator=(const MainWindow&) = delete;
+
+    HRESULT Create(HINSTANCE instance, int showCommand);
+
+    // RdpSessionObserver
+    void OnConnecting() override;
+    void OnConnected() override;
+    void OnLoginComplete() override;
+    void OnDisconnected(long reason) override;
+    void OnFatalError(long errorCode) override;
+    void OnLogonError(long errorCode) override;
+
+private:
+    friend LRESULT CALLBACK ForwardWindowMessage<MainWindow>(HWND, UINT, WPARAM, LPARAM);
+
+    static bool RegisterWindowClass(HINSTANCE instance);
+
+    LRESULT HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+    LRESULT OnCreate();
+    LRESULT OnNcHitTest(POINT screenPosition) const;
+    void OnSize();
+    void OnPaint();
+    void OnDpiChanged(const RECT& suggestedBounds);
+    void OnDestroy();
+
+    void OnMouseMove(POINT position);
+    void OnMouseLeave();
+    void OnLeftButtonDown(POINT position);
+    void OnLeftButtonUp(POINT position);
+
+    SkinLayout ComputeLayout() const;
+    void ApplyWindowShape();
+    void DockToolbar();
+    void AttachTouchToSession();
+    void ToggleTouch();
+    void ToggleTopmost();
+    void CaptureScreenshot();
+    void PaintStatus(HDC deviceContext, const RECT& screen) const;
+    void InvalidateWindowsButton();
+
+    void SizeWindowForSession();
+    void StartSession();
+    void ShowStatus(std::wstring text);
+    void RecreateStatusFont();
+    void ReleaseStatusFont();
+
+    void ExecuteCommand(ToolbarCommand command);
+    void ChooseResolution();
+    void ApplyProfile();
+
+    HWND m_window = nullptr;
+    HFONT m_statusFont = nullptr;
+    std::wstring m_statusText;
+    bool m_topmost = false;
+    bool m_hasBeenPlaced = false;
+    bool m_trackingMouseLeave = false;
+    WindowsButtonState m_windowsButton;
+    DisplayProfile m_profile;
+    ToolbarWindow m_toolbarWindow;
+    TouchController m_touch;
+    RdpHost m_rdpHost;
+};
+
+}  // namespace simulator

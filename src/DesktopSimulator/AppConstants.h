@@ -1,0 +1,74 @@
+#pragma once
+
+#include <windows.h>
+
+namespace simulator {
+
+inline constexpr wchar_t kMainWindowClassName[] = L"DesktopSimulator.MainWindow";
+inline constexpr wchar_t kMainWindowTitle[] = L"Desktop Simulator";
+inline constexpr wchar_t kToolbarWindowClassName[] = L"DesktopSimulator.Toolbar";
+
+// 與 VS 2013 模擬器的預設螢幕尺寸一致
+inline constexpr int kDefaultSessionWidth = 1366;
+inline constexpr int kDefaultSessionHeight = 768;
+
+// RDP 協定要求桌面寬度為偶數，以此遮罩清掉最低位元
+inline constexpr int kEvenWidthMask = ~1;
+
+inline constexpr int kRotationStepDegrees = 90;
+inline constexpr int kFullTurnDegrees = 360;
+
+inline constexpr double kMillimetersPerInch = 25.4;
+
+// 視窗等比例縮小的下限，避免工作區異常小時縮到看不見
+inline constexpr double kMinFitScale = 0.25;
+
+// RDP 規格只接受 100、140、180；模擬器不模擬裝置縮放，固定 100
+inline constexpr unsigned kRdpDeviceScalePercent = 100;
+
+// 觸控注入：單指，接觸面積以接觸點為中心的小方塊表示
+inline constexpr UINT32 kMaxTouchContacts = 1;
+inline constexpr UINT32 kSingleContactPointerId = 0;
+inline constexpr int kTouchContactHalfSizePixels = 2;
+inline constexpr UINT32 kTouchPressure = 32000;
+inline constexpr UINT32 kTouchOrientationDegrees = 90;
+
+// 系統把觸控升級成滑鼠訊息時，會在 ExtraInfo 留下這個簽章，用來和真滑鼠區分
+inline constexpr LPARAM kMouseExtraInfoSignatureMask = 0xFFFFFF00;
+inline constexpr LPARAM kMouseExtraInfoTouchSignature = 0xFF515700;
+
+inline constexpr wchar_t kScreenshotFileExtension[] = L".png";
+
+// 全域逃生熱鍵：關閉觸控模式。以 RegisterHotKey 註冊，在按鍵送進遠端畫面之前就會處理
+inline constexpr int kDisableTouchHotkeyId = 1;
+inline constexpr UINT kDisableTouchHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
+inline constexpr UINT kDisableTouchHotkeyKey = 'T';
+
+// IMsTscAxEvents::OnDisconnected 的原因碼：使用者在遠端 session 內登出或中斷（exDiscReasonRemoteByUser）
+inline constexpr long kDisconnectReasonRemoteByUser = 2;
+
+// RDP 控制項內部負責接收輸入的視窗類別，連線之後才會出現
+inline constexpr wchar_t kRdpInputWindowClassName[] = L"IHWindowClass";
+inline constexpr int kWindowClassNameCapacity = 256;
+
+// 傳給 IMsRdpClientNonScriptable::SendKeys 的按鍵資料：掃描碼，擴充鍵再加 0x100
+inline constexpr long kScanCodeExtendedBit = 0x100;
+inline constexpr long kScanCodeLeftWindows = 0x5B;
+
+// mstscax.dll 的 MsRdpClient10NotSafeForScripting 類別識別碼
+inline constexpr wchar_t kRdpClientClsid[] = L"{8b918b82-7985-4c24-89df-c33ad2bbfbcd}";
+
+inline constexpr wchar_t kChildSessionServer[] = L"localhost";
+inline constexpr wchar_t kConnectToChildSessionProperty[] = L"ConnectToChildSession";
+inline constexpr wchar_t kIgnoreServerMouseMovesProperty[] = L"IgnoreServerGeneratedMouseMoves";
+
+// IMsTscAx::get_Connected 在已連線時回傳的值
+inline constexpr short kRdpConnectedState = 1;
+
+inline constexpr wchar_t kTerminalServerRegistryKey[] =
+    L"SYSTEM\\CurrentControlSet\\Control\\Terminal Server";
+inline constexpr wchar_t kDenyConnectionsValueName[] = L"fDenyTSConnections";
+
+inline constexpr int kExitFailure = 1;
+
+}  // namespace simulator

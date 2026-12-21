@@ -1,0 +1,9 @@
+x64/
+Debug/
+Release/
+.vs/
+*.user
+*.aps
+
+bin/
+obj/

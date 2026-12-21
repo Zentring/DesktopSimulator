@@ -1,0 +1,541 @@
+#include "MainWindow.h"
+
+#include <windowsx.h>
+
+#include <algorithm>
+#include <format>
+
+#include "AppConstants.h"
+#include "DoubleBuffer.h"
+#include "Dpi.h"
+#include "ErrorText.h"
+#include "Prerequisites.h"
+#include "ScreenCapture.h"
+#include "Theme.h"
+#include "UiText.h"
+
+namespace simulator {
+namespace {
+
+// 沒有標題列與邊框；WS_MINIMIZEBOX 讓工作列按鈕可以切換最小化。
+// 用戶區由子控制項（RDP）覆蓋，繪製時要排除，避免閃爍
+constexpr DWORD kMainWindowStyle = WS_POPUP | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
+constexpr DWORD kMainWindowExStyle = WS_EX_APPWINDOW;
+
+// 建立時的暫用尺寸，之後由 SizeWindowForSession 決定實際大小與位置
+constexpr int kInitialWindowSize = 100;
+
+// 選單命令不能為 0（0 代表取消）
+constexpr UINT kResolutionMenuBaseId = 1;
+
+const wchar_t* DescribePrerequisite(PrerequisiteStatus status) {
+    switch (status) {
+        case PrerequisiteStatus::RemoteDesktopDisabled:
+            return kStatusRemoteDesktopDisabled;
+        case PrerequisiteStatus::ChildSessionsDisabled:
+            return kStatusChildSessionsDisabled;
+        case PrerequisiteStatus::CheckFailed:
+        case PrerequisiteStatus::Satisfied:
+            break;
+    }
+    return kStatusPrerequisiteCheckFailed;
+}
+
+std::wstring AppendDetail(std::wstring status, const std::wstring& detail) {
+    if (!detail.empty()) {
+        status += kStatusDetailSeparator;
+        status += detail;
+    }
+    return status;
+}
+
+HFONT CreateStatusFont(UINT dpi) {
+    NONCLIENTMETRICSW metrics{};
+    metrics.cbSize = sizeof(metrics);
+    if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi)) {
+        TraceFailure(L"SystemParametersInfoForDpi", LastErrorAsHResult());
+        return nullptr;
+    }
+    return CreateFontIndirectW(&metrics.lfMessageFont);
+}
+
+POINT PointFromLParam(LPARAM lParam) {
+    return POINT{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+}
+
+bool Contains(const RECT& bounds, POINT position) {
+    return PtInRect(&bounds, position) != FALSE;
+}
+
+RECT WorkAreaOf(HWND window) {
+    MONITORINFO monitorInfo{};
+    monitorInfo.cbSize = sizeof(monitorInfo);
+    if (!GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitorInfo)) {
+        TraceFailure(L"GetMonitorInfo", LastErrorAsHResult());
+        return RECT{};
+    }
+    return monitorInfo.rcWork;
+}
+
+// 螢幕大於工作區時等比例縮小，由 RDP 的 SmartSizing 負責縮放畫面
+double FitScale(const SIZE& session, int availableWidth, int availableHeight) {
+    const double widthScale = static_cast<double>(availableWidth) / session.cx;
+    const double heightScale = static_cast<double>(availableHeight) / session.cy;
+    return std::clamp(std::min(widthScale, heightScale), kMinFitScale, 1.0);
+}
+
+// 把 position 限制在 [minimum, maximum]；範圍反過來（空間不夠）時取 minimum
+int ClampPosition(int position, int minimum, int maximum) {
+    return std::clamp(position, minimum, std::max(minimum, maximum));
+}
+
+}  // namespace
+
+MainWindow::~MainWindow() {
+    ReleaseStatusFont();
+}
+
+HRESULT MainWindow::Create(HINSTANCE instance, int showCommand) {
+    if (!RegisterWindowClass(instance)) {
+        return Traced(LastErrorAsHResult(), L"RegisterClassEx");
+    }
+
+    const HWND createdWindow = CreateWindowExW(kMainWindowExStyle, kMainWindowClassName, kMainWindowTitle,
+                                               kMainWindowStyle, 0, 0, kInitialWindowSize, kInitialWindowSize, nullptr,
+                                               nullptr, instance, this);
+    if (createdWindow == nullptr) {
+        m_window = nullptr;
+        return Traced(LastErrorAsHResult(), L"CreateWindowEx");
+    }
+
+    SizeWindowForSession();
+    ShowWindow(m_window, showCommand);
+    m_toolbarWindow.Show();
+    UpdateWindow(m_window);
+    StartSession();
+    return S_OK;
+}
+
+bool MainWindow::RegisterWindowClass(HINSTANCE instance) {
+    WNDCLASSEXW windowClass{};
+    windowClass.cbSize = sizeof(windowClass);
+    windowClass.lpfnWndProc = &ForwardWindowMessage<MainWindow>;
+    windowClass.hInstance = instance;
+    windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    windowClass.lpszClassName = kMainWindowClassName;
+    return RegisterClassExW(&windowClass) != 0;
+}
+
+LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
+    switch (message) {
+        case WM_CREATE:
+            return OnCreate();
+        case WM_NCHITTEST:
+            return OnNcHitTest(PointFromLParam(lParam));
+        case WM_SIZE:
+            if (wParam != SIZE_MINIMIZED) {
+                OnSize();
+            }
+            return 0;
+        case WM_MOVE:
+            DockToolbar();
+            return 0;
+        case WM_SETFOCUS:
+            // 點外框或從別的程式切回來時，鍵盤都該直接進遠端，不必再點一次畫面
+            m_rdpHost.FocusInput();
+            return 0;
+        case WM_HOTKEY:
+            if (wParam == kDisableTouchHotkeyId && m_touch.IsEnabled()) {
+                ToggleTouch();
+            }
+            return 0;
+        case WM_ERASEBKGND:
+            // WM_PAINT 整面重畫，不先擦除以免閃爍
+            return 1;
+        case WM_PAINT:
+            OnPaint();
+            return 0;
+        case WM_MOUSEMOVE:
+            OnMouseMove(PointFromLParam(lParam));
+            return 0;
+        case WM_MOUSELEAVE:
+            OnMouseLeave();
+            return 0;
+        case WM_LBUTTONDOWN:
+            OnLeftButtonDown(PointFromLParam(lParam));
+            return 0;
+        case WM_LBUTTONUP:
+            OnLeftButtonUp(PointFromLParam(lParam));
+            return 0;
+        case WM_DPICHANGED:
+            OnDpiChanged(*reinterpret_cast<const RECT*>(lParam));
+            return 0;
+        case WM_DESTROY:
+            OnDestroy();
+            return 0;
+        default:
+            return DefWindowProcW(window, message, wParam, lParam);
+    }
+}
+
+LRESULT MainWindow::OnCreate() {
+    RecreateStatusFont();
+    // 沒有工具列只是少了按鈕，仍可由工作列關閉；原因已由 Traced 記錄
+    m_toolbarWindow.Create(GetModuleHandleW(nullptr), m_window,
+                           [this](ToolbarCommand command) { ExecuteCommand(command); });
+    // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
+    m_touch.PrepareInjection();
+    if (!RegisterHotKey(m_window, kDisableTouchHotkeyId, kDisableTouchHotkeyModifiers, kDisableTouchHotkeyKey)) {
+        // 別的程式佔用了這組按鍵；沒有逃生熱鍵時仍可用工具列按鈕關閉觸控
+        TraceFailure(L"RegisterHotKey", LastErrorAsHResult());
+    }
+    const HRESULT result = m_rdpHost.Create(m_window, *this);
+    if (FAILED(result)) {
+        m_statusText = std::format(kStatusInitFailedFormat, FormatHResult(result));
+    }
+    return 0;
+}
+
+// 外框以外都是裝置的邊框，按住就能拖曳視窗；Windows 實體鍵與螢幕要自己收滑鼠
+LRESULT MainWindow::OnNcHitTest(POINT screenPosition) const {
+    POINT position = screenPosition;
+    ScreenToClient(m_window, &position);
+    const SkinLayout layout = ComputeLayout();
+    if (Contains(layout.windowsButton, position) || Contains(layout.screen, position)) {
+        return HTCLIENT;
+    }
+    return HTCAPTION;
+}
+
+SkinLayout MainWindow::ComputeLayout() const {
+    RECT client{};
+    if (!GetClientRect(m_window, &client)) {
+        TraceFailure(L"GetClientRect", LastErrorAsHResult());
+    }
+    return ComputeSkinLayout(client, GetDpiForWindow(m_window), m_profile.CurrentOrientation());
+}
+
+void MainWindow::OnSize() {
+    m_rdpHost.MoveTo(ComputeLayout().screen);
+    ApplyWindowShape();
+    DockToolbar();
+    InvalidateRect(m_window, nullptr, FALSE);
+}
+
+// 視窗外形裁成圓角，沒有外框的視窗才不會露出方角
+void MainWindow::ApplyWindowShape() {
+    RECT client{};
+    GetClientRect(m_window, &client);
+    const HRGN region = CreateSkinRegion(client, GetDpiForWindow(m_window));
+    // 設定成功後區域歸系統所有，不可再刪除
+    if (region == nullptr || SetWindowRgn(m_window, region, TRUE) == 0) {
+        TraceFailure(L"SetWindowRgn", LastErrorAsHResult());
+        if (region != nullptr) {
+            DeleteObject(region);
+        }
+    }
+}
+
+void MainWindow::DockToolbar() {
+    RECT bounds{};
+    if (!GetWindowRect(m_window, &bounds)) {
+        TraceFailure(L"GetWindowRect", LastErrorAsHResult());
+        return;
+    }
+    m_toolbarWindow.DockTo(bounds, GetDpiForWindow(m_window));
+}
+
+void MainWindow::OnPaint() {
+    PaintDoubleBuffered(m_window, [this](HDC deviceContext, const RECT& client) {
+        const SkinLayout layout = ComputeLayout();
+        PaintSkin(deviceContext, client, layout, GetDpiForWindow(m_window), m_windowsButton);
+        PaintStatus(deviceContext, layout.screen);
+    });
+}
+
+void MainWindow::PaintStatus(HDC deviceContext, const RECT& screen) const {
+    const HGDIOBJ font = m_statusFont != nullptr ? m_statusFont : GetStockObject(DEFAULT_GUI_FONT);
+    const HGDIOBJ previousFont = SelectObject(deviceContext, font);
+    SetBkMode(deviceContext, TRANSPARENT);
+    SetTextColor(deviceContext, kStatusTextColor);
+    RECT textBounds = screen;
+    DrawTextW(deviceContext, m_statusText.c_str(), static_cast<int>(m_statusText.size()), &textBounds,
+              DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    SelectObject(deviceContext, previousFont);
+}
+
+void MainWindow::OnDpiChanged(const RECT& suggestedBounds) {
+    RecreateStatusFont();
+    SetWindowPos(m_window, nullptr, suggestedBounds.left, suggestedBounds.top,
+                 suggestedBounds.right - suggestedBounds.left, suggestedBounds.bottom - suggestedBounds.top,
+                 SWP_NOZORDER | SWP_NOACTIVATE);
+    // 系統建議的大小只是依比例換算，實際尺寸仍要依工作階段解析度與工作區重算
+    SizeWindowForSession();
+}
+
+void MainWindow::OnDestroy() {
+    UnregisterHotKey(m_window, kDisableTouchHotkeyId);
+    // ActiveX 必須在訊息迴圈結束、OLE 反初始化之前釋放
+    m_rdpHost.Destroy();
+    PostQuitMessage(0);
+}
+
+void MainWindow::InvalidateWindowsButton() {
+    const SkinLayout layout = ComputeLayout();
+    InvalidateRect(m_window, &layout.windowsButton, FALSE);
+}
+
+void MainWindow::OnMouseMove(POINT position) {
+    if (!m_trackingMouseLeave) {
+        TRACKMOUSEEVENT tracking{sizeof(tracking), TME_LEAVE, m_window, 0};
+        m_trackingMouseLeave = TrackMouseEvent(&tracking) != FALSE;
+    }
+    const bool hot = Contains(ComputeLayout().windowsButton, position);
+    if (hot != m_windowsButton.hot) {
+        m_windowsButton.hot = hot;
+        InvalidateWindowsButton();
+    }
+}
+
+void MainWindow::OnMouseLeave() {
+    m_trackingMouseLeave = false;
+    if (m_windowsButton.hot) {
+        m_windowsButton.hot = false;
+        InvalidateWindowsButton();
+    }
+}
+
+void MainWindow::OnLeftButtonDown(POINT position) {
+    if (!Contains(ComputeLayout().windowsButton, position)) {
+        return;
+    }
+    m_windowsButton.pressed = true;
+    SetCapture(m_window);
+    InvalidateWindowsButton();
+}
+
+void MainWindow::OnLeftButtonUp(POINT position) {
+    if (!m_windowsButton.pressed) {
+        return;
+    }
+    m_windowsButton.pressed = false;
+    if (GetCapture() == m_window) {
+        ReleaseCapture();
+    }
+    InvalidateWindowsButton();
+    if (Contains(ComputeLayout().windowsButton, position)) {
+        // 按鍵只會送給有焦點的控制項，所以先把焦點交過去。
+        // 失敗原因已由 Traced 記錄；按鍵沒送達時畫面本身就看得出來
+        m_rdpHost.FocusInput();
+        m_rdpHost.PressWindowsKey();
+    }
+}
+
+void MainWindow::ExecuteCommand(ToolbarCommand command) {
+    switch (command) {
+        case ToolbarCommand::Close:
+            // 走一般的關閉流程，讓 ActiveX 在訊息迴圈結束前正常釋放
+            PostMessageW(m_window, WM_CLOSE, 0, 0);
+            break;
+        case ToolbarCommand::Minimize:
+            ShowWindow(m_window, SW_MINIMIZE);
+            break;
+        case ToolbarCommand::Topmost:
+            ToggleTopmost();
+            break;
+        case ToolbarCommand::Touch:
+            ToggleTouch();
+            break;
+        case ToolbarCommand::RotateClockwise:
+            m_profile.RotateClockwise();
+            ApplyProfile();
+            break;
+        case ToolbarCommand::RotateCounterClockwise:
+            m_profile.RotateCounterClockwise();
+            ApplyProfile();
+            break;
+        case ToolbarCommand::Resolution:
+            ChooseResolution();
+            break;
+        case ToolbarCommand::Screenshot:
+            CaptureScreenshot();
+            break;
+    }
+}
+
+void MainWindow::ToggleTopmost() {
+    const bool enable = !m_topmost;
+    if (!SetWindowPos(m_window, enable ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
+                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)) {
+        TraceFailure(L"SetWindowPos(topmost)", LastErrorAsHResult());
+        return;
+    }
+    m_topmost = enable;
+    // 工具列是擁有者視窗之外的獨立視窗，要一起切換才不會被其他視窗蓋住
+    m_toolbarWindow.SetTopmost(enable);
+    m_toolbarWindow.SetToggled(ToolbarCommand::Topmost, enable);
+}
+
+void MainWindow::CaptureScreenshot() {
+    // 沒有連線時沒有畫面可截；檔案出現在桌面即是結果，不另外提示。失敗原因已由 Traced 記錄
+    if (!m_rdpHost.IsConnected()) {
+        return;
+    }
+    SaveWindowToDesktop(m_rdpHost.WindowHandle(), m_profile.SessionSize());
+}
+
+void MainWindow::AttachTouchToSession() {
+    const HWND inputWindow = m_rdpHost.FindInputWindow();
+    if (inputWindow == nullptr) {
+        // 觸控不可用，不影響其餘功能
+        TraceFailure(L"FindInputWindow", E_FAIL);
+        return;
+    }
+    // 失敗原因已由 Traced 記錄
+    m_touch.Attach(inputWindow);
+}
+
+void MainWindow::ToggleTouch() {
+    const bool enable = !m_touch.IsEnabled();
+    m_touch.SetEnabled(enable);
+    m_toolbarWindow.SetToggled(ToolbarCommand::Touch, enable);
+}
+
+void MainWindow::ChooseResolution() {
+    const HMENU menu = CreatePopupMenu();
+    if (menu == nullptr) {
+        TraceFailure(L"CreatePopupMenu", LastErrorAsHResult());
+        return;
+    }
+
+    for (std::size_t index = 0; index < kDisplayPresets.size(); ++index) {
+        const UINT flags = MF_STRING | (index == m_profile.PresetIndex() ? MF_CHECKED : MF_UNCHECKED);
+        const std::wstring text = DescribePreset(kDisplayPresets[index]);
+        AppendMenuW(menu, flags, kResolutionMenuBaseId + index, text.c_str());
+    }
+
+    // 工具列不取得焦點，選單必須由前景視窗擁有才能在點擊別處時正確收起
+    SetForegroundWindow(m_window);
+    const RECT buttonBounds = m_toolbarWindow.ScreenBoundsOf(ToolbarCommand::Resolution);
+    const UINT chosen = static_cast<UINT>(TrackPopupMenu(menu, TPM_RIGHTALIGN | TPM_TOPALIGN | TPM_RETURNCMD | TPM_NONOTIFY,
+                                                         buttonBounds.left, buttonBounds.top, 0, m_window, nullptr));
+    DestroyMenu(menu);
+
+    if (chosen >= kResolutionMenuBaseId) {
+        m_profile.SelectPreset(chosen - kResolutionMenuBaseId);
+        ApplyProfile();
+    }
+}
+
+void MainWindow::ApplyProfile() {
+    SizeWindowForSession();
+    // 旋轉會改變 Windows 實體鍵與前鏡頭所在的邊
+    InvalidateRect(m_window, nullptr, FALSE);
+    if (m_rdpHost.IsConnected()) {
+        m_rdpHost.UpdateDisplay(m_profile.ToSessionDisplay());
+    }
+}
+
+// 視窗大小由工作階段解析度加上兩側外框決定，超過工作區（含右側工具列）時等比例縮小。
+// 第一次放在工作區正中央，之後以目前的中心為準，旋轉時才像裝置原地轉動
+void MainWindow::SizeWindowForSession() {
+    const UINT dpi = GetDpiForWindow(m_window);
+    const SIZE session = m_profile.SessionSize();
+    const RECT work = WorkAreaOf(m_window);
+    const int toolbarReserve = ToolbarWindow::ReservedWidth(dpi);
+    const SIZE chrome = SkinChromeSize(dpi, m_profile.CurrentOrientation());
+
+    const double scale = FitScale(session, work.right - work.left - chrome.cx - toolbarReserve,
+                                  work.bottom - work.top - chrome.cy);
+    const int width = static_cast<int>(session.cx * scale) + chrome.cx;
+    const int height = static_cast<int>(session.cy * scale) + chrome.cy;
+
+    RECT current{};
+    GetWindowRect(m_window, &current);
+    const POINT center = m_hasBeenPlaced
+                             ? POINT{(current.left + current.right) / 2, (current.top + current.bottom) / 2}
+                             : POINT{(work.left + work.right - toolbarReserve) / 2, (work.top + work.bottom) / 2};
+    const int left = ClampPosition(center.x - width / 2, work.left, work.right - toolbarReserve - width);
+    const int top = ClampPosition(center.y - height / 2, work.top, work.bottom - height);
+
+    SetWindowPos(m_window, nullptr, left, top, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+    m_hasBeenPlaced = true;
+}
+
+void MainWindow::StartSession() {
+    if (!m_rdpHost.IsCreated()) {
+        ShowStatus(m_statusText);
+        return;
+    }
+
+    const PrerequisiteStatus prerequisites = CheckPrerequisites();
+    if (prerequisites != PrerequisiteStatus::Satisfied) {
+        ShowStatus(DescribePrerequisite(prerequisites));
+        return;
+    }
+
+    ShowStatus(kStatusConnecting);
+    const SIZE session = m_profile.SessionSize();
+    const HRESULT result = m_rdpHost.ConnectToChildSession(session.cx, session.cy);
+    if (FAILED(result)) {
+        ShowStatus(std::format(kStatusConnectFailedFormat, FormatHResult(result), LastFailedOperation()));
+    }
+}
+
+void MainWindow::ShowStatus(std::wstring text) {
+    m_statusText = std::move(text);
+    m_rdpHost.SetVisible(false);
+    InvalidateRect(m_window, nullptr, FALSE);
+}
+
+void MainWindow::RecreateStatusFont() {
+    ReleaseStatusFont();
+    m_statusFont = CreateStatusFont(GetDpiForWindow(m_window));
+    InvalidateRect(m_window, nullptr, FALSE);
+}
+
+void MainWindow::ReleaseStatusFont() {
+    if (m_statusFont != nullptr) {
+        DeleteObject(m_statusFont);
+        m_statusFont = nullptr;
+    }
+}
+
+void MainWindow::OnConnecting() {
+    ShowStatus(kStatusConnecting);
+}
+
+void MainWindow::OnConnected() {
+    // 登入完成前畫面是黑的，等 OnLoginComplete 再顯示
+}
+
+void MainWindow::OnLoginComplete() {
+    m_statusText.clear();
+    m_rdpHost.SetVisible(true);
+    // 連線時只能指定寬高，實體尺寸與縮放要登入後才能補上
+    m_rdpHost.UpdateDisplay(m_profile.ToSessionDisplay());
+    // 控制項的輸入視窗連線後才存在
+    AttachTouchToSession();
+}
+
+void MainWindow::OnDisconnected(long reason) {
+    m_touch.Detach();
+    if (reason == kDisconnectReasonRemoteByUser) {
+        // 使用者自己在 session 內登出，沒有錯誤需要呈現，模擬器也沒有可用的畫面，直接結束。
+        // 事件在 ActiveX 內部觸發，用 WM_CLOSE 非同步關閉，不在事件中拆除控制項
+        PostMessageW(m_window, WM_CLOSE, 0, 0);
+        return;
+    }
+    ShowStatus(AppendDetail(std::format(kStatusDisconnectedFormat, reason),
+                            m_rdpHost.DescribeDisconnectReason(reason)));
+}
+
+void MainWindow::OnFatalError(long errorCode) {
+    ShowStatus(std::format(kStatusFatalErrorFormat, errorCode));
+}
+
+void MainWindow::OnLogonError(long errorCode) {
+    ShowStatus(std::format(kStatusLogonErrorFormat, errorCode));
+}
+
+}  // namespace simulator
