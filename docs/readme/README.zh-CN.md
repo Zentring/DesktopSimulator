@@ -22,7 +22,9 @@
 
 ---
 
-## 功能
+## 模拟器
+
+### 功能
 
 | 功能 | 说明 |
 |---|---|
@@ -33,9 +35,8 @@
 | **截图** | 将 PNG 存到桌面 |
 | **置顶** | 外框与工具栏一并置顶 |
 | **独立工具栏** | 停靠在外框旁的小窗口。点击时不会取得焦点，因此不会中断送往会话的键盘输入 |
-| **AI 操控** | Child Session 内的可选代理程序，让 AI 工具通过 `sessionctl` 命令在模拟的桌面截图、点击和输入，不会动到主机的鼠标和键盘。从工具栏安装。附带 MCP 服务器（`sessionctl mcp`）与 Claude、Codex、Gemini 通用的技能：[设置方法](../ai-setup.md) |
 
-## 运作方式
+### 运作方式
 
 ```mermaid
 flowchart LR
@@ -55,6 +56,58 @@ flowchart LR
 - 画面来自 **Child Session**：Windows 11 内置的嵌套本地会话，与主机共用 Windows 安装、用户配置文件与文件系统。
 - 触控通过 `InjectTouchInput` 注入应用自己的窗口，再由 RDP 控件经 MS-RDPEI 转送。触控本身不需要在会话内运行任何代理程序。
 - 分辨率、物理尺寸、方向与缩放通过 `UpdateSessionDisplaySettings` 即时套用，无需重新连接。
+
+### 使用方式
+
+启动时应用会自动连接，并显示 Windows 凭据提示。输入当前账户的密码。
+
+| 按钮 | 操作 |
+|---|---|
+| ✕ / − | 关闭、最小化 |
+| 📌 | 置顶 |
+| ☝ | 单指触控开/关 |
+| ↻ / ↺ | 顺时针、逆时针旋转 |
+| ⛶ | 选择分辨率 |
+| 🔍 | 窗口缩放：适应屏幕、100%、75%、50% |
+| 📷 | 截图到桌面 |
+
+- RDP 窗口取得焦点时，Windows 键与 `Alt+Tab` 会直接送入会话。
+- **语言**依 Windows 设置的显示语言顺序，取第一个受支持的，都没有则使用英文。命令行加 `--lang=<标签>` 可强制指定：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`。
+- **Ctrl+Alt+T** 强制关闭触控模式。RDP 控件取得焦点时，按键会送入会话，因此这个脱离用热键由模拟器自行拦截。
+- 关闭窗口只会断开连接。Child Session 不会注销，其中的程序与状态会保留到下次连接。
+- 在会话内注销会关闭模拟器。
+
+## AI 操控
+
+<div align="center">
+<img src="../images/demo.gif" alt="Claude Code 在主机上操作模拟器，画面周围的光晕与标章表示 AI 正在操作" width="1100">
+</div>
+
+AI 工具在 Child Session 里工作：同一个账号的独立桌面，文件共用，打开的窗口与输入不共用。它在里面截图、点击、输入，不会碰到你自己的鼠标、键盘与窗口。
+
+- **隔离**：动作经由 Child Session 内的代理程序发出，不走主机的输入，AI 操作时你可以继续做自己的事。
+- **看得见**：AI 操作时，画面周围会出现光晕与标有客户端名称的标章，停止约 2.5 秒后淡出，可在设置中关闭。
+- **任何 MCP 客户端**：`sessionctl mcp` 是 MCP 服务器，并附 Claude、Codex、Gemini 通用的技能：[设置方式](../ai-setup.md)。
+
+### 用 AI 工具设置
+
+粘贴到 Claude Code、Codex CLI 或 Gemini CLI。在 DesktopSimulator 中点击“安装”是 AI 做不到的一步，它会停下来请你操作。手动步骤：[设置方式](../ai-setup.md)。
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
 
 ## 系统需求
 
@@ -95,46 +148,6 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 输出为 `bin\x64\Release\DesktopSimulator.exe`。CRT 与 ATL 为静态链接，因此无需安装运行库。
-
-## 使用方式
-
-启动时应用会自动连接，并显示 Windows 凭据提示。输入当前账户的密码。
-
-| 按钮 | 操作 |
-|---|---|
-| ✕ / − | 关闭、最小化 |
-| 📌 | 置顶 |
-| ☝ | 单指触控开/关 |
-| ↻ / ↺ | 顺时针、逆时针旋转 |
-| ⛶ | 选择分辨率 |
-| 🔍 | 窗口缩放：适应屏幕、100%、75%、50% |
-| 📷 | 截图到桌面 |
-
-- RDP 窗口取得焦点时，Windows 键与 `Alt+Tab` 会直接送入会话。
-- **语言**依 Windows 设置的显示语言顺序，取第一个受支持的，都没有则使用英文。命令行加 `--lang=<标签>` 可强制指定：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`。
-- **Ctrl+Alt+T** 强制关闭触控模式。RDP 控件取得焦点时，按键会送入会话，因此这个脱离用热键由模拟器自行拦截。
-- 关闭窗口只会断开连接。Child Session 不会注销，其中的程序与状态会保留到下次连接。
-- 在会话内注销会关闭模拟器。
-
-## 用 AI 工具设置
-
-粘贴到 Claude Code、Codex CLI 或 Gemini CLI。在 DesktopSimulator 中点击“安装”是 AI 做不到的一步，它会停下来请你操作。手动步骤：[设置方式](../ai-setup.md)。
-
-```text
-Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
-
-1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
-   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
-2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
-   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
-3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
-   into its user-level skills folder.
-4. Verify with: sessionctl.exe info
-   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
-5. Tell me to restart you so the MCP server loads.
-
-Never log out of the Child Session unless I ask.
-```
 
 ## 已知限制
 

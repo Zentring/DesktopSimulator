@@ -22,7 +22,9 @@ Visual Studio 2012/2013 に同梱されていた Windows Simulator を、Windows
 
 ---
 
-## 機能
+## シミュレーター
+
+### 機能
 
 | 機能 | 説明 |
 |---|---|
@@ -33,9 +35,8 @@ Visual Studio 2012/2013 に同梱されていた Windows Simulator を、Windows
 | **スクリーンショット** | PNG をデスクトップに保存する |
 | **常に手前に表示** | フレームとツールバーをまとめて最前面に保持する |
 | **分離型ツールバー** | フレームの横に配置される小さなウィンドウ。クリックしてもフォーカスを奪わないため、セッションへのキーボード入力は中断されない |
-| **AI 操作** | Child Session 内のオプションのエージェントにより、AI ツールが `sessionctl` コマンドで、ホストのマウスやキーボードに触れずに、シミュレートされたデスクトップのスクリーンショット、クリック、入力を行える。ツールバーからインストールする。MCP サーバー（`sessionctl mcp`）と、Claude・Codex・Gemini 向けのスキルを同梱：[設定方法](../ai-setup.md) |
 
-## 仕組み
+### 仕組み
 
 ```mermaid
 flowchart LR
@@ -55,6 +56,58 @@ flowchart LR
 - 画面は **Child Session** から取得する。Child Session は Windows 11 に組み込まれた入れ子のローカルセッションで、ホストの Windows インストール、ユーザープロファイル、ファイルシステムを共有する。
 - タッチはアプリ自身のウィンドウに `InjectTouchInput` で注入され、RDP コントロールが MS-RDPEI で転送する。タッチ自体はセッション内のエージェントを必要としない。
 - 解像度、物理サイズ、向き、スケールは `UpdateSessionDisplaySettings` により、再接続なしでリアルタイムに適用される。
+
+### 使い方
+
+起動すると自動的に接続し、Windows の資格情報プロンプトが表示されます。現在のアカウントのパスワードを入力してください。
+
+| ボタン | 動作 |
+|---|---|
+| ✕ / − | 閉じる、最小化 |
+| 📌 | 常に手前に表示 |
+| ☝ | シングルフィンガータッチの オン/オフ |
+| ↻ / ↺ | 時計回り、反時計回りに回転 |
+| ⛶ | 解像度を選択 |
+| 🔍 | ウィンドウの拡大率：画面に合わせる、100%、75%、50% |
+| 📷 | デスクトップにスクリーンショットを保存 |
+
+- RDP ウィンドウにフォーカスがある間、Windows キーと `Alt+Tab` はそのままセッションに送られる。
+- **言語**は Windows の設定にある表示言語の優先順位に従い、対応している最初の言語を使います。どれも対応していない場合は英語です。`--lang=<タグ>` で上書きできます: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`。
+- **Ctrl+Alt+T** でタッチモードを強制的に無効にする。RDP コントロールにフォーカスがある間、キー入力はセッションに送られるため、このエスケープ用ホットキーはシミュレーター自身が横取りする。
+- ウィンドウを閉じると切断のみ行う。Child Session はサインアウトされず、プログラムと状態は次回の接続まで残る。
+- セッション内でサインアウトすると、シミュレーターが閉じる。
+
+## AI 操作
+
+<div align="center">
+<img src="../images/demo.gif" alt="ホスト上の Claude Code がシミュレーターを操作中。画面周囲のグローとバッジが AI の操作を示す" width="1100">
+</div>
+
+AI ツールは Child Session の中で作業します。同じアカウントの独立したデスクトップで、ファイルは共有されますが、開いているウィンドウと入力は共有されません。その中でスクリーンショット、クリック、入力を行い、手元のマウス、キーボード、ウィンドウには触れません。
+
+- **分離**: 操作は Child Session 内のエージェント経由で送られ、ホストの入力は使いません。AI の作業中も自分の作業を続けられます。
+- **見える**: AI の操作中は画面の周囲にグローと、クライアント名を示すバッジが表示され、操作が止まって約 2.5 秒後に消えます。設定で無効にできます。
+- **任意の MCP クライアント**: `sessionctl mcp` は MCP サーバーで、Claude、Codex、Gemini 共通のスキルも付属します: [設定方法](../ai-setup.md)
+
+### AI ツールでセットアップ
+
+Claude Code、Codex CLI、Gemini CLI に貼り付けます。DesktopSimulator で「インストール」を選ぶ操作だけは AI にできないため、そこで止まって依頼します。手動の手順：[セットアップ](../ai-setup.md)。
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
 
 ## 要件
 
@@ -95,46 +148,6 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 出力は `bin\x64\Release\DesktopSimulator.exe` です。CRT と ATL は静的リンクされているため、ランタイムのインストールは不要です。
-
-## 使い方
-
-起動すると自動的に接続し、Windows の資格情報プロンプトが表示されます。現在のアカウントのパスワードを入力してください。
-
-| ボタン | 動作 |
-|---|---|
-| ✕ / − | 閉じる、最小化 |
-| 📌 | 常に手前に表示 |
-| ☝ | シングルフィンガータッチの オン/オフ |
-| ↻ / ↺ | 時計回り、反時計回りに回転 |
-| ⛶ | 解像度を選択 |
-| 🔍 | ウィンドウの拡大率：画面に合わせる、100%、75%、50% |
-| 📷 | デスクトップにスクリーンショットを保存 |
-
-- RDP ウィンドウにフォーカスがある間、Windows キーと `Alt+Tab` はそのままセッションに送られる。
-- **言語**は Windows の設定にある表示言語の優先順位に従い、対応している最初の言語を使います。どれも対応していない場合は英語です。`--lang=<タグ>` で上書きできます: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`。
-- **Ctrl+Alt+T** でタッチモードを強制的に無効にする。RDP コントロールにフォーカスがある間、キー入力はセッションに送られるため、このエスケープ用ホットキーはシミュレーター自身が横取りする。
-- ウィンドウを閉じると切断のみ行う。Child Session はサインアウトされず、プログラムと状態は次回の接続まで残る。
-- セッション内でサインアウトすると、シミュレーターが閉じる。
-
-## AI ツールでセットアップ
-
-Claude Code、Codex CLI、Gemini CLI に貼り付けます。DesktopSimulator で「インストール」を選ぶ操作だけは AI にできないため、そこで止まって依頼します。手動の手順：[セットアップ](../ai-setup.md)。
-
-```text
-Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
-
-1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
-   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
-2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
-   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
-3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
-   into its user-level skills folder.
-4. Verify with: sessionctl.exe info
-   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
-5. Tell me to restart you so the MCP server loads.
-
-Never log out of the Child Session unless I ask.
-```
 
 ## 既知の制限
 

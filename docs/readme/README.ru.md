@@ -22,7 +22,9 @@
 
 ---
 
-## Возможности
+## Симулятор
+
+### Возможности
 
 | Возможность | Описание |
 |---|---|
@@ -33,9 +35,8 @@
 | **Снимок экрана** | Сохраняет PNG на рабочий стол |
 | **Поверх всех окон** | Корпус и панель инструментов остаются сверху вместе |
 | **Отдельная панель инструментов** | Небольшое окно, прикреплённое рядом с корпусом. Щелчок по нему не забирает фокус, поэтому ввод с клавиатуры в сеанс не прерывается |
-| **Управление ИИ** | Необязательный агент внутри Child Session позволяет инструментам ИИ делать снимки экрана, щёлкать и вводить текст на имитируемом рабочем столе командой `sessionctl`, не затрагивая мышь и клавиатуру хоста. Устанавливается с панели инструментов. Включает MCP-сервер (`sessionctl mcp`) и навык для Claude, Codex и Gemini: [настройка](../ai-setup.md). |
 
-## Принцип работы
+### Принцип работы
 
 ```mermaid
 flowchart LR
@@ -55,6 +56,58 @@ flowchart LR
 - Изображение берётся из **Child Session**: вложенного локального сеанса, встроенного в Windows 11, который использует установку Windows, профиль пользователя и файловую систему хоста.
 - Сенсорный ввод внедряется в собственное окно приложения через `InjectTouchInput`; элемент управления RDP передаёт его по MS-RDPEI. Для самого сенсорного ввода агент внутри сеанса не нужен.
 - Разрешение, физический размер, ориентация и масштаб применяются на лету через `UpdateSessionDisplaySettings`, без переподключения.
+
+### Использование
+
+При запуске приложение подключается автоматически и показывает запрос учётных данных Windows. Введите пароль текущей учётной записи.
+
+| Кнопка | Действие |
+|---|---|
+| ✕ / − | Закрыть, свернуть |
+| 📌 | Поверх всех окон |
+| ☝ | Однопальцевый ввод: вкл./выкл. |
+| ↻ / ↺ | Повернуть по часовой стрелке, против часовой стрелки |
+| ⛶ | Выбрать разрешение |
+| 🔍 | Масштаб окна: по размеру экрана, 100%, 75%, 50% |
+| 📷 | Снимок экрана на рабочий стол |
+
+- Клавиша Windows и `Alt+Tab` передаются прямо в сеанс, пока окно RDP находится в фокусе.
+- **Язык**: следует порядку языков интерфейса Windows и берёт первый поддерживаемый, иначе английский. `--lang=<тег>` задаёт язык принудительно: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
+- **Ctrl+Alt+T** принудительно отключает режим сенсорного ввода. Пока в фокусе элемент управления RDP, нажатия клавиш уходят в сеанс, поэтому эту аварийную комбинацию перехватывает сам симулятор.
+- Закрытие окна только разрывает соединение. Из Child Session выход не выполняется, её программы и состояние сохраняются до следующего подключения.
+- Выход из системы внутри сеанса закрывает симулятор.
+
+## Управление ИИ
+
+<div align="center">
+<img src="../images/demo.gif" alt="Claude Code на хосте управляет симулятором; свечение и значок показывают, что управляет ИИ" width="1100">
+</div>
+
+ИИ-инструмент работает внутри Child Session — отдельного рабочего стола той же учётной записи: файлы общие, открытые окна и ввод — нет. Он делает снимки экрана, кликает и вводит текст, не трогая вашу мышь, клавиатуру и окна.
+
+- **Изоляция**: действия идут через агента внутри Child Session, а не через ввод хоста; пока ИИ работает, вы можете заниматься своими делами.
+- **Видимость**: пока ИИ управляет, вокруг экрана появляется свечение и значок с именем клиента; примерно через 2,5 секунды после остановки они гаснут. Отключается в настройках.
+- **Любой MCP-клиент**: `sessionctl mcp` — MCP-сервер, с общим навыком для Claude, Codex и Gemini: [настройка](../ai-setup.md).
+
+### Настройка через ИИ-инструмент
+
+Вставьте в Claude Code, Codex CLI или Gemini CLI. Выбрать «Установить» в DesktopSimulator ИИ не может, поэтому он остановится и попросит это сделать. Ручные шаги: [настройка](../ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
 
 ## Требования
 
@@ -95,46 +148,6 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 Результат: `bin\x64\Release\DesktopSimulator.exe`. CRT и ATL подключены статически, поэтому устанавливать среду выполнения не нужно.
-
-## Использование
-
-При запуске приложение подключается автоматически и показывает запрос учётных данных Windows. Введите пароль текущей учётной записи.
-
-| Кнопка | Действие |
-|---|---|
-| ✕ / − | Закрыть, свернуть |
-| 📌 | Поверх всех окон |
-| ☝ | Однопальцевый ввод: вкл./выкл. |
-| ↻ / ↺ | Повернуть по часовой стрелке, против часовой стрелки |
-| ⛶ | Выбрать разрешение |
-| 🔍 | Масштаб окна: по размеру экрана, 100%, 75%, 50% |
-| 📷 | Снимок экрана на рабочий стол |
-
-- Клавиша Windows и `Alt+Tab` передаются прямо в сеанс, пока окно RDP находится в фокусе.
-- **Язык**: следует порядку языков интерфейса Windows и берёт первый поддерживаемый, иначе английский. `--lang=<тег>` задаёт язык принудительно: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
-- **Ctrl+Alt+T** принудительно отключает режим сенсорного ввода. Пока в фокусе элемент управления RDP, нажатия клавиш уходят в сеанс, поэтому эту аварийную комбинацию перехватывает сам симулятор.
-- Закрытие окна только разрывает соединение. Из Child Session выход не выполняется, её программы и состояние сохраняются до следующего подключения.
-- Выход из системы внутри сеанса закрывает симулятор.
-
-## Настройка через ИИ-инструмент
-
-Вставьте в Claude Code, Codex CLI или Gemini CLI. Выбрать «Установить» в DesktopSimulator ИИ не может, поэтому он остановится и попросит это сделать. Ручные шаги: [настройка](../ai-setup.md).
-
-```text
-Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
-
-1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
-   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
-2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
-   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
-3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
-   into its user-level skills folder.
-4. Verify with: sessionctl.exe info
-   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
-5. Tell me to restart you so the MCP server loads.
-
-Never log out of the Child Session unless I ask.
-```
 
 ## Известные ограничения
 

@@ -22,7 +22,9 @@ Visual Studio 2012/2013에 포함되어 있던 Windows Simulator를 Windows 11 C
 
 ---
 
-## 기능
+## 시뮬레이터
+
+### 기능
 
 | 기능 | 설명 |
 |---|---|
@@ -33,9 +35,8 @@ Visual Studio 2012/2013에 포함되어 있던 Windows Simulator를 Windows 11 C
 | **스크린샷** | 바탕 화면에 PNG로 저장 |
 | **항상 위** | 프레임과 툴바가 함께 맨 위에 유지됨 |
 | **분리형 툴바** | 프레임 옆에 도킹되는 작은 창. 클릭해도 포커스를 가져가지 않으므로 세션으로 가는 키보드 입력이 끊기지 않음 |
-| **AI 제어** | Child Session 안의 선택형 에이전트로, AI 도구가 `sessionctl` 명령으로 호스트의 마우스와 키보드를 건드리지 않고 시뮬레이션된 바탕 화면에서 스크린샷, 클릭, 입력을 할 수 있음. 툴바에서 설치. MCP 서버(`sessionctl mcp`)와 Claude, Codex, Gemini용 스킬 포함: [설정](../ai-setup.md). |
 
-## 동작 방식
+### 동작 방식
 
 ```mermaid
 flowchart LR
@@ -55,6 +56,58 @@ flowchart LR
 - 화면은 **Child Session**에서 가져옵니다. Child Session은 Windows 11에 내장된 중첩 로컬 세션으로, 호스트의 Windows 설치, 사용자 프로필, 파일 시스템을 공유합니다.
 - 터치는 `InjectTouchInput`으로 앱 자체의 창에 주입되고, RDP 컨트롤이 이를 MS-RDPEI로 전달합니다. 터치 자체는 세션 안의 에이전트가 필요하지 않습니다.
 - 해상도, 물리적 크기, 방향, 배율은 `UpdateSessionDisplaySettings`를 통해 재연결 없이 실시간으로 적용됩니다.
+
+### 사용법
+
+실행하면 앱이 자동으로 연결하고 Windows 자격 증명 프롬프트를 표시합니다. 현재 계정의 암호를 입력합니다.
+
+| 버튼 | 동작 |
+|---|---|
+| ✕ / − | 닫기, 최소화 |
+| 📌 | 항상 위 |
+| ☝ | 한 손가락 터치 켜기/끄기 |
+| ↻ / ↺ | 시계 방향, 반시계 방향 회전 |
+| ⛶ | 해상도 선택 |
+| 🔍 | 창 확대/축소: 화면에 맞춤, 100%, 75%, 50% |
+| 📷 | 바탕 화면에 스크린샷 저장 |
+
+- RDP 창에 포커스가 있는 동안 Windows 키와 `Alt+Tab`은 세션으로 바로 전달됩니다.
+- **언어**는 Windows 설정의 표시 언어 순서를 따라 지원되는 첫 번째 언어를 사용하며, 없으면 영어를 사용합니다. `--lang=<태그>`로 직접 지정할 수 있습니다: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
+- **Ctrl+Alt+T**는 터치 모드를 강제로 끕니다. RDP 컨트롤에 포커스가 있으면 키 입력이 세션으로 들어가므로, 이 탈출용 단축키는 시뮬레이터가 직접 가로챕니다.
+- 창을 닫으면 연결만 끊어집니다. Child Session은 로그아웃되지 않으며, 다음 연결 때까지 프로그램과 상태가 유지됩니다.
+- 세션 안에서 로그아웃하면 시뮬레이터가 닫힙니다.
+
+## AI 제어
+
+<div align="center">
+<img src="../images/demo.gif" alt="호스트의 Claude Code가 시뮬레이터를 조작하는 모습. 화면 둘레의 빛과 배지가 AI의 조작을 나타냄" width="1100">
+</div>
+
+AI 도구는 Child Session 안에서 작업합니다. 같은 계정의 별도 데스크톱으로, 파일은 공유되지만 열려 있는 창과 입력은 공유되지 않습니다. 그 안에서 스크린샷, 클릭, 입력을 하며 내 마우스, 키보드, 창에는 손대지 않습니다.
+
+- **격리**: 동작은 Child Session 안의 에이전트를 통해 전달되며 호스트의 입력을 쓰지 않습니다. AI가 작업하는 동안에도 내 작업을 계속할 수 있습니다.
+- **보임**: AI가 조작하는 동안 화면 둘레에 빛과 클라이언트 이름이 적힌 배지가 나타나고, 멈춘 뒤 약 2.5초 후 사라집니다. 설정에서 끌 수 있습니다.
+- **모든 MCP 클라이언트**: `sessionctl mcp`는 MCP 서버이며 Claude, Codex, Gemini 공용 스킬이 함께 제공됩니다: [설정 방법](../ai-setup.md)
+
+### AI 도구로 설정
+
+Claude Code, Codex CLI 또는 Gemini CLI에 붙여 넣습니다. DesktopSimulator에서 설치를 선택하는 단계만은 AI가 할 수 없어 그 지점에서 멈추고 요청합니다. 수동 절차: [설정 방법](../ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
 
 ## 요구 사항
 
@@ -95,46 +148,6 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 출력은 `bin\x64\Release\DesktopSimulator.exe`입니다. CRT와 ATL이 정적으로 링크되므로 런타임을 설치할 필요가 없습니다.
-
-## 사용법
-
-실행하면 앱이 자동으로 연결하고 Windows 자격 증명 프롬프트를 표시합니다. 현재 계정의 암호를 입력합니다.
-
-| 버튼 | 동작 |
-|---|---|
-| ✕ / − | 닫기, 최소화 |
-| 📌 | 항상 위 |
-| ☝ | 한 손가락 터치 켜기/끄기 |
-| ↻ / ↺ | 시계 방향, 반시계 방향 회전 |
-| ⛶ | 해상도 선택 |
-| 🔍 | 창 확대/축소: 화면에 맞춤, 100%, 75%, 50% |
-| 📷 | 바탕 화면에 스크린샷 저장 |
-
-- RDP 창에 포커스가 있는 동안 Windows 키와 `Alt+Tab`은 세션으로 바로 전달됩니다.
-- **언어**는 Windows 설정의 표시 언어 순서를 따라 지원되는 첫 번째 언어를 사용하며, 없으면 영어를 사용합니다. `--lang=<태그>`로 직접 지정할 수 있습니다: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
-- **Ctrl+Alt+T**는 터치 모드를 강제로 끕니다. RDP 컨트롤에 포커스가 있으면 키 입력이 세션으로 들어가므로, 이 탈출용 단축키는 시뮬레이터가 직접 가로챕니다.
-- 창을 닫으면 연결만 끊어집니다. Child Session은 로그아웃되지 않으며, 다음 연결 때까지 프로그램과 상태가 유지됩니다.
-- 세션 안에서 로그아웃하면 시뮬레이터가 닫힙니다.
-
-## AI 도구로 설정
-
-Claude Code, Codex CLI 또는 Gemini CLI에 붙여 넣습니다. DesktopSimulator에서 설치를 선택하는 단계만은 AI가 할 수 없어 그 지점에서 멈추고 요청합니다. 수동 절차: [설정 방법](../ai-setup.md).
-
-```text
-Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
-
-1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
-   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
-2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
-   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
-3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
-   into its user-level skills folder.
-4. Verify with: sessionctl.exe info
-   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
-5. Tell me to restart you so the MCP server loads.
-
-Never log out of the Child Session unless I ask.
-```
 
 ## 알려진 제한
 

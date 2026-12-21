@@ -22,7 +22,9 @@ C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebV
 
 ---
 
-## Características
+## Simulador
+
+### Características
 
 | Característica | Descripción |
 |---|---|
@@ -33,9 +35,8 @@ C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebV
 | **Captura de pantalla** | Guarda un PNG en el escritorio |
 | **Siempre visible** | El marco y la barra de herramientas permanecen al frente juntos |
 | **Barra de herramientas independiente** | Una ventana pequeña acoplada junto al marco. Al hacer clic en ella no toma el foco, por lo que la entrada de teclado hacia la sesión no se interrumpe |
-| **Control por IA** | Un agente opcional dentro del Child Session permite que las herramientas de IA capturen pantalla, hagan clic y escriban en el escritorio simulado mediante el comando `sessionctl`, sin tocar el ratón ni el teclado del equipo. Se instala desde la barra de herramientas. Incluye un servidor MCP (`sessionctl mcp`) y una skill para Claude, Codex y Gemini: [configuración](../ai-setup.md). |
 
-## Funcionamiento
+### Funcionamiento
 
 ```mermaid
 flowchart LR
@@ -55,6 +56,58 @@ flowchart LR
 - La imagen proviene de una **Child Session** (sesión secundaria): una sesión local anidada incluida en Windows 11, que comparte la instalación de Windows, el perfil de usuario y el sistema de archivos del host.
 - La entrada táctil se inyecta en la ventana de la propia aplicación con `InjectTouchInput`; el control RDP la reenvía por MS-RDPEI. La entrada táctil en sí no necesita ningún agente dentro de la sesión.
 - La resolución, el tamaño físico, la orientación y la escala se aplican en vivo mediante `UpdateSessionDisplaySettings`, sin reconectar.
+
+### Uso
+
+Al iniciarse, la aplicación se conecta automáticamente y muestra el cuadro de credenciales de Windows. Introduzca la contraseña de la cuenta actual.
+
+| Botón | Acción |
+|---|---|
+| ✕ / − | Cerrar, minimizar |
+| 📌 | Siempre visible |
+| ☝ | Activar o desactivar el táctil de un dedo |
+| ↻ / ↺ | Girar en sentido horario, antihorario |
+| ⛶ | Elegir resolución |
+| 🔍 | Zoom de la ventana: ajustar a la pantalla, 100%, 75%, 50% |
+| 📷 | Captura de pantalla en el escritorio |
+
+- La tecla Windows y `Alt+Tab` van directamente a la sesión mientras la ventana RDP tiene el foco.
+- **Idioma**: sigue el orden de los idiomas de visualización de Windows y usa el primero compatible; si ninguno lo es, inglés. `--lang=<etiqueta>` lo fuerza: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
+- **Ctrl+Alt+T** fuerza la desactivación del modo táctil. Mientras el control RDP tiene el foco, las pulsaciones de teclas van a la sesión, por lo que el propio simulador intercepta esta combinación de escape.
+- Cerrar la ventana solo desconecta. La Child Session no se cierra, y sus programas y su estado se conservan hasta la siguiente conexión.
+- Cerrar sesión dentro de la sesión cierra el simulador.
+
+## Control por IA
+
+<div align="center">
+<img src="../images/demo.gif" alt="Claude Code en el equipo anfitrión operando el simulador; el resplandor y la insignia indican que una IA tiene el control" width="1100">
+</div>
+
+Una herramienta de IA trabaja dentro de la Child Session, un escritorio separado de la misma cuenta: los archivos se comparten, las ventanas abiertas y la entrada no. Allí hace capturas, clics y escribe, sin tocar su ratón, teclado ni ventanas.
+
+- **Aislado**: las acciones pasan por un agente dentro de la Child Session, no por la entrada del equipo anfitrión; puede seguir trabajando mientras la IA actúa.
+- **Visible**: mientras una IA opera, aparece un resplandor alrededor de la pantalla y una insignia con el nombre del cliente; se desvanecen unos 2,5 segundos después de que termine. Se puede desactivar en Configuración.
+- **Cualquier cliente MCP**: `sessionctl mcp` es un servidor MCP, con una skill común para Claude, Codex y Gemini: [configuración](../ai-setup.md).
+
+### Configurar con una herramienta de IA
+
+Péguelo en Claude Code, Codex CLI o Gemini CLI. Elegir Instalar en DesktopSimulator es el único paso que la IA no puede hacer, así que se detiene y lo solicita. Pasos manuales: [configuración](../ai-setup.md).
+
+```text
+Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
+
+1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
+   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
+   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
+3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
+   into its user-level skills folder.
+4. Verify with: sessionctl.exe info
+   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+5. Tell me to restart you so the MCP server loads.
+
+Never log out of the Child Session unless I ask.
+```
 
 ## Requisitos
 
@@ -95,46 +148,6 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 El resultado es `bin\x64\Release\DesktopSimulator.exe`. El CRT y ATL se enlazan de forma estática, por lo que no es necesario instalar ningún entorno de ejecución.
-
-## Uso
-
-Al iniciarse, la aplicación se conecta automáticamente y muestra el cuadro de credenciales de Windows. Introduzca la contraseña de la cuenta actual.
-
-| Botón | Acción |
-|---|---|
-| ✕ / − | Cerrar, minimizar |
-| 📌 | Siempre visible |
-| ☝ | Activar o desactivar el táctil de un dedo |
-| ↻ / ↺ | Girar en sentido horario, antihorario |
-| ⛶ | Elegir resolución |
-| 🔍 | Zoom de la ventana: ajustar a la pantalla, 100%, 75%, 50% |
-| 📷 | Captura de pantalla en el escritorio |
-
-- La tecla Windows y `Alt+Tab` van directamente a la sesión mientras la ventana RDP tiene el foco.
-- **Idioma**: sigue el orden de los idiomas de visualización de Windows y usa el primero compatible; si ninguno lo es, inglés. `--lang=<etiqueta>` lo fuerza: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
-- **Ctrl+Alt+T** fuerza la desactivación del modo táctil. Mientras el control RDP tiene el foco, las pulsaciones de teclas van a la sesión, por lo que el propio simulador intercepta esta combinación de escape.
-- Cerrar la ventana solo desconecta. La Child Session no se cierra, y sus programas y su estado se conservan hasta la siguiente conexión.
-- Cerrar sesión dentro de la sesión cierra el simulador.
-
-## Configurar con una herramienta de IA
-
-Péguelo en Claude Code, Codex CLI o Gemini CLI. Elegir Instalar en DesktopSimulator es el único paso que la IA no puede hacer, así que se detiene y lo solicita. Pasos manuales: [configuración](../ai-setup.md).
-
-```text
-Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
-
-1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
-   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
-2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
-   (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
-3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
-   into its user-level skills folder.
-4. Verify with: sessionctl.exe info
-   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
-5. Tell me to restart you so the MCP server loads.
-
-Never log out of the Child Session unless I ask.
-```
 
 ## Limitaciones conocidas
 
