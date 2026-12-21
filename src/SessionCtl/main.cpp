@@ -34,6 +34,9 @@ constexpr char kUsage[] =
     "                        hold the button at the first point, move to the second, release\n"
     "  scroll <dy> [--dx <n>] [--at <x> <y>]\n"
     "                        wheel notches; positive dy scrolls up, positive dx right\n"
+    "  tree [--desktop] [--depth <n>]\n"
+    "                        outline of the controls in the foreground window, with click coordinates;\n"
+    "                        --desktop lists top-level windows instead\n"
     "  type <text>           type text (Unicode, any layout)\n"
     "  key <keys> [--down | --up | --hold <ms>]\n"
     "                        press keys. Keys pressed together are joined with \u00B7, steps in order are\n"
@@ -234,6 +237,26 @@ int RunScroll(const std::vector<std::wstring>& arguments) {
     return hasVertical ? PostQuery(agent_protocol::kScrollPath, query) : PrintUsage();
 }
 
+// tree [--desktop] [--depth <n>]
+int RunTree(const std::vector<std::wstring>& arguments) {
+    Query query;
+    for (std::size_t index = 1; index < arguments.size(); ++index) {
+        if (arguments[index] == L"--desktop") {
+            query.Add(agent_protocol::kTreeRootParameter, ToWide(agent_protocol::kTreeRootDesktop));
+        } else if (arguments[index] == L"--depth" && index + 1 < arguments.size()) {
+            query.Add(agent_protocol::kTreeDepthParameter, arguments[++index]);
+        } else {
+            return PrintUsage();
+        }
+    }
+    agent_client::AgentReply reply;
+    const int result = Request(L"GET", ToWide(agent_protocol::kTreePath) + query.Text(), {}, reply);
+    if (result == kExitSuccess) {
+        std::fwrite(reply.body.data(), 1, reply.body.size(), stdout);
+    }
+    return result;
+}
+
 int RunBodyCommand(const char* route, const std::string& body) {
     agent_client::AgentReply reply;
     return Request(L"POST", ToWide(route), body, reply);
@@ -359,6 +382,9 @@ int wmain(int argumentCount, wchar_t** argumentValues) {
     }
     if (command == L"scroll") {
         return RunScroll(arguments);
+    }
+    if (command == L"tree") {
+        return RunTree(arguments);
     }
     if (command == L"type" && arguments.size() >= 2) {
         return RunBodyCommand(agent_protocol::kTypePath, JoinArguments(arguments, 1));

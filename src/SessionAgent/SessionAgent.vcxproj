@@ -57,7 +57,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>wtsapi32.lib;ws2_32.lib;bcrypt.lib;ole32.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>wtsapi32.lib;ws2_32.lib;bcrypt.lib;ole32.lib;oleaut32.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <AdditionalManifestFiles>$(ProjectDir)app.manifest %(AdditionalManifestFiles)</AdditionalManifestFiles>
@@ -93,6 +93,7 @@
     <ClCompile Include="KeyboardInjector.cpp" />
     <ClCompile Include="Routes.cpp" />
     <ClCompile Include="SessionGuard.cpp" />
+    <ClCompile Include="UiTree.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -107,6 +108,7 @@
     <ClInclude Include="InputInjector.h" />
     <ClInclude Include="KeyboardInjector.h" />
     <ClInclude Include="SessionGuard.h" />
+    <ClInclude Include="UiTree.h" />
     <ClInclude Include="Utf8.h" />
   </ItemGroup>
   <ItemGroup>

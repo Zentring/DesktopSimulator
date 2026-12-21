@@ -13,6 +13,7 @@
 #include "ErrorText.h"
 #include "InputInjector.h"
 #include "KeyboardInjector.h"
+#include "UiTree.h"
 #include "Utf8.h"
 
 namespace agent {
@@ -207,6 +208,32 @@ HttpResponse HandleKey(const HttpRequest& request) {
     return FAILED(result) ? ErrorResponse(kStatusServerError, "key failed", result) : OkResponse();
 }
 
+HttpResponse HandleTree(const HttpRequest& request) {
+    const auto rootFound = request.query.find(kTreeRootParameter);
+    const std::string_view rootName = rootFound == request.query.end() ? std::string_view{kTreeRootForeground} : std::string_view{rootFound->second};
+    if (rootName != kTreeRootForeground && rootName != kTreeRootDesktop) {
+        return ErrorResponse(kStatusBadRequest, "usage: GET /tree[?root=foreground|desktop][&depth=<0-30>]");
+    }
+    TreeOptions options;
+    options.root = rootName == kTreeRootDesktop ? TreeRoot::Desktop : TreeRoot::Foreground;
+    const bool hasDepth = request.query.count(kTreeDepthParameter) != 0;
+    const std::optional<int> depth = hasDepth ? QueryInteger(request, kTreeDepthParameter) : DefaultTreeDepth(options.root);
+    if (!depth) {
+        return ErrorResponse(kStatusBadRequest, "depth must be an integer");
+    }
+    options.maxDepth = *depth;
+
+    std::string outline;
+    const HRESULT result = DescribeUiTree(options, outline);
+    if (result == E_INVALIDARG) {
+        return ErrorResponse(kStatusBadRequest, "depth must be between 0 and 30");
+    }
+    if (result == HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) {
+        return ErrorResponse(kStatusNotFound, "no foreground window; try root=desktop");
+    }
+    return FAILED(result) ? ErrorResponse(kStatusServerError, "tree failed", result) : MakeResponse(kStatusOk, kTextContentType, outline);
+}
+
 // 登出代理程式所在的工作階段，代理程式也隨之結束。ExitWindowsEx 只是發起登出就返回，
 // 所以回應還來得及送出。不強制時，有程式拒絕關閉（例如有未儲存的內容）會讓登出停住
 HttpResponse HandleLogout(const HttpRequest& request) {
@@ -240,6 +267,9 @@ HttpResponse RouteRequest(const HttpRequest& request, const std::string& token) 
     }
     if (request.method == kPost && request.path == kScrollPath) {
         return HandleScroll(request);
+    }
+    if (request.method == kGet && request.path == kTreePath) {
+        return HandleTree(request);
     }
     if (request.method == kPost && request.path == kTypePath) {
         return HandleType(request);

@@ -242,6 +242,7 @@ flowchart LR
 | `POST /mouse?action=down｜up[&x=&y=][&button=]` | 只按下或只放開；沒給座標就在目前位置，可自行組出手勢 |
 | `POST /drag?x=&y=&to_x=&to_y=[&button=]` | 在起點按下、分 12 段移到終點、放開；中途失敗也會放開，避免按鍵卡住 |
 | `POST /scroll?dy=[&dx=][&x=&y=]` | 滾輪，單位為一格（上限 100）；`dy` 正值往上、`dx` 正值往右；給了座標就先移過去，因為滾輪作用於游標下的視窗 |
+| `GET /tree[?root=foreground｜desktop][&depth=0-30]` | UI Automation 控制項大綱（純文字，縮排表示階層）。預設讀前景視窗、深度 12；`desktop` 預設深度 2，列頂層視窗。每行 `類型 "名稱" id=… @(中心x,y) 寬x高`，可直接拿去 `click`；`disabled`、`focused`、`value="…"` 視狀態出現 |
 | `POST /type` | 本文為 UTF-8 文字，以 Unicode 事件輸入，不受輸入法與鍵盤配置影響 |
 | `POST /key?action=press｜down｜up&hold_ms=` | 本文為按鍵序列；`hold_ms` 最多 5000 |
 | `POST /logout[?force]` | 登出 Child Session；`force` 會關閉拒絕結束的程式 |
@@ -267,6 +268,7 @@ mouse move <x> <y>
 mouse down|up [<x> <y>] [--right|--middle]
 drag <x1> <y1> <x2> <y2> [--right|--middle]
 scroll <dy> [--dx <n>] [--at <x> <y>]
+tree [--desktop] [--depth <n>]  控制項大綱
 type <text…>               輸入文字
 key <keys> [--down|--up|--hold <ms>]
 logout [--force]
@@ -282,6 +284,9 @@ install | uninstall | status
 - 每個父工作階段只有一個 Child Session，代理程式固定使用埠 47980，所以同時只會有一個 [文件]。
 - 內嵌再解出的 exe 可能被防毒軟體誤報；解出位置在使用者可寫的資料夾，同帳號的程式可以替換它，風險與啟動資料夾同級。
 - 滑鼠座標超出螢幕、次數超過 3、滾輪超過 100 格都回 400。滑鼠操作實測過右鍵、拖曳桌面圖示、檔案總管滾輪（兩個方向）；中鍵與水平捲動未實測。
+- **控制項大綱的取捨**：只列螢幕內的元素（螢幕外的點不到，捲動清單也會灌爆輸出）；單次上限 1500 個元素，超過在結尾註明；字串截 100 字、換行與引號改成空白與單引號，讓一行一個元素；密碼欄位不回傳內容。選擇文字大綱而不是 JSON，是因為它佔的脈絡少得多，AI 也讀得直接 [實測：記事本與檔案總管的控制項、座標與截圖相符]。
+- **讀不到的**：以系統管理員執行的視窗（UIPI 擋下）、自繪而沒有暴露 UI Automation 的介面（記事本的自繪標題列按鈕就不在樹裡，要靠截圖加座標點）。
+- 尚未做：MCP 伺服器與技能包。
 
 ## 生命週期
 
@@ -324,4 +329,4 @@ install | uninstall | status
 4. **工具列**：置頂、截圖（已完成）；截圖設定、自訂解析度（未做）。
 5. **選配**：模擬網路、模擬定位。
 6. **發布**：README（含 9 種語言）、GitHub Actions 建置與 v0.1.0 Release 已完成。
-7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；UI Automation 控制項樹、MCP 伺服器與技能包未做；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。
+7. **AI 操控**：代理程式、`sessionctl`、內嵌與安裝面板已完成；MCP 伺服器與技能包未做；UI Automation 控制項大綱（`tree`）已完成；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。

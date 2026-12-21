@@ -27,6 +27,13 @@ inline constexpr int kMaxScrollNotches = 100;
 inline constexpr int kDragSteps = 12;
 inline constexpr DWORD kDragStepDelayMilliseconds = 15;
 
+// 控制項大綱的上限：複雜的程式（瀏覽器）元素可達數萬個，回應要能放進 AI 的脈絡，也不能讓單一請求跑太久
+inline constexpr int kMaxTreeNodes = 1500;
+inline constexpr int kMaxTreeDepth = 30;
+inline constexpr int kDefaultForegroundTreeDepth = 12;
+inline constexpr int kDefaultDesktopTreeDepth = 2;
+inline constexpr std::size_t kMaxTreeTextChars = 100;
+
 inline constexpr int kExitSuccess = 0;
 inline constexpr int kExitFailure = 1;
 

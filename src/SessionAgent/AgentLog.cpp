@@ -8,6 +8,7 @@
 
 #include "AgentConfig.h"
 #include "AgentProtocol.h"
+#include "Utf8.h"
 
 namespace agent {
 namespace {
@@ -28,16 +29,6 @@ void RotateIfTooLarge(const std::wstring& path) {
     }
 }
 
-std::string ToUtf8(std::wstring_view wide) {
-    if (wide.empty()) {
-        return {};
-    }
-    const int length = WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), nullptr, 0, nullptr, nullptr);
-    std::string utf8(static_cast<std::size_t>(length), '\0');
-    WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), utf8.data(), length, nullptr, nullptr);
-    return utf8;
-}
-
 }  // namespace
 
 void LogAgentEvent(std::wstring_view message) {
@@ -51,7 +42,7 @@ void LogAgentEvent(std::wstring_view message) {
     SYSTEMTIME now{};
     GetLocalTime(&now);
     const std::string line = std::format("{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03} [pid {}] {}\n", now.wYear, now.wMonth, now.wDay,
-                                         now.wHour, now.wMinute, now.wSecond, now.wMilliseconds, GetCurrentProcessId(), ToUtf8(message));
+                                         now.wHour, now.wMinute, now.wSecond, now.wMilliseconds, GetCurrentProcessId(), EncodeUtf8(message));
     std::ofstream file(path, std::ios::binary | std::ios::app);
     file << line;
 }

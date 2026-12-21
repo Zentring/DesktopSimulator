@@ -26,6 +26,12 @@ inline constexpr char kLogoutPath[] = "/logout";
 inline constexpr char kMousePath[] = "/mouse";
 inline constexpr char kDragPath[] = "/drag";
 inline constexpr char kScrollPath[] = "/scroll";
+inline constexpr char kTreePath[] = "/tree";
+
+inline constexpr char kTreeRootParameter[] = "root";
+inline constexpr char kTreeRootForeground[] = "foreground";
+inline constexpr char kTreeRootDesktop[] = "desktop";
+inline constexpr char kTreeDepthParameter[] = "depth";
 
 inline constexpr char kKeyActionParameter[] = "action";
 inline constexpr char kKeyHoldParameter[] = "hold_ms";

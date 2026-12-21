@@ -22,4 +22,15 @@ inline std::optional<std::wstring> DecodeUtf8(std::string_view text) {
     return decoded;
 }
 
+// 寫進紀錄與回應本文前，把寬字元字串轉成 UTF-8
+inline std::string EncodeUtf8(std::wstring_view wide) {
+    if (wide.empty()) {
+        return {};
+    }
+    const int length = WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), nullptr, 0, nullptr, nullptr);
+    std::string utf8(static_cast<std::size_t>(length), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wide.data(), static_cast<int>(wide.size()), utf8.data(), length, nullptr, nullptr);
+    return utf8;
+}
+
 }  // namespace agent
