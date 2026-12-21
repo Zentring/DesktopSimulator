@@ -1,6 +1,6 @@
 #pragma once
 
-namespace agent {
+namespace session_guard {
 
 // 代理程式只該在 Child Session 內執行，否則 AI 會操作到使用者真正在用的桌面。
 // 以正面特徵辨識，而不是「不是主控台就算」：使用者若本身就是遠端連線進來工作（遠端桌面、雲端電腦），

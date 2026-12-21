@@ -43,7 +43,7 @@ HRESULT ServeRequests() {
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     agent::LogAgentEvent(std::format(L"start: session {}, console session {}", CurrentSession(), WTSGetActiveConsoleSessionId()));
-    if (!agent::IsRunningInChildSession()) {
+    if (!session_guard::IsRunningInChildSession()) {
         // 在使用者自己的桌面上不是失敗，是刻意不做事
         agent::LogAgentEvent(L"skipped: this session is not a Child Session");
         return agent::kExitSuccess;

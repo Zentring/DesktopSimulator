@@ -8,7 +8,7 @@
 
 #include "ErrorText.h"
 
-namespace agent {
+namespace session_guard {
 namespace {
 
 struct FreeWtsMemory {
@@ -64,4 +64,4 @@ bool IsRunningInChildSession() {
     return IsRdpProtocol() && !client.empty() && !local.empty() && EqualsIgnoringCase(client, local);
 }
 
-}  // namespace agent
+}  // namespace session_guard

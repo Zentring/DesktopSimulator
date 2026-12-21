@@ -10,6 +10,7 @@
 #include "ErrorText.h"
 #include "MainWindow.h"
 #include "Localization.h"
+#include "SessionGuard.h"
 
 namespace {
 
@@ -63,6 +64,12 @@ void BringExistingWindowToFront() {
     SetForegroundWindow(existing);
 }
 
+// Child Session 裡再開一個模擬器，只會讓內層嘗試連到自己所在的 session 而中斷
+void ReportRunningInsideChildSession() {
+    MessageBoxW(nullptr, simulator::Text(simulator::TextId::StartupInsideChildSession), simulator::kMainWindowTitle,
+                MB_OK | MB_ICONINFORMATION);
+}
+
 void ReportStartupFailure(HRESULT result) {
     const std::wstring text = simulator::FormatText(simulator::TextId::StartupFailureFormat, simulator::FormatHResult(result));
     MessageBoxW(nullptr, text.c_str(), simulator::kMainWindowTitle, MB_OK | MB_ICONERROR);
@@ -82,6 +89,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
 
     simulator::SetLanguage(
         simulator::ParseLanguageArgument(commandLine).value_or(simulator::DetectSystemLanguage()));
+
+    // 訊息要用使用者的語言顯示，所以放在語言設定之後
+    if (session_guard::IsRunningInChildSession()) {
+        ReportRunningInsideChildSession();
+        return 0;
+    }
 
     HRESULT result = InitializeRuntime();
     if (FAILED(result)) {

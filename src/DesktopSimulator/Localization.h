@@ -55,6 +55,7 @@ enum class TextId {
     ChildSessionSetupFailedFormat,
     StatusPrerequisiteCheckFailed,
     StartupFailureFormat,
+    StartupInsideChildSession,
     DialogClose,
     AiAgentRowTask,
     AiAgentRowAgent,

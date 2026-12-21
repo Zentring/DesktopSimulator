@@ -192,6 +192,7 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 - **Home 版不看 `fDenyTSConnections`**：Win11 Home 上該值為 1、Child Session 啟用，照樣連得上；而 Home 的「設定」沒有遠端桌面開關，照樣檢查只會擋住使用者。以 `EditionID` 開頭為 `Core` 辨識 Home，其他版本維持檢查（Pro 的行為未驗證）。
 - Child Session 未啟用時跳出確認對話框，按「啟用」才動手：先在本行程呼叫 `WTSEnableChildSessions`，權限不足（`ERROR_ACCESS_DENIED`）就以 `runas` 帶 `--enable-child-sessions` 重新啟動自己，由提升權限的那個行程完成後離開。UAC 按取消視為拒絕，不顯示錯誤。
 - `OnLogonError` 也傳登入進度通知（負值），不全是錯誤。`-2`（`ARBITRATION_CODE_CONTINUE_LOGON`，「登入繼續進行」）連上既有的 Child Session 時每次都會收到，不能顯示成登入失敗，否則狀態文字會閃一下 [實測：事件順序 `OnConnected` → `OnLogonError -2` → 125 毫秒後 `OnLoginComplete`]。
+- 在 Child Session 裡啟動模擬器會顯示說明後直接結束：內層只會連到自己所在的 session 而中斷。判斷與 SessionAgent 共用（`SessionGuard`：RDP 協定且用戶端名稱等於本機電腦名稱）。
 - 對話框是自繪的深色版（`Dialog`）；設定是另一個自繪的獨立視窗（`SettingsWindow`），不阻擋主視窗，支援 Ctrl+C 複製全部文字。
 
 ## AI 操控 [實測]
