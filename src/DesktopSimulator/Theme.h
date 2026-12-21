@@ -30,15 +30,31 @@ inline constexpr int kToolbarGroupGapDips = 14;
 inline constexpr int kToolbarButtonCornerDips = 6;
 inline constexpr int kGlyphFontHeightDips = 22;
 
-inline constexpr wchar_t kGlyphFontFace[] = L"Segoe UI Symbol";
-inline constexpr wchar_t kGlyphClose[] = L"\u2715";
-inline constexpr wchar_t kGlyphMinimize[] = L"\u2212";
-inline constexpr wchar_t kGlyphTopmost[] = L"\U0001F4CC";
-inline constexpr wchar_t kGlyphTouch[] = L"\u261D";
+inline constexpr int kTooltipPaddingXDips = 10;
+inline constexpr int kTooltipPaddingYDips = 6;
+inline constexpr int kTooltipCornerDiameterDips = 10;
+inline constexpr int kTooltipAnchorGapDips = 8;
+
+inline constexpr int kListPaddingXDips = 12;
+inline constexpr int kListPaddingYDips = 6;
+inline constexpr int kListInsetDips = 4;  // 項目反白與清單邊緣的間距
+inline constexpr int kListItemHeightDips = 32;
+inline constexpr int kListCheckColumnDips = 24;
+inline constexpr int kListCheckFontHeightDips = 16;
+inline constexpr int kListCornerDiameterDips = 12;
+
+// Windows 11 內建的單色線條圖示字型；符號字型只用於它沒有的旋轉箭頭（沒有逆時針版）
+inline constexpr wchar_t kIconFontFace[] = L"Segoe Fluent Icons";
+inline constexpr wchar_t kSymbolFontFace[] = L"Segoe UI Symbol";
+inline constexpr wchar_t kGlyphClose[] = L"\uE711";
+inline constexpr wchar_t kGlyphMinimize[] = L"\uE738";
+inline constexpr wchar_t kGlyphTopmost[] = L"\uE718";
+inline constexpr wchar_t kGlyphTouch[] = L"\uE815";
 inline constexpr wchar_t kGlyphRotateClockwise[] = L"\u21BB";
 inline constexpr wchar_t kGlyphRotateCounterClockwise[] = L"\u21BA";
-inline constexpr wchar_t kGlyphResolution[] = L"\u26F6";
-inline constexpr wchar_t kGlyphScreenshot[] = L"\U0001F4F7";
+inline constexpr wchar_t kGlyphResolution[] = L"\uE9A6";
+inline constexpr wchar_t kGlyphScreenshot[] = L"\uE722";
+inline constexpr wchar_t kGlyphCheck[] = L"\uE73E";
 
 inline constexpr COLORREF kBezelColor = RGB(14, 14, 14);
 inline constexpr COLORREF kBezelBorderColor = RGB(72, 72, 72);
@@ -52,6 +68,9 @@ inline constexpr COLORREF kWindowsButtonPressedColor = RGB(255, 255, 255);
 inline constexpr COLORREF kStatusTextColor = RGB(220, 220, 220);
 inline constexpr COLORREF kToolbarBackgroundColor = RGB(38, 38, 38);
 inline constexpr COLORREF kToolbarBorderColor = RGB(84, 84, 84);
+inline constexpr COLORREF kTooltipBackgroundColor = RGB(16, 16, 16);
+inline constexpr COLORREF kTooltipBorderColor = RGB(64, 64, 64);
+inline constexpr COLORREF kTooltipTextColor = RGB(235, 235, 235);
 inline constexpr COLORREF kGlyphColor = RGB(235, 235, 235);
 inline constexpr COLORREF kButtonHoverColor = RGB(68, 68, 68);
 inline constexpr COLORREF kButtonPressedColor = RGB(96, 96, 96);

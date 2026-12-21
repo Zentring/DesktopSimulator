@@ -1,34 +1,37 @@
 #include "Toolbar.h"
 
-#include <commctrl.h>
-
 #include <iterator>
 
+#include "AppConstants.h"
 #include "Dpi.h"
 #include "ErrorText.h"
 #include "Theme.h"
-#include "UiText.h"
+#include "UiFont.h"
+#include "Localization.h"
 
 namespace simulator {
 namespace {
 
+constexpr UINT_PTR kTooltipTimerId = 1;
+
 struct ButtonSpec {
     ToolbarCommand command;
     const wchar_t* glyph;
-    const wchar_t* tooltip;
+    GlyphFont font;
+    TextId tooltip;
     bool startsGroup;  // 與上一顆之間留較大的間距
 };
 
 // 順序即由上到下的排列
 constexpr ButtonSpec kButtonSpecs[] = {
-    {ToolbarCommand::Close, kGlyphClose, kTooltipClose, false},
-    {ToolbarCommand::Minimize, kGlyphMinimize, kTooltipMinimize, false},
-    {ToolbarCommand::Topmost, kGlyphTopmost, kTooltipTopmost, true},
-    {ToolbarCommand::Touch, kGlyphTouch, kTooltipTouch, true},
-    {ToolbarCommand::RotateClockwise, kGlyphRotateClockwise, kTooltipRotateClockwise, true},
-    {ToolbarCommand::RotateCounterClockwise, kGlyphRotateCounterClockwise, kTooltipRotateCounterClockwise, false},
-    {ToolbarCommand::Resolution, kGlyphResolution, kTooltipResolution, true},
-    {ToolbarCommand::Screenshot, kGlyphScreenshot, kTooltipScreenshot, true},
+    {ToolbarCommand::Close, kGlyphClose, GlyphFont::Icons, TextId::TooltipClose, false},
+    {ToolbarCommand::Minimize, kGlyphMinimize, GlyphFont::Icons, TextId::TooltipMinimize, false},
+    {ToolbarCommand::Topmost, kGlyphTopmost, GlyphFont::Icons, TextId::TooltipTopmost, true},
+    {ToolbarCommand::Touch, kGlyphTouch, GlyphFont::Icons, TextId::TooltipTouch, true},
+    {ToolbarCommand::RotateClockwise, kGlyphRotateClockwise, GlyphFont::Symbols, TextId::TooltipRotateClockwise, true},
+    {ToolbarCommand::RotateCounterClockwise, kGlyphRotateCounterClockwise, GlyphFont::Symbols, TextId::TooltipRotateCounterClockwise, false},
+    {ToolbarCommand::Resolution, kGlyphResolution, GlyphFont::Icons, TextId::TooltipResolution, true},
+    {ToolbarCommand::Screenshot, kGlyphScreenshot, GlyphFont::Icons, TextId::TooltipScreenshot, true},
 };
 
 // 由上到下逐顆走過按鈕，給出每一顆的上緣；Layout 與 PreferredHeight 共用同一套排法
@@ -61,12 +64,12 @@ ToolbarCommand CommandAt(std::size_t index) {
     return kButtonSpecs[index].command;
 }
 
-const wchar_t* TooltipOf(std::size_t index) {
-    return kButtonSpecs[index].tooltip;
-}
-
 const wchar_t* GlyphOf(std::size_t index) {
     return kButtonSpecs[index].glyph;
+}
+
+GlyphFont GlyphFontOf(std::size_t index) {
+    return kButtonSpecs[index].font;
 }
 
 bool Contains(const RECT& bounds, POINT position) {
@@ -76,37 +79,52 @@ bool Contains(const RECT& bounds, POINT position) {
 }  // namespace
 
 Toolbar::~Toolbar() {
-    if (m_glyphFont != nullptr) {
-        DeleteObject(m_glyphFont);
+    for (const HFONT font : m_fonts) {
+        if (font != nullptr) {
+            DeleteObject(font);
+        }
     }
 }
 
 void Toolbar::Create(HWND owner) {
     m_owner = owner;
 
-    INITCOMMONCONTROLSEX controls{sizeof(controls), ICC_BAR_CLASSES};
-    InitCommonControlsEx(&controls);
-
-    m_tooltip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP, 0, 0, 0, 0,
-                                owner, nullptr, nullptr, nullptr);
-    if (m_tooltip == nullptr) {
-        // 沒有提示文字不影響操作，只留下記錄
-        TraceFailure(L"CreateWindowEx(tooltips)", LastErrorAsHResult());
-        return;
+    const auto instance = reinterpret_cast<HINSTANCE>(GetWindowLongPtrW(owner, GWLP_HINSTANCE));
+    const HRESULT result = m_tooltip.Create(instance, owner);
+    if (FAILED(result)) {
+        // 沒有提示文字不影響操作，失敗原因已由 Create 記錄
+        TraceFailure(L"TooltipWindow::Create", result);
     }
-    RegisterTooltips();
 }
 
-void Toolbar::RegisterTooltips() {
-    for (std::size_t index = 0; index < kButtonCount; ++index) {
-        TOOLINFOW tool{};
-        tool.cbSize = sizeof(tool);
-        tool.uFlags = TTF_SUBCLASS;
-        tool.hwnd = m_owner;
-        tool.uId = index;
-        tool.lpszText = const_cast<LPWSTR>(TooltipOf(index));
-        SendMessageW(m_tooltip, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&tool));
+void Toolbar::RestartTooltipTimer() {
+    CancelTooltip();
+    if (m_hovered && !m_pressed) {
+        SetTimer(m_owner, kTooltipTimerId, kTooltipDelayMilliseconds, nullptr);
     }
+}
+
+void Toolbar::CancelTooltip() {
+    KillTimer(m_owner, kTooltipTimerId);
+    m_tooltip.Hide();
+}
+
+void Toolbar::OnTimer(UINT_PTR timerId) {
+    if (timerId != kTooltipTimerId) {
+        return;
+    }
+    KillTimer(m_owner, kTooltipTimerId);
+    if (!m_hovered) {
+        return;
+    }
+
+    RECT bounds = m_buttonBounds[*m_hovered];
+    POINT topLeft{bounds.left, bounds.top};
+    POINT bottomRight{bounds.right, bounds.bottom};
+    ClientToScreen(m_owner, &topLeft);
+    ClientToScreen(m_owner, &bottomRight);
+    m_tooltip.ShowBeside(Text(kButtonSpecs[*m_hovered].tooltip),
+                         RECT{topLeft.x, topLeft.y, bottomRight.x, bottomRight.y}, m_dpi);
 }
 
 int Toolbar::PreferredHeight(UINT dpi) {
@@ -114,8 +132,8 @@ int Toolbar::PreferredHeight(UINT dpi) {
 }
 
 void Toolbar::Layout(const RECT& stripBounds, UINT dpi) {
-    if (dpi != m_dpi || m_glyphFont == nullptr) {
-        RecreateGlyphFont(dpi);
+    if (dpi != m_dpi || m_fonts[0] == nullptr) {
+        RecreateGlyphFonts(dpi);
     }
     m_dpi = dpi;
 
@@ -123,26 +141,18 @@ void Toolbar::Layout(const RECT& stripBounds, UINT dpi) {
     const int left = stripBounds.left + (stripBounds.right - stripBounds.left - buttonSize) / 2;
     WalkButtons(dpi, stripBounds.top, [&](std::size_t index, int top) {
         m_buttonBounds[index] = RECT{left, top, left + buttonSize, top + buttonSize};
-        if (m_tooltip != nullptr) {
-            TOOLINFOW tool{};
-            tool.cbSize = sizeof(tool);
-            tool.hwnd = m_owner;
-            tool.uId = index;
-            tool.rect = m_buttonBounds[index];
-            SendMessageW(m_tooltip, TTM_NEWTOOLRECTW, 0, reinterpret_cast<LPARAM>(&tool));
-        }
     });
 }
 
-void Toolbar::RecreateGlyphFont(UINT dpi) {
-    if (m_glyphFont != nullptr) {
-        DeleteObject(m_glyphFont);
-    }
-    m_glyphFont = CreateFontW(-ScaleDips(kGlyphFontHeightDips, dpi), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
-                              DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-                              DEFAULT_PITCH | FF_DONTCARE, kGlyphFontFace);
-    if (m_glyphFont == nullptr) {
-        TraceFailure(L"CreateFont(glyph)", LastErrorAsHResult());
+void Toolbar::RecreateGlyphFonts(UINT dpi) {
+    const wchar_t* const faces[] = {kIconFontFace, kSymbolFontFace};
+    static_assert(std::size(faces) == static_cast<std::size_t>(GlyphFont::Count));
+
+    for (std::size_t index = 0; index < m_fonts.size(); ++index) {
+        if (m_fonts[index] != nullptr) {
+            DeleteObject(m_fonts[index]);
+        }
+        m_fonts[index] = CreateFaceFont(faces[index], kGlyphFontHeightDips, dpi);
     }
 }
 
@@ -168,7 +178,7 @@ void Toolbar::PaintButton(HDC deviceContext, std::size_t index) const {
         DeleteObject(background);
     }
 
-    const HGDIOBJ previousFont = SelectObject(deviceContext, m_glyphFont);
+    const HGDIOBJ previousFont = SelectObject(deviceContext, m_fonts[static_cast<std::size_t>(GlyphFontOf(index))]);
     SetBkMode(deviceContext, TRANSPARENT);
     SetTextColor(deviceContext, kGlyphColor);
     RECT textBounds = bounds;
@@ -201,6 +211,7 @@ void Toolbar::OnMouseMove(POINT position) {
     }
     const std::optional<std::size_t> previous = m_hovered;
     m_hovered = hovered;
+    RestartTooltipTimer();
     if (previous) {
         Invalidate(*previous);
     }
@@ -211,6 +222,7 @@ void Toolbar::OnMouseMove(POINT position) {
 
 void Toolbar::OnMouseLeave() {
     m_trackingLeave = false;
+    CancelTooltip();
     if (m_hovered) {
         const std::size_t previous = *m_hovered;
         m_hovered.reset();
@@ -219,6 +231,7 @@ void Toolbar::OnMouseLeave() {
 }
 
 bool Toolbar::OnButtonDown(POINT position) {
+    CancelTooltip();
     m_pressed = HitTest(position);
     if (!m_pressed) {
         return false;

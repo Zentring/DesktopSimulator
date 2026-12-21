@@ -9,6 +9,7 @@
 #include "Dpi.h"
 #include "ErrorText.h"
 #include "Theme.h"
+#include "WorkArea.h"
 
 namespace simulator {
 namespace {
@@ -19,16 +20,6 @@ constexpr DWORD kToolbarExStyle = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
 
 POINT PointFromLParam(LPARAM lParam) {
     return POINT{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
-}
-
-RECT WorkAreaNear(const RECT& bounds) {
-    MONITORINFO info{};
-    info.cbSize = sizeof(info);
-    if (!GetMonitorInfoW(MonitorFromRect(&bounds, MONITOR_DEFAULTTONEAREST), &info)) {
-        TraceFailure(L"GetMonitorInfo", LastErrorAsHResult());
-        return bounds;
-    }
-    return info.rcWork;
 }
 
 }  // namespace
@@ -123,6 +114,9 @@ LRESULT ToolbarWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, L
             return 1;
         case WM_PAINT:
             OnPaint();
+            return 0;
+        case WM_TIMER:
+            m_buttons.OnTimer(wParam);
             return 0;
         case WM_MOUSEMOVE:
             m_buttons.OnMouseMove(PointFromLParam(lParam));

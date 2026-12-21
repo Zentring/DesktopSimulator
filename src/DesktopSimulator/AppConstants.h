@@ -7,6 +7,11 @@ namespace simulator {
 inline constexpr wchar_t kMainWindowClassName[] = L"DesktopSimulator.MainWindow";
 inline constexpr wchar_t kMainWindowTitle[] = L"Desktop Simulator";
 inline constexpr wchar_t kToolbarWindowClassName[] = L"DesktopSimulator.Toolbar";
+inline constexpr wchar_t kTooltipWindowClassName[] = L"DesktopSimulator.Tooltip";
+inline constexpr wchar_t kListWindowClassName[] = L"DesktopSimulator.List";
+
+// 滑鼠停在按鈕上多久之後顯示提示
+inline constexpr UINT kTooltipDelayMilliseconds = 500;
 
 // 與 VS 2013 模擬器的預設螢幕尺寸一致
 inline constexpr int kDefaultSessionWidth = 1366;

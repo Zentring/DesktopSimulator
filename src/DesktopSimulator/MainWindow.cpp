@@ -12,7 +12,7 @@
 #include "Prerequisites.h"
 #include "ScreenCapture.h"
 #include "Theme.h"
-#include "UiText.h"
+#include "Localization.h"
 
 namespace simulator {
 namespace {
@@ -28,25 +28,22 @@ constexpr int kInitialWindowSize = 100;
 // 觸控注入失敗而自動退回滑鼠模式時，由控制項執行緒通知 UI 執行緒更新按鈕
 constexpr UINT kTouchAutoDisabledMessage = WM_APP + 1;
 
-// 選單命令不能為 0（0 代表取消）
-constexpr UINT kResolutionMenuBaseId = 1;
-
 const wchar_t* DescribePrerequisite(PrerequisiteStatus status) {
     switch (status) {
         case PrerequisiteStatus::RemoteDesktopDisabled:
-            return kStatusRemoteDesktopDisabled;
+            return Text(TextId::StatusRemoteDesktopDisabled);
         case PrerequisiteStatus::ChildSessionsDisabled:
-            return kStatusChildSessionsDisabled;
+            return Text(TextId::StatusChildSessionsDisabled);
         case PrerequisiteStatus::CheckFailed:
         case PrerequisiteStatus::Satisfied:
             break;
     }
-    return kStatusPrerequisiteCheckFailed;
+    return Text(TextId::StatusPrerequisiteCheckFailed);
 }
 
 std::wstring AppendDetail(std::wstring status, const std::wstring& detail) {
     if (!detail.empty()) {
-        status += kStatusDetailSeparator;
+        status += Text(TextId::StatusDetailSeparator);
         status += detail;
     }
     return status;
@@ -189,6 +186,8 @@ LRESULT MainWindow::OnCreate() {
     // 沒有工具列只是少了按鈕，仍可由工作列關閉；原因已由 Traced 記錄
     m_toolbarWindow.Create(GetModuleHandleW(nullptr), m_window,
                            [this](ToolbarCommand command) { ExecuteCommand(command); });
+    // 沒有清單只是無法切換解析度；原因已由 Traced 記錄
+    m_resolutionList.Create(GetModuleHandleW(nullptr), m_window);
     // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
     m_touch.PrepareInjection();
     m_touch.SetAutoDisableNotification(m_window, kTouchAutoDisabledMessage);
@@ -198,7 +197,7 @@ LRESULT MainWindow::OnCreate() {
     }
     const HRESULT result = m_rdpHost.Create(m_window, *this);
     if (FAILED(result)) {
-        m_statusText = std::format(kStatusInitFailedFormat, FormatHResult(result));
+        m_statusText = FormatText(TextId::StatusInitFailedFormat, FormatHResult(result));
     }
     return 0;
 }
@@ -410,29 +409,15 @@ void MainWindow::ToggleTouch() {
 }
 
 void MainWindow::ChooseResolution() {
-    const HMENU menu = CreatePopupMenu();
-    if (menu == nullptr) {
-        TraceFailure(L"CreatePopupMenu", LastErrorAsHResult());
-        return;
-    }
-
+    std::vector<ListItem> items;
     for (std::size_t index = 0; index < kDisplayPresets.size(); ++index) {
-        const UINT flags = MF_STRING | (index == m_profile.PresetIndex() ? MF_CHECKED : MF_UNCHECKED);
-        const std::wstring text = DescribePreset(kDisplayPresets[index]);
-        AppendMenuW(menu, flags, kResolutionMenuBaseId + index, text.c_str());
+        items.push_back(ListItem{DescribePreset(kDisplayPresets[index]), index == m_profile.PresetIndex()});
     }
 
-    // 工具列不取得焦點，選單必須由前景視窗擁有才能在點擊別處時正確收起
-    SetForegroundWindow(m_window);
     const RECT buttonBounds = m_toolbarWindow.ScreenBoundsOf(ToolbarCommand::Resolution);
-    const UINT chosen = static_cast<UINT>(TrackPopupMenu(menu, TPM_RIGHTALIGN | TPM_TOPALIGN | TPM_RETURNCMD | TPM_NONOTIFY,
-                                                         buttonBounds.left, buttonBounds.top, 0, m_window, nullptr));
-    DestroyMenu(menu);
-
-    if (chosen >= kResolutionMenuBaseId) {
-        const std::size_t presetIndex = chosen - kResolutionMenuBaseId;
+    m_resolutionList.Show(std::move(items), buttonBounds, GetDpiForWindow(m_window), [this](std::size_t presetIndex) {
         ChangeProfile([presetIndex](DisplayProfile& profile) { profile.SelectPreset(presetIndex); });
-    }
+    });
 }
 
 // 先讓遠端套用新設定，成功才改變外框；失敗就維持原設定，外框與遠端才不會對不上
@@ -444,7 +429,7 @@ void MainWindow::ChangeProfile(const std::function<void(DisplayProfile&)>& chang
         const HRESULT result = m_rdpHost.UpdateDisplay(m_profile.ToSessionDisplay());
         if (FAILED(result)) {
             m_profile = previous;
-            const std::wstring text = std::format(kResolutionChangeFailedFormat, FormatHResult(result));
+            const std::wstring text = FormatText(TextId::ResolutionChangeFailedFormat, FormatHResult(result));
             MessageBoxW(m_window, text.c_str(), kMainWindowTitle, MB_OK | MB_ICONWARNING);
             return;
         }
@@ -492,11 +477,11 @@ void MainWindow::StartSession() {
         return;
     }
 
-    ShowStatus(kStatusConnecting);
+    ShowStatus(Text(TextId::StatusConnecting));
     const SIZE session = m_profile.SessionSize();
     const HRESULT result = m_rdpHost.ConnectToChildSession(session.cx, session.cy);
     if (FAILED(result)) {
-        ShowStatus(std::format(kStatusConnectFailedFormat, FormatHResult(result), LastFailedOperation()));
+        ShowStatus(FormatText(TextId::StatusConnectFailedFormat, FormatHResult(result), LastFailedOperation()));
     }
 }
 
@@ -520,7 +505,7 @@ void MainWindow::ReleaseStatusFont() {
 }
 
 void MainWindow::OnConnecting() {
-    ShowStatus(kStatusConnecting);
+    ShowStatus(Text(TextId::StatusConnecting));
 }
 
 void MainWindow::OnConnected() {
@@ -544,16 +529,16 @@ void MainWindow::OnDisconnected(long reason) {
         PostMessageW(m_window, WM_CLOSE, 0, 0);
         return;
     }
-    ShowStatus(AppendDetail(std::format(kStatusDisconnectedFormat, reason),
+    ShowStatus(AppendDetail(FormatText(TextId::StatusDisconnectedFormat, reason),
                             m_rdpHost.DescribeDisconnectReason(reason)));
 }
 
 void MainWindow::OnFatalError(long errorCode) {
-    ShowStatus(std::format(kStatusFatalErrorFormat, errorCode));
+    ShowStatus(FormatText(TextId::StatusFatalErrorFormat, errorCode));
 }
 
 void MainWindow::OnLogonError(long errorCode) {
-    ShowStatus(std::format(kStatusLogonErrorFormat, errorCode));
+    ShowStatus(FormatText(TextId::StatusLogonErrorFormat, errorCode));
 }
 
 }  // namespace simulator

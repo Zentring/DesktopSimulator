@@ -5,7 +5,16 @@
 #include <array>
 #include <optional>
 
+#include "TooltipWindow.h"
+
 namespace simulator {
+
+// 圖示所屬的字型
+enum class GlyphFont {
+    Icons,
+    Symbols,
+    Count,
+};
 
 enum class ToolbarCommand {
     Close,
@@ -41,6 +50,9 @@ public:
     bool OnButtonDown(POINT position);
     std::optional<ToolbarCommand> OnButtonUp(POINT position);
 
+    // 懸停計時器到點時由 owner 視窗轉入，顯示目前懸停按鈕的提示
+    void OnTimer(UINT_PTR timerId);
+
     RECT BoundsOf(ToolbarCommand command) const;
 
     // 開關型按鈕的啟用狀態，以按下的外觀呈現
@@ -51,13 +63,14 @@ private:
 
     std::optional<std::size_t> HitTest(POINT position) const;
     void PaintButton(HDC deviceContext, std::size_t index) const;
-    void RecreateGlyphFont(UINT dpi);
-    void RegisterTooltips();
+    void RecreateGlyphFonts(UINT dpi);
+    void RestartTooltipTimer();
+    void CancelTooltip();
     void Invalidate(std::size_t index) const;
 
     HWND m_owner = nullptr;
-    HWND m_tooltip = nullptr;
-    HFONT m_glyphFont = nullptr;
+    TooltipWindow m_tooltip;
+    std::array<HFONT, static_cast<std::size_t>(GlyphFont::Count)> m_fonts{};
     UINT m_dpi = USER_DEFAULT_SCREEN_DPI;
     std::array<RECT, kButtonCount> m_buttonBounds{};
     std::array<bool, kButtonCount> m_toggled{};

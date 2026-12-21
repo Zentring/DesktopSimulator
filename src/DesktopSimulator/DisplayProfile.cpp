@@ -5,7 +5,7 @@
 #include <format>
 
 #include "AppConstants.h"
-#include "UiText.h"
+#include "Localization.h"
 
 namespace simulator {
 namespace {
@@ -30,7 +30,7 @@ Orientation RotateBy(Orientation orientation, int stepDegrees) {
 }  // namespace
 
 std::wstring DescribePreset(const DisplayPreset& preset) {
-    return std::format(kDisplayPresetFormat, preset.diagonalInches, preset.width, preset.height, preset.aspectRatio,
+    return FormatText(TextId::DisplayPresetFormat, preset.diagonalInches, preset.width, preset.height, preset.aspectRatio,
                        preset.scalePercent);
 }
 

@@ -11,7 +11,7 @@
 
 #include "AppConstants.h"
 #include "ErrorText.h"
-#include "UiText.h"
+#include "Localization.h"
 
 namespace simulator {
 namespace {
@@ -121,7 +121,7 @@ HRESULT CaptureAtOutputSize(HWND source, SIZE outputSize, ScopedBitmap& outputBi
 std::wstring BuildUniquePath(const std::wstring& folder) {
     SYSTEMTIME now{};
     GetLocalTime(&now);
-    const std::wstring stem = std::format(L"{} {:04}-{:02}-{:02} {:02}.{:02}.{:02}", kScreenshotFileNamePrefix, now.wYear,
+    const std::wstring stem = std::format(L"{} {:04}-{:02}-{:02} {:02}.{:02}.{:02}", Text(TextId::ScreenshotFileNamePrefix), now.wYear,
                                           now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond);
     std::wstring path = std::format(L"{}\\{}{}", folder, stem, kScreenshotFileExtension);
     for (int sequence = 2; GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES; ++sequence) {

@@ -8,7 +8,7 @@
 #include "AppConstants.h"
 #include "ErrorText.h"
 #include "MainWindow.h"
-#include "UiText.h"
+#include "Localization.h"
 
 namespace {
 
@@ -39,13 +39,16 @@ int RunMessageLoop() {
 }
 
 void ReportStartupFailure(HRESULT result) {
-    const std::wstring text = std::format(simulator::kStartupFailureFormat, simulator::FormatHResult(result));
-    MessageBoxW(nullptr, text.c_str(), simulator::kStartupFailureTitle, MB_OK | MB_ICONERROR);
+    const std::wstring text = simulator::FormatText(simulator::TextId::StartupFailureFormat, simulator::FormatHResult(result));
+    MessageBoxW(nullptr, text.c_str(), simulator::kMainWindowTitle, MB_OK | MB_ICONERROR);
 }
 
 }  // namespace
 
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCommand) {
+    simulator::SetLanguage(
+        simulator::ParseLanguageArgument(commandLine).value_or(simulator::DetectSystemLanguage()));
+
     HRESULT result = InitializeRuntime();
     if (FAILED(result)) {
         ReportStartupFailure(result);

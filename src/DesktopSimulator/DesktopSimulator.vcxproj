@@ -87,8 +87,12 @@
   <ItemGroup>
     <ClCompile Include="DeviceSkin.cpp" />
     <ClCompile Include="DisplayProfile.cpp" />
+    <ClCompile Include="ListPopup.cpp" />
+    <ClCompile Include="Localization.cpp" />
+    <ClCompile Include="Translations.cpp" />
     <ClCompile Include="Toolbar.cpp" />
     <ClCompile Include="ToolbarWindow.cpp" />
+    <ClCompile Include="TooltipWindow.cpp" />
     <ClCompile Include="TouchController.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainWindow.cpp" />
@@ -106,6 +110,8 @@
     <ClInclude Include="Theme.h" />
     <ClInclude Include="Toolbar.h" />
     <ClInclude Include="ToolbarWindow.h" />
+    <ClInclude Include="TooltipWindow.h" />
+    <ClInclude Include="WorkArea.h" />
     <ClInclude Include="WindowThunk.h" />
     <ClInclude Include="TouchController.h" />
     <ClInclude Include="ErrorText.h" />
@@ -116,7 +122,11 @@
     <ClInclude Include="RdpHost.h" />
     <ClInclude Include="RdpImport.h" />
     <ClInclude Include="RdpSessionObserver.h" />
-    <ClInclude Include="UiText.h" />
+    <ClInclude Include="ListPopup.h" />
+    <ClInclude Include="Localization.h" />
+    <ClInclude Include="RoundedRegion.h" />
+    <ClInclude Include="UiFont.h" />
+    <ClInclude Include="Translations.h" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="app.manifest" />

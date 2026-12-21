@@ -7,6 +7,7 @@
 
 #include "DeviceSkin.h"
 #include "DisplayProfile.h"
+#include "ListPopup.h"
 #include "RdpHost.h"
 #include "RdpSessionObserver.h"
 #include "ToolbarWindow.h"
@@ -81,6 +82,7 @@ private:
     WindowsButtonState m_windowsButton;
     DisplayProfile m_profile;
     ToolbarWindow m_toolbarWindow;
+    ListPopup m_resolutionList;
     TouchController m_touch;
     RdpHost m_rdpHost;
 };
