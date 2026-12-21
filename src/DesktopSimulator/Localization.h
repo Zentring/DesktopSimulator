@@ -68,6 +68,8 @@ enum class TextId {
     ReloginLater,
     ReloginFailedFormat,
     RelaunchFailedFormat,
+    TooltipZoom,
+    ZoomFit,
     DialogClose,
     AiAgentRowTask,
     AiAgentRowAgent,

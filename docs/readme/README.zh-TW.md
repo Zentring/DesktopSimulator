@@ -107,6 +107,7 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 | ☝ | 單指觸控開關 |
 | ↻ ／ ↺ | 順時針、逆時針旋轉 |
 | ⛶ | 選擇解析度 |
+| 🔍 | 視窗縮放：符合螢幕、100%、75%、50% |
 | 📷 | 截圖到桌面 |
 
 - Win 鍵與 Alt＋Tab 在 RDP 視窗有焦點時直接送進遠端。

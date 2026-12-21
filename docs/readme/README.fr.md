@@ -107,6 +107,7 @@ Au lancement, l'application se connecte automatiquement et affiche l'invite d'id
 | ☝ | Toucher à un doigt activé/désactivé |
 | ↻ / ↺ | Rotation horaire, antihoraire |
 | ⛶ | Choisir la résolution |
+| 🔍 | Zoom de la fenêtre : ajuster à l’écran, 100 %, 75 %, 50 % |
 | 📷 | Capture d'écran vers le bureau |
 
 - La touche Windows et `Alt+Tab` vont directement dans la session lorsque la fenêtre RDP a le focus.

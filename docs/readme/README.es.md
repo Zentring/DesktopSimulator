@@ -107,6 +107,7 @@ Al iniciarse, la aplicación se conecta automáticamente y muestra el cuadro de 
 | ☝ | Activar o desactivar el táctil de un dedo |
 | ↻ / ↺ | Girar en sentido horario, antihorario |
 | ⛶ | Elegir resolución |
+| 🔍 | Zoom de la ventana: ajustar a la pantalla, 100%, 75%, 50% |
 | 📷 | Captura de pantalla en el escritorio |
 
 - La tecla Windows y `Alt+Tab` van directamente a la sesión mientras la ventana RDP tiene el foco.

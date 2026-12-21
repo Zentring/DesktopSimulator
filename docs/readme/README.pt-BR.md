@@ -107,6 +107,7 @@ Ao iniciar, o aplicativo se conecta automaticamente e exibe o prompt de credenci
 | ☝ | Toque com um dedo ligado/desligado |
 | ↻ / ↺ | Girar no sentido horário, anti-horário |
 | ⛶ | Escolher a resolução |
+| 🔍 | Zoom da janela: ajustar à tela, 100%, 75%, 50% |
 | 📷 | Captura de tela para a área de trabalho |
 
 - A tecla Windows e `Alt+Tab` vão diretamente para a sessão enquanto a janela RDP tem o foco.

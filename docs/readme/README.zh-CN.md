@@ -107,6 +107,7 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 | ☝ | 单指触控开/关 |
 | ↻ / ↺ | 顺时针、逆时针旋转 |
 | ⛶ | 选择分辨率 |
+| 🔍 | 窗口缩放：适应屏幕、100%、75%、50% |
 | 📷 | 截图到桌面 |
 
 - RDP 窗口取得焦点时，Windows 键与 `Alt+Tab` 会直接送入会话。

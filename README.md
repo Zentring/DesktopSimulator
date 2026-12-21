@@ -107,6 +107,7 @@ On launch the app connects automatically and shows the Windows credential prompt
 | ☝ | Single-finger touch on/off |
 | ↻ / ↺ | Rotate clockwise, counter-clockwise |
 | ⛶ | Choose resolution |
+| 🔍 | Zoom the window: fit to screen, 100%, 75%, 50% |
 | 📷 | Screenshot to the desktop |
 
 - The Windows key and `Alt+Tab` go straight into the session while the RDP window has focus.

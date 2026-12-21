@@ -107,6 +107,7 @@ Beim Start verbindet sich die App automatisch und zeigt die Windows-Anmeldeauffo
 | ☝ | Ein-Finger-Touch ein/aus |
 | ↻ / ↺ | Im Uhrzeigersinn, gegen den Uhrzeigersinn drehen |
 | ⛶ | Auflösung wählen |
+| 🔍 | Fensterzoom: An Bildschirm anpassen, 100 %, 75 %, 50 % |
 | 📷 | Screenshot auf den Desktop |
 
 - Die Windows-Taste und `Alt+Tab` gehen direkt in die Sitzung, solange das RDP-Fenster den Fokus hat.

@@ -46,6 +46,9 @@ inline constexpr double kMillimetersPerInch = 25.4;
 // 視窗等比例縮小的下限，避免工作區異常小時縮到看不見
 inline constexpr double kMinFitScale = 0.25;
 
+// 使用者可選的視窗縮放比例（模擬畫面不變，只改視窗大小）；另有「符合螢幕」＝放得下的最大值，不放大
+inline constexpr double kZoomLevels[] = {1.0, 0.75, 0.5};
+
 // RDP 規格只接受 100、140、180；模擬器不模擬裝置縮放，固定 100
 inline constexpr unsigned kRdpDeviceScalePercent = 100;
 

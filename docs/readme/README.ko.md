@@ -107,6 +107,7 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 | ☝ | 한 손가락 터치 켜기/끄기 |
 | ↻ / ↺ | 시계 방향, 반시계 방향 회전 |
 | ⛶ | 해상도 선택 |
+| 🔍 | 창 확대/축소: 화면에 맞춤, 100%, 75%, 50% |
 | 📷 | 바탕 화면에 스크린샷 저장 |
 
 - RDP 창에 포커스가 있는 동안 Windows 키와 `Alt+Tab`은 세션으로 바로 전달됩니다.

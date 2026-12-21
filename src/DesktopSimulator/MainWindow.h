@@ -9,6 +9,8 @@
 #include "ActivityOverlay.h"
 #include "DeviceSkin.h"
 #include "DisplayProfile.h"
+#include <optional>
+
 #include "ListPopup.h"
 #include "RdpHost.h"
 #include "RdpSessionObserver.h"
@@ -78,6 +80,7 @@ private:
 
     void ExecuteCommand(ToolbarCommand command);
     void ChooseResolution();
+    void ChooseZoom();
     void ChangeProfile(const std::function<void(DisplayProfile&)>& change);
 
     HWND m_window = nullptr;
@@ -85,6 +88,8 @@ private:
     std::wstring m_statusText;
     bool m_topmost = false;
     bool m_hasBeenPlaced = false;
+    // 空值表示符合螢幕；否則是使用者選的比例，仍受螢幕放得下的上限約束
+    std::optional<double> m_zoom;
     bool m_trackingMouseLeave = false;
     WindowsButtonState m_windowsButton;
     DisplayProfile m_profile;
@@ -94,6 +99,7 @@ private:
     bool m_relaunchPending = false;
     ActivityMonitor m_activityMonitor;
     ListPopup m_resolutionList;
+    ListPopup m_zoomList;
     TouchController m_touch;
     RdpHost m_rdpHost;
 };

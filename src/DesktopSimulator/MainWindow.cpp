@@ -3,6 +3,7 @@
 #include <windowsx.h>
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 
 #include "AiAgentSetup.h"
@@ -208,6 +209,7 @@ LRESULT MainWindow::OnCreate() {
     m_activityMonitor.Start(m_window, kActivityChangedMessage);
     // 沒有清單只是無法切換解析度；原因已由 Traced 記錄
     m_resolutionList.Create(GetModuleHandleW(nullptr), m_window);
+    m_zoomList.Create(GetModuleHandleW(nullptr), m_window);
     // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
     m_touch.PrepareInjection();
     m_touch.SetAutoDisableNotification(m_window, kTouchAutoDisabledMessage);
@@ -407,6 +409,9 @@ void MainWindow::ExecuteCommand(ToolbarCommand command) {
         case ToolbarCommand::Resolution:
             ChooseResolution();
             break;
+        case ToolbarCommand::Zoom:
+            ChooseZoom();
+            break;
         case ToolbarCommand::Screenshot:
             CaptureScreenshot();
             break;
@@ -483,6 +488,21 @@ void MainWindow::ChooseResolution() {
     });
 }
 
+void MainWindow::ChooseZoom() {
+    std::vector<ListItem> items;
+    items.push_back(ListItem{Text(TextId::ZoomFit), !m_zoom.has_value()});
+    for (const double level : kZoomLevels) {
+        items.push_back(ListItem{std::format(L"{}%", std::lround(level * 100)), m_zoom == level});
+    }
+
+    const RECT buttonBounds = m_toolbarWindow.ScreenBoundsOf(ToolbarCommand::Zoom);
+    m_zoomList.Show(std::move(items), buttonBounds, GetDpiForWindow(m_window), [this](std::size_t itemIndex) {
+        // 第 0 項是「符合螢幕」，其後依序對應 kZoomLevels
+        m_zoom = itemIndex == 0 ? std::nullopt : std::optional<double>(kZoomLevels[itemIndex - 1]);
+        SizeWindowForSession();
+    });
+}
+
 // 先讓遠端套用新設定，成功才改變外框；失敗就維持原設定，外框與遠端才不會對不上
 void MainWindow::ChangeProfile(const std::function<void(DisplayProfile&)>& change) {
     const DisplayProfile previous = m_profile;
@@ -511,8 +531,10 @@ void MainWindow::SizeWindowForSession() {
     const int toolbarReserve = ToolbarWindow::ReservedWidth(dpi);
     const SIZE chrome = SkinChromeSize(dpi, m_profile.CurrentOrientation());
 
-    const double scale = FitScale(session, work.right - work.left - chrome.cx - toolbarReserve,
-                                  work.bottom - work.top - chrome.cy);
+    // 使用者選的比例不能大過螢幕放得下的上限，否則視窗會超出工作區
+    const double scale = std::min(FitScale(session, work.right - work.left - chrome.cx - toolbarReserve,
+                                           work.bottom - work.top - chrome.cy),
+                                  m_zoom.value_or(1.0));
     const int width = static_cast<int>(session.cx * scale) + chrome.cx;
     const int height = static_cast<int>(session.cy * scale) + chrome.cy;
 
