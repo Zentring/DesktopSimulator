@@ -30,7 +30,11 @@ inline constexpr unsigned kRdpDeviceScalePercent = 100;
 inline constexpr UINT32 kMaxTouchContacts = 1;
 inline constexpr UINT32 kSingleContactPointerId = 0;
 inline constexpr int kTouchContactHalfSizePixels = 2;
-inline constexpr UINT32 kTouchPressure = 32000;
+// POINTER_TOUCH_INFO 的壓力範圍是 0 到 1024，512 為文件的預設值
+inline constexpr UINT32 kTouchPressure = 512;
+// ERROR_NOT_READY 代表上一個 frame 還沒處理完，要重送同一個 frame
+inline constexpr int kInjectRetryCount = 5;
+inline constexpr DWORD kInjectRetryDelayMilliseconds = 1;
 inline constexpr UINT32 kTouchOrientationDegrees = 90;
 
 // 系統把觸控升級成滑鼠訊息時，會在 ExtraInfo 留下這個簽章，用來和真滑鼠區分

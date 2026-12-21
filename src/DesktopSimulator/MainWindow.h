@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+#include <functional>
 #include <string>
 
 #include "DeviceSkin.h"
@@ -69,7 +70,7 @@ private:
 
     void ExecuteCommand(ToolbarCommand command);
     void ChooseResolution();
-    void ApplyProfile();
+    void ChangeProfile(const std::function<void(DisplayProfile&)>& change);
 
     HWND m_window = nullptr;
     HFONT m_statusFont = nullptr;

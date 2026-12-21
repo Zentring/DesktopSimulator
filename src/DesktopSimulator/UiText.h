@@ -22,6 +22,7 @@ inline constexpr wchar_t kStatusLogonErrorFormat[] = L"登入失敗（代碼 {}�
 inline constexpr wchar_t kStatusDetailSeparator[] = L"：";
 inline constexpr wchar_t kStatusConnectFailedFormat[] = L"無法連線（{}，{}）";
 inline constexpr wchar_t kStatusInitFailedFormat[] = L"初始化失敗（{}）";
+inline constexpr wchar_t kResolutionChangeFailedFormat[] = L"無法變更解析度（{}），已維持原設定。";
 
 inline constexpr wchar_t kStatusRemoteDesktopDisabled[] =
     L"遠端桌面未啟用。請到「設定 > 系統 > 遠端桌面」開啟。";

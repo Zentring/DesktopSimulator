@@ -25,6 +25,9 @@ constexpr DWORD kMainWindowExStyle = WS_EX_APPWINDOW;
 // 建立時的暫用尺寸，之後由 SizeWindowForSession 決定實際大小與位置
 constexpr int kInitialWindowSize = 100;
 
+// 觸控注入失敗而自動退回滑鼠模式時，由控制項執行緒通知 UI 執行緒更新按鈕
+constexpr UINT kTouchAutoDisabledMessage = WM_APP + 1;
+
 // 選單命令不能為 0（0 代表取消）
 constexpr UINT kResolutionMenuBaseId = 1;
 
@@ -140,6 +143,9 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case WM_MOVE:
             DockToolbar();
             return 0;
+        case kTouchAutoDisabledMessage:
+            m_toolbarWindow.SetToggled(ToolbarCommand::Touch, false);
+            return 0;
         case WM_SETFOCUS:
             // 點外框或從別的程式切回來時，鍵盤都該直接進遠端，不必再點一次畫面
             m_rdpHost.FocusInput();
@@ -185,6 +191,7 @@ LRESULT MainWindow::OnCreate() {
                            [this](ToolbarCommand command) { ExecuteCommand(command); });
     // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
     m_touch.PrepareInjection();
+    m_touch.SetAutoDisableNotification(m_window, kTouchAutoDisabledMessage);
     if (!RegisterHotKey(m_window, kDisableTouchHotkeyId, kDisableTouchHotkeyModifiers, kDisableTouchHotkeyKey)) {
         // 別的程式佔用了這組按鍵；沒有逃生熱鍵時仍可用工具列按鈕關閉觸控
         TraceFailure(L"RegisterHotKey", LastErrorAsHResult());
@@ -347,12 +354,10 @@ void MainWindow::ExecuteCommand(ToolbarCommand command) {
             ToggleTouch();
             break;
         case ToolbarCommand::RotateClockwise:
-            m_profile.RotateClockwise();
-            ApplyProfile();
+            ChangeProfile([](DisplayProfile& profile) { profile.RotateClockwise(); });
             break;
         case ToolbarCommand::RotateCounterClockwise:
-            m_profile.RotateCounterClockwise();
-            ApplyProfile();
+            ChangeProfile([](DisplayProfile& profile) { profile.RotateCounterClockwise(); });
             break;
         case ToolbarCommand::Resolution:
             ChooseResolution();
@@ -397,7 +402,10 @@ void MainWindow::AttachTouchToSession() {
 
 void MainWindow::ToggleTouch() {
     const bool enable = !m_touch.IsEnabled();
-    m_touch.SetEnabled(enable);
+    // 尚未連線或注入不可用時維持滑鼠模式，按鈕也不亮起
+    if (!m_touch.SetEnabled(enable)) {
+        return;
+    }
     m_toolbarWindow.SetToggled(ToolbarCommand::Touch, enable);
 }
 
@@ -422,18 +430,28 @@ void MainWindow::ChooseResolution() {
     DestroyMenu(menu);
 
     if (chosen >= kResolutionMenuBaseId) {
-        m_profile.SelectPreset(chosen - kResolutionMenuBaseId);
-        ApplyProfile();
+        const std::size_t presetIndex = chosen - kResolutionMenuBaseId;
+        ChangeProfile([presetIndex](DisplayProfile& profile) { profile.SelectPreset(presetIndex); });
     }
 }
 
-void MainWindow::ApplyProfile() {
+// 先讓遠端套用新設定，成功才改變外框；失敗就維持原設定，外框與遠端才不會對不上
+void MainWindow::ChangeProfile(const std::function<void(DisplayProfile&)>& change) {
+    const DisplayProfile previous = m_profile;
+    change(m_profile);
+
+    if (m_rdpHost.IsConnected()) {
+        const HRESULT result = m_rdpHost.UpdateDisplay(m_profile.ToSessionDisplay());
+        if (FAILED(result)) {
+            m_profile = previous;
+            const std::wstring text = std::format(kResolutionChangeFailedFormat, FormatHResult(result));
+            MessageBoxW(m_window, text.c_str(), kMainWindowTitle, MB_OK | MB_ICONWARNING);
+            return;
+        }
+    }
     SizeWindowForSession();
     // 旋轉會改變 Windows 實體鍵與前鏡頭所在的邊
     InvalidateRect(m_window, nullptr, FALSE);
-    if (m_rdpHost.IsConnected()) {
-        m_rdpHost.UpdateDisplay(m_profile.ToSessionDisplay());
-    }
 }
 
 // 視窗大小由工作階段解析度加上兩側外框決定，超過工作區（含右側工具列）時等比例縮小。

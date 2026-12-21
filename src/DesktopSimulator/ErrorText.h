@@ -19,9 +19,10 @@ inline void TraceFailure(std::wstring_view operation, HRESULT result) {
     OutputDebugStringW(message.c_str());
 }
 
-// 最近一次失敗的步驟名稱，供畫面顯示。所有呼叫都在 UI 執行緒，不需要同步
+// 最近一次失敗的步驟名稱，供畫面顯示。觸控的輸入視窗在控制項自己的執行緒上也會呼叫 Traced，
+// 所以每個執行緒各存一份，畫面只會讀到 UI 執行緒自己的失敗
 inline std::wstring& LastFailedOperation() {
-    static std::wstring operation;
+    static thread_local std::wstring operation;
     return operation;
 }
 

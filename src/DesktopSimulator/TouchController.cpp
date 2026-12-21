@@ -45,7 +45,7 @@ POINTER_TOUCH_INFO MakeContact(UINT32 pointerFlags, POINT position) {
 
 }  // namespace
 
-TouchController* TouchController::s_attached = nullptr;
+TouchController::HookState TouchController::s_hook;
 
 TouchController::~TouchController() {
     Detach();
@@ -66,6 +66,9 @@ HRESULT TouchController::PrepareInjection() {
 HRESULT TouchController::Attach(HWND inputWindow) {
     Detach();
 
+    // 持鎖換程序：控制項執行緒一進到我們的視窗程序就會等鎖，等到原始程序存好才往下走，
+    // 不會看到「已換程序、卻還沒有原始程序可轉送」的空檔
+    const std::lock_guard<std::mutex> lock(s_hook.mutex);
     // 視窗在控制項的執行緒上，SetWindowSubclass 只能用在同一執行緒，所以直接換視窗程序
     SetLastError(ERROR_SUCCESS);
     const LONG_PTR previous =
@@ -73,9 +76,9 @@ HRESULT TouchController::Attach(HWND inputWindow) {
     if (previous == 0) {
         return Traced(LastErrorAsHResult(), L"SetWindowLongPtr(GWLP_WNDPROC)");
     }
-    m_originalProc = reinterpret_cast<WNDPROC>(previous);
+    s_hook.originalProc = reinterpret_cast<WNDPROC>(previous);
+    s_hook.controller = this;
     m_inputWindow = inputWindow;
-    s_attached = this;
     return S_OK;
 }
 
@@ -84,30 +87,48 @@ void TouchController::Detach() {
         return;
     }
     EndContact();
+
+    const std::lock_guard<std::mutex> lock(s_hook.mutex);
     // 重新連線時舊視窗可能已被控制項銷毀，視窗程序已隨視窗消失
     if (IsWindow(m_inputWindow)) {
-        SetWindowLongPtrW(m_inputWindow, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(m_originalProc));
+        SetWindowLongPtrW(m_inputWindow, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(s_hook.originalProc));
     }
-    s_attached = nullptr;
+    // 只解除物件，不清原始程序：已進入視窗程序、尚未轉送的訊息仍要用它
+    s_hook.controller = nullptr;
     m_inputWindow = nullptr;
-    m_originalProc = nullptr;
 }
 
-void TouchController::SetEnabled(bool enabled) {
+bool TouchController::SetEnabled(bool enabled) {
+    if (enabled && (!m_injectionReady || m_inputWindow == nullptr)) {
+        return false;
+    }
+    // 先關閉旗標再收尾：之後才進來的 BeginContact 會在鎖內看到已關閉而放棄
+    m_enabled = enabled;
     if (!enabled) {
         EndContact();
     }
-    m_enabled = enabled;
+    return true;
+}
+
+void TouchController::SetAutoDisableNotification(HWND window, UINT message) {
+    m_notifyWindow = window;
+    m_notifyMessage = message;
 }
 
 LRESULT CALLBACK TouchController::InputWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
-    TouchController* self = s_attached;
-    if (self == nullptr) {
-        // 已解除連結但訊息仍在途中，沒有原始程序可呼叫時只能交給系統預設處理
+    TouchController* self = nullptr;
+    WNDPROC originalProc = nullptr;
+    {
+        const std::lock_guard<std::mutex> lock(s_hook.mutex);
+        self = s_hook.controller;
+        originalProc = s_hook.originalProc;
+    }
+    if (originalProc == nullptr) {
+        // 正常流程不會發生：掛接完成前這裡會等鎖
         return DefWindowProcW(window, message, wParam, lParam);
     }
 
-    if (self->m_enabled) {
+    if (self != nullptr && self->m_enabled) {
         if (message == WM_SETCURSOR && LOWORD(lParam) == HTCLIENT) {
             // 觸控沒有游標，統一顯示準心，不讓 RDP 套用遠端的游標形狀
             SetCursor(LoadCursorW(nullptr, IDC_CROSS));
@@ -120,7 +141,7 @@ LRESULT CALLBACK TouchController::InputWindowProc(HWND window, UINT message, WPA
             return 0;
         }
     }
-    return CallWindowProcW(self->m_originalProc, window, message, wParam, lParam);
+    return CallWindowProcW(originalProc, window, message, wParam, lParam);
 }
 
 bool TouchController::HandlePointerMessage(UINT message, WPARAM wParam) {
@@ -199,16 +220,41 @@ bool TouchController::HandleLegacyMouseMessage(HWND window, UINT message, LPARAM
 
 HRESULT TouchController::InjectContact(UINT32 pointerFlags, POINT position) {
     const POINTER_TOUCH_INFO contact = MakeContact(pointerFlags, position);
-    if (!InjectTouchInput(1, &contact)) {
-        return Traced(LastErrorAsHResult(), L"InjectTouchInput");
+    DWORD error = ERROR_SUCCESS;
+    for (int attempt = 0; attempt < kInjectRetryCount; ++attempt) {
+        if (InjectTouchInput(1, &contact)) {
+            return S_OK;
+        }
+        error = GetLastError();
+        if (error != ERROR_NOT_READY) {
+            break;
+        }
+        // 上一個 frame 還沒處理完，文件要求重送同一個 frame
+        Sleep(kInjectRetryDelayMilliseconds);
     }
-    return S_OK;
+    return Traced(HRESULT_FROM_WIN32(error), L"InjectTouchInput");
+}
+
+void TouchController::DisableAfterInjectionFailure() {
+    m_enabled = false;
+    if (m_notifyWindow != nullptr) {
+        PostMessageW(m_notifyWindow, m_notifyMessage, 0, 0);
+    }
 }
 
 void TouchController::BeginContact(POINT position) {
     const std::lock_guard<std::mutex> lock(m_contactMutex);
-    m_contactDown = SUCCEEDED(InjectContact(kContactDownFlags, position));
+    // 輸入執行緒可能在關閉之前就讀到「已啟用」，進鎖後再確認一次
+    if (!m_enabled) {
+        return;
+    }
+    const HRESULT result = InjectContact(kContactDownFlags, position);
+    m_contactDown = SUCCEEDED(result);
     m_lastPosition = position;
+    if (FAILED(result)) {
+        // 注入不可用時繼續吞掉滑鼠只會讓使用者點了沒反應，退回滑鼠模式
+        DisableAfterInjectionFailure();
+    }
 }
 
 void TouchController::UpdateContact(POINT position) {
@@ -216,10 +262,11 @@ void TouchController::UpdateContact(POINT position) {
     if (!m_contactDown) {
         return;
     }
-    if (SUCCEEDED(InjectContact(kContactUpdateFlags, position))) {
+    const HRESULT result = InjectContact(kContactUpdateFlags, position);
+    if (SUCCEEDED(result)) {
         m_lastPosition = position;
-    } else {
-        // 失敗時系統已取消接觸點，繼續送更新只會得到「參數無效」，直接結束這次觸控
+    } else if (result != HRESULT_FROM_WIN32(ERROR_NOT_READY)) {
+        // 其他失敗時系統已取消接觸點，繼續送更新只會得到「參數無效」，直接結束這次觸控
         m_contactDown = false;
     }
 }
@@ -230,8 +277,11 @@ void TouchController::EndContact() {
         return;
     }
     // 放開時的座標必須與上一次更新相同，否則注入失敗並取消接觸點
-    InjectContact(POINTER_FLAG_UP, m_lastPosition);
-    m_contactDown = false;
+    const HRESULT result = InjectContact(POINTER_FLAG_UP, m_lastPosition);
+    // 重試後仍未就緒時接觸點還在系統裡，保留狀態讓下一次放開或更新再試
+    if (result != HRESULT_FROM_WIN32(ERROR_NOT_READY)) {
+        m_contactDown = false;
+    }
 }
 
 }  // namespace simulator

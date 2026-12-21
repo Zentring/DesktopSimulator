@@ -26,10 +26,23 @@ public:
     HRESULT Attach(HWND inputWindow);
     void Detach();
 
-    void SetEnabled(bool enabled);
+    // 啟用需要注入已就緒且輸入視窗已掛接，否則滑鼠會被吞掉卻沒有觸控；
+    // 回傳 false 代表沒有改變狀態
+    bool SetEnabled(bool enabled);
     bool IsEnabled() const { return m_enabled; }
 
+    // 注入失敗而自動退回滑鼠模式時，以 PostMessage 通知 UI 執行緒更新按鈕
+    void SetAutoDisableNotification(HWND window, UINT message);
+
 private:
+    // 視窗程序在控制項的執行緒上，與 UI 執行緒的掛接、解除共用這份資料
+    struct HookState {
+        std::mutex mutex;
+        TouchController* controller = nullptr;
+        // 解除後仍保留，讓已經進入視窗程序的訊息還有原始程序可轉送
+        WNDPROC originalProc = nullptr;
+    };
+
     static LRESULT CALLBACK InputWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
     // 回傳 true 代表訊息已處理，不再交給 RDP 控制項
@@ -39,14 +52,15 @@ private:
     void BeginContact(POINT position);
     void UpdateContact(POINT position);
     void EndContact();
-
     // 需持有 m_contactMutex
+    void DisableAfterInjectionFailure();
     HRESULT InjectContact(UINT32 pointerFlags, POINT position);
 
     HWND m_inputWindow = nullptr;
-    WNDPROC m_originalProc = nullptr;
     std::atomic<bool> m_enabled{false};
     bool m_injectionReady = false;
+    HWND m_notifyWindow = nullptr;
+    UINT m_notifyMessage = 0;
 
     // UI 執行緒（切換開關）與控制項執行緒（輸入訊息）都會動到接觸狀態
     std::mutex m_contactMutex;
@@ -54,7 +68,7 @@ private:
     POINT m_lastPosition{};
 
     // 同一時間只會有一個 RDP 控制項，視窗程序需要靠它找回物件
-    static TouchController* s_attached;
+    static HookState s_hook;
 };
 
 }  // namespace simulator
