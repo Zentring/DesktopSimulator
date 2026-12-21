@@ -22,6 +22,12 @@ HRESULT WriteScreenshotDelivery(ScreenshotDelivery delivery);
 bool ReadActivityOverlayEnabled();
 HRESULT WriteActivityOverlayEnabled(bool enabled);
 
+// 安裝 AI 控制時記下模擬器的路徑，之後 sessionctl 才找得到要啟動哪個程式；
+// 沒記錄過（沒安裝，或設定檔被刪）時回傳空字串
+std::wstring ReadSimulatorPath();
+HRESULT WriteSimulatorPath(const std::wstring& path);
+void ClearSimulatorPath();
+
 // 存成檔案時的截圖資料夾
 HRESULT ResolveScreenshotFolder(std::wstring& folder, bool createIfMissing);
 

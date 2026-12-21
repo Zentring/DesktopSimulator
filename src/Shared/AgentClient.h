@@ -27,4 +27,7 @@ bool SendAgentRequest(const AgentEndpoint& endpoint, const wchar_t* method, cons
 bool CallAgent(const wchar_t* method, const std::wstring& pathAndQuery, std::string_view body, AgentReply& reply,
                std::string& errorMessage);
 
+// 代理程式現在答不答得出 /health。不做診斷、不產生說明，給輪詢用：等它起來的過程中連不上是預期的
+bool ProbeAgent(AgentReply& reply);
+
 }  // namespace agent_client

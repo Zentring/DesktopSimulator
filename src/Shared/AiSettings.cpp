@@ -14,6 +14,9 @@ constexpr wchar_t kOverlayOn[] = L"on";
 constexpr wchar_t kDeliveryInline[] = L"inline";
 constexpr wchar_t kDeliveryFile[] = L"file";
 constexpr wchar_t kScreenshotFolderName[] = L"screenshots";
+constexpr wchar_t kSimulatorSection[] = L"simulator";
+constexpr wchar_t kSimulatorPathKey[] = L"path";
+constexpr DWORD kPathBufferChars = 4096;
 constexpr DWORD kValueBufferChars = 16;
 
 HRESULT ResolveSettingsPath(std::wstring& path, bool createFolder) {
@@ -67,6 +70,42 @@ HRESULT WriteActivityOverlayEnabled(bool enabled) {
     return WritePrivateProfileStringW(kAiSection, kOverlayKey, enabled ? kOverlayOn : kOverlayOff, path.c_str())
                ? S_OK
                : HRESULT_FROM_WIN32(GetLastError());
+}
+
+std::wstring ReadSimulatorPath() {
+    std::wstring settingsPath;
+    if (FAILED(ResolveSettingsPath(settingsPath, false))) {
+        return {};
+    }
+    std::wstring value(kPathBufferChars, L'\0');
+    const DWORD length = GetPrivateProfileStringW(kSimulatorSection, kSimulatorPathKey, L"", value.data(), kPathBufferChars, settingsPath.c_str());
+    // 緩衝區剛好填滿代表被截斷，截斷的路徑不能拿來啟動程式
+    if (length == 0 || length >= kPathBufferChars - 1) {
+        return {};
+    }
+    value.resize(length);
+    return value;
+}
+
+HRESULT WriteSimulatorPath(const std::wstring& path) {
+    if (ReadSimulatorPath() == path) {
+        return S_OK;
+    }
+    std::wstring settingsPath;
+    const HRESULT result = ResolveSettingsPath(settingsPath, true);
+    if (FAILED(result)) {
+        return result;
+    }
+    return WritePrivateProfileStringW(kSimulatorSection, kSimulatorPathKey, path.c_str(), settingsPath.c_str()) ? S_OK
+                                                                                                                : HRESULT_FROM_WIN32(GetLastError());
+}
+
+void ClearSimulatorPath() {
+    std::wstring settingsPath;
+    if (SUCCEEDED(ResolveSettingsPath(settingsPath, false))) {
+        // 值給 nullptr 是刪除該鍵；檔案本來就沒有也無妨
+        WritePrivateProfileStringW(kSimulatorSection, kSimulatorPathKey, nullptr, settingsPath.c_str());
+    }
 }
 
 HRESULT ResolveScreenshotFolder(std::wstring& folder, bool createIfMissing) {

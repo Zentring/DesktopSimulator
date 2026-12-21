@@ -5,6 +5,7 @@
 
 #include <format>
 
+#include "AiAgentSetup.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
 #include "ErrorText.h"
@@ -83,6 +84,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
         return simulator::RunElevatedChildSessionSetup();
     }
 
+    if (simulator::IsHeadlessInstallRequested(commandLine)) {
+        return simulator::RunHeadlessInstall();
+    }
+
     // 由舊的模擬器重新開啟時，先等它結束；否則單一實例檢查會把這個新程序當成多開而退出
     if (const std::optional<DWORD> previousProcess = simulator::ParseAfterExitArgument(commandLine)) {
         simulator::WaitForPreviousInstance(*previousProcess);
@@ -107,6 +112,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
         ReportStartupFailure(result);
         return simulator::kExitFailure;
     }
+
+    simulator::RefreshAiInstall();
 
     int exitCode = simulator::kExitFailure;
     {

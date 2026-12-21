@@ -22,6 +22,7 @@ Prefer the MCP tools (server `desktop-simulator`). If they are not connected but
 | Enter text | `type_text` | `type <text>` |
 | Shortcuts and function keys | `press_keys` | `key <keys>` |
 | Session id and size | `session_info` | `info` |
+| Open the simulator and wait for the agent | `start_simulator` | `start` |
 | End the session | `logout` | `logout [--force]` |
 
 ## Work in a loop
@@ -52,5 +53,5 @@ Coordinates are pixels of the Child Session screen with the origin at the top le
 - `ui_tree` cannot read windows running as administrator, and custom-drawn UI may be missing from it; use the screenshot there.
 - It is the same Windows account as the owner but a separate session: programs and documents open on the owner's desktop are not there, and files are shared.
 - Only one Child Session exists at a time.
-- If a tool fails because the agent is not reachable, the message says which situation it is (no Child Session, waiting at the sign-in screen for a password, window not connected, AI control not installed, agent not started) and what the user must do. All of these need the user: stop calling tools, tell the user, and wait for them to say it is fixed. Retrying in a loop looks like the software is broken. The only exception is a Child Session that signed in a moment ago: wait about 15 seconds and retry once. Do not try to work around it.
+- If a tool fails because the agent is not reachable, the message says which situation it is. When the simulator is closed (no Child Session, or the window is not open), call `start_simulator` once: it opens DesktopSimulator and waits for the agent. It cannot type the user's Windows password, so when the message says the sign-in or Windows Security window is waiting, or AI control is not installed, or the agent did not start, stop calling tools, tell the user, and wait for them to say it is fixed. Retrying in a loop looks like the software is broken. The only exception is a Child Session that signed in a moment ago: wait about 15 seconds and retry once. Do not try to work around it.
 - Do not `logout` unless the user asks. It ends the session and everything running in it.

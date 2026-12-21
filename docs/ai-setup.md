@@ -9,7 +9,9 @@ DesktopSimulator lets an AI tool see and operate the Child Session without touch
 3. The settings window shows the path of `sessionctl.exe`, usually `C:\Users\<you>\AppData\Local\DesktopSimulator\bin\sessionctl.exe`. Use **Copy path** and substitute it below.
 4. If a Child Session is already open, DesktopSimulator offers to sign it out and reopen itself: choose **Sign out and reopen**. This closes every program open in the Child Session. The agent is started by a sign-in task, so a Child Session that was already signed in before you installed does not have it. Closing the window is not enough, because that only disconnects.
 
-The agent only runs inside the Child Session, and only while its window is connected. When it is not, tool calls fail with a message saying so.
+Without a window, an AI tool can do all of this itself, and the same steps update an existing install: download the release zip, extract it to `%LOCALAPPDATA%\DesktopSimulator\app`, and run `DesktopSimulator.exe --install-ai` from there. It opens no window, installs the same way as the button, records that folder as the simulator to start, prints the result to a redirected stdout (in PowerShell pipe it to `Out-String` so the call waits), and exits with code 0 on success.
+
+The agent only runs inside the Child Session, and only while its window is connected. When it is not, tool calls fail with a message saying so. The AI can open DesktopSimulator itself (`start_simulator`, or `sessionctl start`) after **Install**; the one step only you can do is typing your Windows password when the simulator asks for it.
 
 ## 2. Add the MCP server
 
@@ -54,7 +56,7 @@ or in `~/.gemini/settings.json`:
 }
 ```
 
-Restart the tool and list its MCP servers to confirm `desktop-simulator` is connected. It offers ten tools: `screenshot`, `ui_tree`, `click`, `mouse`, `drag`, `scroll`, `type_text`, `press_keys`, `session_info` and `logout`.
+Restart the tool and list its MCP servers to confirm `desktop-simulator` is connected. It offers eleven tools: `screenshot`, `ui_tree`, `click`, `mouse`, `drag`, `scroll`, `type_text`, `press_keys`, `session_info`, `start_simulator` and `logout`.
 
 ## 3. Add the skill (optional)
 

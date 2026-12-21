@@ -29,6 +29,10 @@ inline constexpr wchar_t kAfterExitArgumentPrefix[] = L"--after-exit=";
 // 登出可能要一陣子（程式要先關閉），所以等得久一點；逾時就放行，由單一實例檢查把舊視窗帶到前景
 inline constexpr unsigned long kPreviousInstanceWaitMilliseconds = 60000;
 
+// 不開視窗、直接安裝 AI 控制後結束。給 AI 工具用：使用者只把提示詞貼給它、手上連模擬器都沒有時，
+// 它下載解壓後就能自己完成安裝，不必等人去按設定視窗裡的按鈕
+inline constexpr wchar_t kInstallAiArgument[] = L"--install-ai";
+
 // GetKeyState 回傳值的最高位元：按鍵目前是否按住
 inline constexpr SHORT kKeyDownMask = static_cast<SHORT>(0x8000);
 

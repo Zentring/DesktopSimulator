@@ -13,6 +13,7 @@
 #include "AiSettings.h"
 #include "Query.h"
 #include "ScreenshotStore.h"
+#include "SimulatorLauncher.h"
 #include "Strings.h"
 
 namespace mcp {
@@ -170,6 +171,11 @@ ToolOutput SessionInfo(const Arguments&) {
     return Perform(L"GET", kHealthPath, Query{});
 }
 
+ToolOutput StartSimulatorTool(const Arguments&) {
+    const agent_client::StartOutcome outcome = agent_client::StartSimulator();
+    return outcome.ready ? Text(outcome.message) : Failure(outcome.message);
+}
+
 ToolOutput UiTree(const Arguments& arguments) {
     Query query;
     if (const std::optional<std::string> root = arguments.Choice(kTreeRootParameter, {kTreeRootForeground, kTreeRootDesktop})) {
@@ -311,6 +317,10 @@ const ToolDefinition kTools[] = {
     {"session_info",
      "Child Session id and screen size. Also tells whether the agent is reachable.",
      R"json({"type":"object","properties":{}})json", ToolKind::ReadOnly, SessionInfo},
+    {"start_simulator",
+     "Open DesktopSimulator if it is not open and wait until the agent is reachable. Use it when another tool says there is no Child Session "
+     "or the simulator is closed. It cannot type the user's Windows password: if it reports that, tell the user and wait.",
+     R"json({"type":"object","properties":{}})json", ToolKind::Action, StartSimulatorTool},
     {"logout",
      "Sign out of the Child Session, ending the agent and everything running in it. Only when the user wants the session closed; unsaved work "
      "is lost with force.",

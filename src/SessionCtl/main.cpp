@@ -13,6 +13,7 @@
 #include "AgentInstaller.h"
 #include "AgentEndpoint.h"
 #include "AgentProtocol.h"
+#include "SimulatorLauncher.h"
 #include "McpServer.h"
 #include "Query.h"
 #include "Strings.h"
@@ -47,6 +48,7 @@ constexpr char kUsage[] =
     "                        press keys. Keys pressed together are joined with \u00B7, steps in order are\n"
     "                        separated by spaces or \u2192: CTRL\u00B7A CTRL\u00B7C, WIN \u2192 ENTER, W\u00B7D\n"
     "                        --hold keeps them down for <ms> (max 5000); --down / --up press or release only\n"
+    "  start                 open DesktopSimulator if it is closed and wait until the agent answers\n"
     "  mcp                   run as an MCP server on stdin/stdout (for Claude, Codex, Gemini and other MCP clients)\n"
     "  logout [--force]      sign out of the Child Session; --force closes programs that refuse to quit\n"
     "  install               start the session agent automatically when a Child Session signs in\n"
@@ -85,6 +87,15 @@ int RunInfo() {
         PrintBody(reply);
     }
     return result;
+}
+
+int RunStart() {
+    const agent_client::StartOutcome outcome = agent_client::StartSimulator();
+    if (!outcome.ready) {
+        return Fail(outcome.message);
+    }
+    std::fputs((outcome.message + "\n").c_str(), stdout);
+    return kExitSuccess;
 }
 
 int RunShot(const std::wstring& outputPath) {
@@ -335,6 +346,9 @@ int wmain(int argumentCount, wchar_t** argumentValues) {
 
     if (command == L"info" && arguments.size() == 1) {
         return RunInfo();
+    }
+    if (command == L"start" && arguments.size() == 1) {
+        return RunStart();
     }
     if (command == L"shot" && arguments.size() == 2) {
         return RunShot(arguments[1]);

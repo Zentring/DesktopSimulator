@@ -112,4 +112,11 @@ bool CallAgent(const wchar_t* method, const std::wstring& pathAndQuery, std::str
     return true;
 }
 
+bool ProbeAgent(AgentReply& reply) {
+    AgentEndpoint endpoint;
+    std::string ignoredReason;
+    return LoadAgentEndpoint(endpoint, ignoredReason) &&
+           SendAgentRequest(endpoint, L"GET", ToWide(agent_protocol::kHealthPath), {}, reply, ignoredReason) && reply.status == kStatusOk;
+}
+
 }  // namespace agent_client

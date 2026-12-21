@@ -91,19 +91,23 @@ Ein KI-Tool arbeitet in der Child Session, einem getrennten Desktop desselben Ko
 
 ### Mit einem KI-Tool einrichten
 
-In Claude Code, Codex CLI oder Gemini CLI einfügen. „Installieren“ in DesktopSimulator ist der eine Schritt, den die KI nicht ausführen kann; sie hält dort an und bittet darum. Manuelle Schritte: [Einrichtung](../ai-setup.md).
+In Claude Code, Codex CLI oder Gemini CLI einfügen. Sie lädt DesktopSimulator selbst herunter und installiert es; nur Ihr Windows-Kennwort kann sie nicht eingeben, dort hält sie an und bittet darum. Manuelle Schritte: [Einrichtung](../ai-setup.md).
 
 ```text
 Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
 
-1. Check that %LOCALAPPDATA%\DesktopSimulator\bin\sessionctl.exe exists. If it does not, stop and tell me to open
-   DesktopSimulator, choose the robot icon on the toolbar, then Install. Wait until I say it is done.
+1. Install or update DesktopSimulator yourself, even if it is already installed: download
+   https://github.com/zentring/DesktopSimulator/releases/latest/download/DesktopSimulator-x64.zip, extract it over
+   %LOCALAPPDATA%\DesktopSimulator\app (overwrite; if a file is in use, skip it), then run
+   "DesktopSimulator.exe --install-ai" from there and wait for it to exit (it opens no window; exit code 0 means
+   installed. In PowerShell pipe it to Out-String so it waits).
 2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
    (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
-3. If your tool supports skills, install https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator
-   into its user-level skills folder.
-4. Verify with: sessionctl.exe info
-   If it fails, the message says what I must do. Tell me and wait; do not retry in a loop.
+3. If your tool supports skills, install or overwrite skills\desktop-simulator (from the extracted folder, or
+   https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator) into its user-level skills folder.
+4. Verify with: sessionctl.exe start
+   It opens DesktopSimulator if it is closed and waits for the agent. If it says I must do something (for example
+   type my Windows password), tell me and wait; do not retry in a loop.
 5. Tell me to restart you so the MCP server loads.
 
 Never log out of the Child Session unless I ask.
