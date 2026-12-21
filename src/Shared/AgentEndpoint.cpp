@@ -43,7 +43,7 @@ bool LoadAgentEndpoint(AgentEndpoint& endpoint, std::string& errorMessage) {
     }
     std::ifstream file(path, std::ios::binary);
     if (!file) {
-        errorMessage = "agent.json not found; connect the Child Session first so the agent starts";
+        errorMessage = "agent.json not found";
         return false;
     }
     std::ostringstream content;
@@ -55,7 +55,7 @@ bool LoadAgentEndpoint(AgentEndpoint& endpoint, std::string& errorMessage) {
     const auto [end, error] = std::from_chars(portText.data(), portText.data() + portText.size(), port);
     endpoint.token = std::string(FindJsonValue(json, agent_protocol::kConfigTokenKey, true));
     if (error != std::errc{} || port == 0 || port > 65535 || endpoint.token.empty()) {
-        errorMessage = "agent.json is malformed; restart the agent by reconnecting the Child Session";
+        errorMessage = "agent.json is malformed";
         return false;
     }
     endpoint.port = static_cast<unsigned short>(port);

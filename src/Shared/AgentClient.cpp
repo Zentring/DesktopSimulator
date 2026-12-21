@@ -4,6 +4,7 @@
 
 #include <memory>
 
+#include "AgentDiagnosis.h"
 #include "AgentProtocol.h"
 
 namespace agent_client {
@@ -85,7 +86,7 @@ bool SendAgentRequest(const AgentEndpoint& endpoint, const wchar_t* method, cons
                                          bodySize, 0) &&
                       WinHttpReceiveResponse(request.get(), nullptr);
     if (!sent) {
-        errorMessage = "agent is not reachable; reconnect the Child Session so the agent restarts";
+        errorMessage = "agent is not reachable";
         return false;
     }
     if (!QueryStatus(request.get(), reply.status) || !ReadResponseBody(request.get(), reply.body)) {
@@ -100,6 +101,8 @@ bool CallAgent(const wchar_t* method, const std::wstring& pathAndQuery, std::str
     AgentEndpoint endpoint;
     if (!LoadAgentEndpoint(endpoint, errorMessage) ||
         !SendAgentRequest(endpoint, method, pathAndQuery, body, reply, errorMessage)) {
+        // 找不到設定檔或連不上，都是代理程式沒在跑；原因交給診斷說明，讓呼叫端拿到的是可執行的指示
+        errorMessage = DescribeAgentUnavailable(errorMessage);
         return false;
     }
     if (reply.status != kStatusOk) {

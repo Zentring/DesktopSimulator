@@ -52,5 +52,5 @@ Coordinates are pixels of the Child Session screen with the origin at the top le
 - `ui_tree` cannot read windows running as administrator, and custom-drawn UI may be missing from it; use the screenshot there.
 - It is the same Windows account as the owner but a separate session: programs and documents open on the owner's desktop are not there, and files are shared.
 - Only one Child Session exists at a time.
-- If a tool says the agent is not reachable, ask the user to open DesktopSimulator and connect to the Child Session (AI control must be installed from the toolbar). Do not try to work around it.
+- If a tool fails because the agent is not reachable, the message says which situation it is (no Child Session, waiting at the sign-in screen for a password, window not connected, AI control not installed, agent not started) and what the user must do. All of these need the user: stop calling tools, tell the user, and wait for them to say it is fixed. Retrying in a loop looks like the software is broken. The only exception is a Child Session that signed in a moment ago: wait about 15 seconds and retry once. Do not try to work around it.
 - Do not `logout` unless the user asks. It ends the session and everything running in it.

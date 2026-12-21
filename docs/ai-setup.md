@@ -7,7 +7,7 @@ DesktopSimulator lets an AI tool see and operate the Child Session without touch
 1. Open DesktopSimulator and connect to the Child Session.
 2. Choose the robot icon on the toolbar, then **Install**. This unpacks the tools and registers the agent to start whenever a Child Session signs in.
 3. The settings window shows the path of `sessionctl.exe`, usually `C:\Users\<you>\AppData\Local\DesktopSimulator\bin\sessionctl.exe`. Use **Copy path** and substitute it below.
-4. Reconnect the Child Session once, so the agent starts.
+4. Sign out of the Child Session (closing the window only disconnects it) and connect again, so the agent starts. The agent is started by a sign-in task, so a Child Session that was already signed in before you installed will not have it.
 
 The agent only runs inside the Child Session, and only while its window is connected. When it is not, tool calls fail with a message saying so.
 

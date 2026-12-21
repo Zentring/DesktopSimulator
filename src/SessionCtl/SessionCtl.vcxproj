@@ -52,13 +52,13 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(ProjectDir)..\Shared;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\DesktopSimulator;$(ProjectDir)..\Shared;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>winhttp.lib;shell32.lib;ole32.lib;oleaut32.lib;taskschd.lib;secur32.lib;crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>winhttp.lib;wtsapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;taskschd.lib;secur32.lib;crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
@@ -86,6 +86,8 @@
     <ClCompile Include="..\Shared\DataFolder.cpp" />
     <ClCompile Include="..\Shared\AgentInstaller.cpp" />
     <ClCompile Include="..\Shared\AgentClient.cpp" />
+    <ClCompile Include="..\Shared\AgentDiagnosis.cpp" />
+    <ClCompile Include="..\Shared\SessionGuard.cpp" />
     <ClCompile Include="..\Shared\AgentEndpoint.cpp" />
     <ClCompile Include="Json.cpp" />
     <ClCompile Include="McpServer.cpp" />

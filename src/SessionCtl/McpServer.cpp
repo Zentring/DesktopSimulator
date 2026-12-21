@@ -47,8 +47,9 @@ constexpr char kInstructions[] =
     "- Text goes through type_text (any language, ignores IME). press_keys is for shortcuts and function keys; it sends physical keys, so "
     "a Chinese IME may swallow letters. Never send SHIFT alone.\n"
     "- It is the same Windows account as the owner but a separate session: programs opened in the owner's desktop are not there.\n"
-    "- If a tool says the agent is not reachable, ask the user to open DesktopSimulator and connect to the Child Session (the AI control "
-    "agent must be installed from the toolbar). Do not log out unless asked.";
+    "- If a tool fails because the agent is not reachable, the message says what is wrong and what the user must do (open DesktopSimulator, "
+    "sign in at the Child Session's sign-in screen, install AI control, sign out and reconnect). These need the user: stop calling tools, "
+    "tell the user, and wait. Retrying in a loop does not help and looks like the software is broken. Do not log out unless asked.";
 
 std::string EncodeBase64(const std::vector<char>& bytes) {
     DWORD length = 0;
