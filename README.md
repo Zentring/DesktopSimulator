@@ -1,4 +1,132 @@
-# DesktopSimulator
+<div align="center">
 
-Windows 11 Child Session 為底層的桌面模擬器，提供觸控、旋轉、解析度與 DPI 模擬。
+# Desktop Simulator
 
+**在 Windows 11 上模擬 Windows 平板：觸控、旋轉、解析度，不需要 Visual Studio。**
+
+重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 11 的 Child Session。<br>
+純原生 C++（Win32＋ATL），單一執行檔，沒有 .NET、沒有 Electron、沒有 WebView。
+
+<sub>A native C++ reimplementation of the Windows Simulator that shipped with Visual Studio 2012/2013, built on Windows 11 Child Sessions.</sub>
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![Language](https://img.shields.io/badge/C%2B%2B-20-00599C)
+![Runtime](https://img.shields.io/badge/runtime-static%20CRT%20%2B%20ATL-lightgrey)
+
+</div>
+
+<div align="center">
+<img src="docs/images/screenshot.jpg" alt="左：主機的 Windows 11。右：Desktop Simulator 內的同一版 Windows 11，外框為 Win8 平板樣式，右側為工具列" width="1100">
+</div>
+
+---
+
+## 功能
+
+| | |
+|---|---|
+| **裝置外框** | 無邊框、圓角的 Windows 8 平板外型。Windows 實體鍵在邊框上，按下即送出 Windows 鍵；按住外框任何地方可拖曳視窗 |
+| **單指觸控** | 滑鼠轉成真正的觸控輸入，經 MS-RDPEI 送進遠端，網頁的 Pointer Events 收到的是 `touch` |
+| **旋轉** | 順時針、逆時針 90°。視窗原地變形，Windows 鍵與前鏡頭跟著換邊 |
+| **解析度** | 與原版模擬器相同的九組清單，連同實體尺寸與縮放比例一併模擬 |
+| **截圖** | 存成 PNG 到桌面 |
+| **置頂** | 外框與工具列一起置頂 |
+| **獨立工具列** | 貼在外框旁的小視窗，點擊不搶焦點，遠端的鍵盤輸入不會中斷 |
+
+## 運作方式
+
+```mermaid
+flowchart LR
+    subgraph Host["主機（DesktopSimulator.exe）"]
+        Skin["裝置外框<br/>MainWindow"]
+        Tool["工具列<br/>ToolbarWindow"]
+        Touch["TouchController<br/>滑鼠 → 觸控注入"]
+        Rdp["RdpHost<br/>MsRdpClient10 ActiveX"]
+        Skin --- Tool
+        Skin --> Rdp
+        Touch --> Rdp
+    end
+    Rdp -- "ConnectToChildSession<br/>localhost、CredSSP" --> Child["Child Session<br/>完整的 Windows 桌面"]
+    Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
+```
+
+- 畫面來自 **Child Session**：Windows 11 內建的本機巢狀工作階段，與主機共用同一個 Windows、使用者設定檔與檔案系統。
+- 觸控由 `InjectTouchInput` 注入到自己的視窗，RDP 控制項再以 MS-RDPEI 轉送，遠端不需要任何代理程式。
+- 解析度、實體尺寸、方向與縮放透過 `UpdateSessionDisplaySettings` 即時套用，不必重新連線。
+
+## 需求
+
+- Windows 11（含家用版。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
+- 遠端桌面連線未被停用（登錄 `fDenyTSConnections` 為 0，預設即是）。不需要 RDP Wrapper 一類的修改工具
+- 已啟用 **Child Session**。啟動時會檢查前兩項，沒滿足會在視窗內說明
+- 以帳號密碼登入的工作階段。以 PIN 登入時是否可行尚在驗證，細節見 [功能規格](docs/features.md) 的「原版的限制與本專案的改進」
+
+<details>
+<summary>檢查與啟用 Child Session</summary>
+
+微軟只提供 API 這條路，沒有文件記載的設定開關：[`WTSEnableChildSessions`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsenablechildsessions) 啟用，[`WTSIsChildSessionsEnabled`](https://learn.microsoft.com/windows/win32/api/wtsapi32/nf-wtsapi32-wtsischildsessionsenabled) 檢查。
+
+檢查（一般權限）：
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSIsChildSessionsEnabled(out bool enabled);'
+$enabled = $false
+[void][Wts.Api]::WTSIsChildSessionsEnabled([ref]$enabled)
+$enabled
+```
+
+啟用，之後登出再登入。文件註明需要系統管理員；實測在 Windows 11 家用版（26300）以未提升權限的帳號也成功：
+
+```powershell
+Add-Type -Namespace Wts -Name Api -MemberDefinition '[DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSEnableChildSessions(bool enable);'
+[Wts.Api]::WTSEnableChildSessions($true)
+```
+
+</details>
+
+## 建置
+
+需要 Visual Studio（含「使用 C++ 的桌面開發」工作負載與 ATL）。
+
+```powershell
+msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
+```
+
+輸出在 `bin\x64\Release\DesktopSimulator.exe`。CRT 與 ATL 為靜態連結，不需要另外安裝執行階段。
+
+## 使用
+
+啟動後會自動連線並跳出 Windows 認證視窗，輸入目前帳號的密碼即可。
+
+| 按鈕 | 功能 |
+|---|---|
+| ✕ ／ − | 關閉、最小化 |
+| 📌 | 置頂 |
+| ☝ | 單指觸控開關 |
+| ↻ ／ ↺ | 順時針、逆時針旋轉 |
+| ⛶ | 選擇解析度 |
+| 📷 | 截圖到桌面 |
+
+- **Ctrl＋Alt＋T**：強制關閉觸控模式。RDP 控制項有焦點時按鍵會被送進遠端，這是模擬器自己攔下的逃生熱鍵。
+- 關閉視窗只會中斷連線，不登出 Child Session，session 內的程式與狀態會保留到下次連線。
+- 在 session 內登出，模擬器會自動結束。
+
+## 已知限制
+
+- **不支援雙指手勢**（捏合、旋轉）。注入端與 RDP 輸入視窗都已確認收得到兩指，但遠端只收到一指，原因在 `mstscax` 內部。調查過程與可行方向記錄在 [功能規格](docs/features.md) 的「雙指（捏合、旋轉）：擱置」。
+- **截圖是目前顯示的像素**，視窗縮小顯示時會放大回工作階段解析度，細節已在縮小時丟失。
+- 遠端的鍵盤配置不會同步本機設定。
+- 模擬網路與模擬定位尚未實作。
+
+## 文件
+
+[docs/features.md](docs/features.md) 收錄原版功能對照、逆向與實測的發現（標有文件、實測、推測三種來源）、觸控注入的設計取捨，以及路線圖。
+
+## 授權
+
+[MIT](LICENSE) © 2026 Zentring LTD.
+
+本專案與 Microsoft 無關。Windows、Visual Studio 為 Microsoft Corporation 的商標。
+
+截圖中的桌布為《蔚藍檔案》（Blue Archive）的同人圖，著作權屬原作者與版權方，不在本專案的 MIT 授權範圍內。
