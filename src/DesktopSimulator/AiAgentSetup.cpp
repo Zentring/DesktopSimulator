@@ -6,11 +6,9 @@
 #include <string>
 
 #include "AgentInstaller.h"
-#include "AiSettings.h"
 #include "AppConstants.h"
 #include "EmbeddedTools.h"
 #include "ErrorText.h"
-#include "ExecutablePath.h"
 
 namespace simulator {
 namespace {
@@ -41,20 +39,11 @@ bool IsAiAgentInstalled() {
     return installed;
 }
 
-HRESULT RecordSimulatorLocation() {
-    const std::wstring path = GetOwnExecutablePath();
-    return path.empty() ? Traced(LastErrorAsHResult(), L"GetOwnExecutablePath") : Traced(ai_settings::WriteSimulatorPath(path), L"WriteSimulatorPath");
-}
-
 HRESULT InstallAiAgent() {
     ExtractedTools tools;
     HRESULT result = ExtractEmbeddedTools(tools);
     if (SUCCEEDED(result)) {
         result = Traced(agent_install::InstallLogonTask(tools.agentPath), L"InstallLogonTask");
-    }
-    // 路徑是 AI 之後自己開模擬器的唯一依據，記不下來就等於裝了卻開不起來，所以算安裝失敗
-    if (SUCCEEDED(result)) {
-        result = RecordSimulatorLocation();
     }
     return result;
 }
@@ -63,16 +52,14 @@ void RefreshAiInstall() {
     if (!IsAiAgentInstalled()) {
         return;
     }
-    // 兩步各自失敗都已由 Traced 記錄，且不影響模擬器本身，所以不互相擋著
+    // 失敗已由 Traced 記錄，不影響模擬器本身
     ExtractedTools tools;
     ExtractEmbeddedTools(tools);
-    RecordSimulatorLocation();
 }
 
 HRESULT RemoveAiAgent() {
     const HRESULT result = Traced(agent_install::RemoveLogonTask(), L"RemoveLogonTask");
     if (SUCCEEDED(result)) {
-        ai_settings::ClearSimulatorPath();
         // 檔案被執行中的代理程式佔用而刪不掉時留著，下次安裝會覆蓋；不影響移除的結果
         RemoveExtractedTools();
     }

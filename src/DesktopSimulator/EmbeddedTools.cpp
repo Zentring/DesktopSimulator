@@ -3,11 +3,14 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <string>
 
 #include "AgentProtocol.h"
 #include "ContentHash.h"
 #include "DataFolder.h"
 #include "ErrorText.h"
+#include "ExecutablePath.h"
 #include "Resource.h"
 
 namespace simulator {
@@ -97,6 +100,29 @@ HRESULT ExtractOne(const std::filesystem::path& folder, const EmbeddedFile& file
     return FileHasContent(target, bytes) ? S_OK : ReplaceFile(target, bytes);
 }
 
+// 把正在執行的這份模擬器複製成工具資料夾裡的那份。使用者用哪一版、放在哪都無所謂：
+// 每次啟動（已安裝時）都會對齊，所以 AI 叫起來的永遠是最近一次跑過的那一版
+HRESULT CopyOwnExecutable(const std::filesystem::path& folder) {
+    const std::filesystem::path source = GetOwnExecutablePath();
+    if (source.empty()) {
+        return Traced(LastErrorAsHResult(), L"GetOwnExecutablePath");
+    }
+    const std::filesystem::path target = folder / agent_protocol::kSimulatorExecutableName;
+    std::error_code error;
+    if (std::filesystem::equivalent(source, target, error)) {
+        return S_OK;  // 現在跑的就是工具資料夾裡那份
+    }
+    std::ifstream stream(source, std::ios::binary);
+    const std::string content((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+    // 讀到的長度要等於檔案大小，才表示整份都讀進來了
+    const std::uintmax_t expectedSize = std::filesystem::file_size(source, error);
+    if (!stream.is_open() || error || content.empty() || content.size() != expectedSize) {
+        return Traced(HRESULT_FROM_WIN32(ERROR_READ_FAULT), L"read own executable");
+    }
+    const ResourceBytes bytes{content.data(), static_cast<DWORD>(content.size())};
+    return FileHasContent(target, bytes) ? S_OK : ReplaceFile(target, bytes);
+}
+
 HRESULT ResolveToolsFolder(std::wstring& folder) {
     std::wstring dataFolder;
     const HRESULT result = Traced(app_data::ResolveDataFolder(dataFolder, false), L"ResolveDataFolder");
@@ -136,7 +162,7 @@ HRESULT ExtractEmbeddedTools(ExtractedTools& tools) {
             return result;
         }
     }
-    return S_OK;
+    return CopyOwnExecutable(folder);
 }
 
 std::string EmbeddedAgentBuildId() {
@@ -154,9 +180,10 @@ bool RemoveExtractedTools() {
     }
     const std::filesystem::path folder = std::filesystem::path(tools.agentPath).parent_path();
     bool allRemoved = true;
-    for (const EmbeddedFile& file : kEmbeddedFiles) {
+    const wchar_t* const fileNames[] = {agent_protocol::kAgentExecutableName, kControlExecutableName, agent_protocol::kSimulatorExecutableName};
+    for (const wchar_t* fileName : fileNames) {
         for (const wchar_t* suffix : {L"", kStagingSuffix, kReplacedSuffix}) {
-            const std::filesystem::path path = folder / (std::wstring(file.fileName) + suffix);
+            const std::filesystem::path path = folder / (std::wstring(fileName) + suffix);
             std::error_code error;
             std::filesystem::remove(path, error);
             allRemoved = allRemoved && !error;

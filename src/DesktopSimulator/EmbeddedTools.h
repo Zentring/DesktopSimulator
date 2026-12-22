@@ -11,7 +11,7 @@ struct ExtractedTools {
     std::wstring controlPath;
 };
 
-// 把內嵌的 SessionAgent.exe 與 sessionctl.exe 放到固定資料夾，內容已相同就不動。
+// 把內嵌的 SessionAgent.exe 與 sessionctl.exe，以及正在執行的這份模擬器自己，放到固定資料夾，內容已相同就不動。
 // 路徑固定，排程工作與外部的 AI 工具才有地方可指
 HRESULT ExtractEmbeddedTools(ExtractedTools& tools);
 

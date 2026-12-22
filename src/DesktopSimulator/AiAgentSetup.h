@@ -14,10 +14,9 @@ HRESULT InstallAiAgent();
 
 HRESULT RemoveAiAgent();
 
-// 已安裝 AI 控制時，讓安裝內容跟上目前這份模擬器：工具換成內嵌的版本（內容相同就不動），
-// 並把目前的執行檔路徑記成「sessionctl 要啟動的模擬器」。舊版使用者換了新版模擬器，
-// 不必再去設定視窗按更新，AI 用的 sessionctl 就是新的；搬動模擬器也一樣下次執行就跟上。
-// 沒安裝就不動，不替沒用 AI 的人留下設定
+// 已安裝 AI 控制時，讓安裝內容跟上目前這份模擬器：工具換成內嵌的版本、模擬器自己也複製一份進去
+// （內容相同就不動）。舊版使用者換了新版模擬器，不必再去設定視窗按更新，AI 用的 sessionctl 與它叫起的
+// 模擬器就是新的。沒安裝就不動，不替沒用 AI 的人留下檔案
 void RefreshAiInstall();
 
 bool IsHeadlessInstallRequested(std::wstring_view commandLine);

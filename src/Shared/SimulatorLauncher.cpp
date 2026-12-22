@@ -6,7 +6,7 @@
 
 #include "AgentClient.h"
 #include "AgentDiagnosis.h"
-#include "AiSettings.h"
+#include "AgentProtocol.h"
 #include "ErrorText.h"
 
 namespace agent_client {
@@ -19,6 +19,14 @@ constexpr DWORD kProbeIntervalMilliseconds = 1000;
 bool FileExists(const std::wstring& path) {
     const DWORD attributes = GetFileAttributesW(path.c_str());
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
+}
+
+// 安裝時模擬器把自己複製到 sessionctl 旁邊，所以開旁邊那份就好，不必另外記路徑
+std::wstring SimulatorBesideThisProgram() {
+    std::wstring path(MAX_PATH, L'\0');
+    path.resize(GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size())));
+    const std::size_t separator = path.find_last_of(L"\\/");
+    return (separator == std::wstring::npos ? std::wstring{} : path.substr(0, separator + 1)) + agent_protocol::kSimulatorExecutableName;
 }
 
 std::wstring FolderOf(const std::wstring& path) {
@@ -50,10 +58,10 @@ bool EnsureSimulatorOpen(StartOutcome& outcome) {
     if (IsSimulatorOpen()) {
         return true;
     }
-    const std::wstring path = ai_settings::ReadSimulatorPath();
+    const std::wstring path = SimulatorBesideThisProgram();
     if (path.empty() || !FileExists(path)) {
         outcome.message =
-            std::string("DesktopSimulator is not open and AI control is not installed, so its location is unknown. Ask the user to open "
+            std::string("DesktopSimulator is not open and AI control is not installed (sessionctl has no simulator beside it). Ask the user to open "
                         "DesktopSimulator, choose the robot icon on the toolbar, then Install.") + kUserActionNeeded;
         return false;
     }

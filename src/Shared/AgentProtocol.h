@@ -10,6 +10,8 @@ inline constexpr unsigned short kDefaultPort = 47980;
 // 登入時啟動代理程式的排程工作名稱，也是安裝與移除時認的名字
 inline constexpr wchar_t kLogonTaskName[] = L"DesktopSimulatorSessionAgent";
 inline constexpr wchar_t kAgentExecutableName[] = L"SessionAgent.exe";
+// 安裝時模擬器把自己也複製到工具資料夾，sessionctl 要叫起模擬器時就開旁邊的這一份，與使用者另外放在哪的那份無關
+inline constexpr wchar_t kSimulatorExecutableName[] = L"DesktopSimulator.exe";
 
 // 代理程式啟動時把連線資訊（埠號、token、所在工作階段）寫在這裡，sessionctl 從這裡讀。
 // 位在使用者設定檔底下，所以只有同一個使用者讀得到，主控台與 Child Session 看到的是同一份
