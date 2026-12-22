@@ -64,6 +64,7 @@ enum class TextId {
     SettingsActionHideOverlay,
     ReloginHeading,
     ReloginBody,
+    AgentOutdatedBody,
     ReloginConfirm,
     ReloginLater,
     ReloginFailedFormat,

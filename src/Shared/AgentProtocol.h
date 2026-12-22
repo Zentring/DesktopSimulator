@@ -25,6 +25,7 @@ inline constexpr char kClickPath[] = "/click";
 inline constexpr char kTypePath[] = "/type";
 inline constexpr char kKeyPath[] = "/key";
 inline constexpr char kLogoutPath[] = "/logout";
+inline constexpr char kLaunchPath[] = "/launch";
 inline constexpr char kMousePath[] = "/mouse";
 inline constexpr char kDragPath[] = "/drag";
 inline constexpr char kScrollPath[] = "/scroll";
@@ -37,6 +38,8 @@ inline constexpr char kClientHeader[] = "X-Client";
 inline constexpr std::size_t kClientNameMaxLength = 64;
 inline constexpr char kActivityClientKey[] = "client";
 inline constexpr char kActivityIdleKey[] = "idle_ms";
+// 代理程式自己執行檔的內容指紋；模擬器拿它與內嵌的那份比，不同就是舊的代理程式。舊版沒有這個欄位
+inline constexpr char kActivityBuildKey[] = "build";
 
 inline constexpr char kTreeRootParameter[] = "root";
 inline constexpr char kTreeRootForeground[] = "foreground";
@@ -50,6 +53,10 @@ inline constexpr char kKeyActionDown[] = "down";
 inline constexpr char kKeyActionUp[] = "up";
 
 inline constexpr char kLogoutForceParameter[] = "force";
+
+inline constexpr char kLaunchFileParameter[] = "file";
+inline constexpr char kLaunchArgumentsParameter[] = "args";
+inline constexpr char kLaunchDirectoryParameter[] = "dir";
 
 // 滑鼠類路由共用的參數：點、按鍵、次數、滾輪量
 inline constexpr char kPointXParameter[] = "x";

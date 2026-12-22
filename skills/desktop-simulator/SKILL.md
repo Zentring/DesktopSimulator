@@ -22,6 +22,7 @@ Prefer the MCP tools (server `desktop-simulator`). If they are not connected but
 | Enter text | `type_text` | `type <text>` |
 | Shortcuts and function keys | `press_keys` | `key <keys>` |
 | Session id and size | `session_info` | `info` |
+| Start a program or open a file in the session | `launch_program` (`file`, `args`, `dir`) | `launch <file> [args...] [--dir folder]` |
 | Open the simulator and wait for the agent | `start_simulator` | `start` |
 | End the session | `logout` | `logout [--force]` |
 
@@ -42,7 +43,7 @@ Coordinates are pixels of the Child Session screen with the origin at the top le
 
 ## Common moves
 
-- Run something: `WIN·R`, `type_text` the command, `ENTER`.
+- Run something: `launch_program` (it opens the program or file in the session directly). Use `WIN·R`, `type_text` the command, `ENTER` only when the shell has no Run dialog or you need the program to start the way the user would.
 - Close the active window: `ALT·F4`. Dismiss a menu or dialog: `ESC`.
 - Context menu: `click` with `button: right`.
 - Select a range with the mouse, or move an icon: `drag`.

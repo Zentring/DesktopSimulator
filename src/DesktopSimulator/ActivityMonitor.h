@@ -14,6 +14,7 @@ struct ActivityState {
     std::optional<int> runningSession;
     bool active = false;
     std::string client;
+    std::string agentBuild;  // 代理程式的內容指紋；舊版代理程式不回報，是空的
     bool operator==(const ActivityState&) const = default;
 };
 

@@ -86,6 +86,7 @@
   <ItemGroup>
     <ClCompile Include="..\Shared\DataFolder.cpp" />
     <ClCompile Include="AgentConfig.cpp" />
+    <ClCompile Include="BuildId.cpp" />
     <ClCompile Include="AgentLog.cpp" />
     <ClCompile Include="AuthToken.cpp" />
     <ClCompile Include="DesktopCapture.cpp" />
@@ -93,6 +94,7 @@
     <ClCompile Include="InputInjector.cpp" />
     <ClCompile Include="KeyboardInjector.cpp" />
     <ClCompile Include="ActivityTracker.cpp" />
+    <ClCompile Include="ProgramLauncher.cpp" />
     <ClCompile Include="Routes.cpp" />
     <ClCompile Include="..\Shared\SessionGuard.cpp" />
     <ClCompile Include="UiTree.cpp" />
@@ -100,11 +102,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AgentConfig.h" />
+    <ClInclude Include="BuildId.h" />
     <ClInclude Include="AgentLog.h" />
     <ClInclude Include="AgentConstants.h" />
     <ClInclude Include="AuthToken.h" />
     <ClInclude Include="HttpMessage.h" />
     <ClInclude Include="HttpServer.h" />
+    <ClInclude Include="ProgramLauncher.h" />
     <ClInclude Include="Routes.h" />
     <ClInclude Include="DesktopCapture.h" />
     <ClInclude Include="InputInjector.h" />

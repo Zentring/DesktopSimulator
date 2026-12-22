@@ -256,6 +256,7 @@ flowchart LR
 | `GET /tree[?root=foreground｜desktop][&depth=0-30]` | UI Automation 控制項大綱（純文字，縮排表示階層）。預設讀前景視窗、深度 12；`desktop` 預設深度 2，列頂層視窗。每行 `類型 "名稱" id=… @(中心x,y) 寬x高`，可直接拿去 `click`；`disabled`、`focused`、`value="…"` 視狀態出現 |
 | `POST /type` | 本文為 UTF-8 文字，以 Unicode 事件輸入，不受輸入法與鍵盤配置影響 |
 | `POST /key?action=press｜down｜up&hold_ms=` | 本文為按鍵序列；`hold_ms` 最多 5000 |
+| `POST /launch?file=[&args=][&dir=]` | 在 Child Session 內啟動程式或開啟檔案（`ShellExecuteEx`，與在檔案總管按兩下相同：exe、文件、`ms-settings:` 都行），不等程式結束，回 `{"ok":true,"pid":N}`（交給既有程序處理的文件 pid 為 0）。`dir` 預設為檔案所在資料夾。參數值要百分比編碼（`Query::AddText`）。需要系統管理員權限的程式會跳 UAC，無法操作 |
 | `POST /logout[?force]` | 登出 Child Session；`force` 會關閉拒絕結束的程式 |
 
 錯誤回 JSON `{"error":…}`：401（沒有或錯誤的 token）、404、400、413、500。
@@ -283,6 +284,7 @@ tree [--desktop] [--depth <n>]  控制項大綱
 mcp                        以 stdio 提供 MCP 伺服器
 type <text…>               輸入文字
 key <keys> [--down|--up|--hold <ms>]
+launch <file> [args…] [--dir <folder>]  在 Child Session 內啟動程式或開啟檔案
 logout [--force]
 install | uninstall | status
 ```
@@ -293,7 +295,7 @@ install | uninstall | status
 
 `sessionctl mcp` 以 stdio 提供 MCP 伺服器（每行一則 JSON-RPC），不另外多一個 exe：內嵌的 `sessionctl.exe` 本來就在 `%LOCALAPPDATA%\DesktopSimulator\bin`。使用者的設定步驟（Claude Code、Codex CLI、Gemini CLI）寫在 [ai-setup.md](ai-setup.md)。
 
-- **工具**：`screenshot`（以影像內容回傳 PNG）、`ui_tree`、`click`、`mouse`、`drag`、`scroll`、`type_text`、`press_keys`、`session_info`、`logout`，一一對應代理程式的 HTTP 路由；唯讀、一般操作、破壞性（`logout`）以 MCP 的 `annotations` 標示。
+- **工具**：`screenshot`（以影像內容回傳 PNG）、`ui_tree`、`click`、`mouse`、`drag`、`scroll`、`type_text`、`press_keys`、`session_info`、`launch_program`、`start_simulator`、`logout`，一一對應代理程式的 HTTP 路由；唯讀、一般操作、破壞性（`logout`）以 MCP 的 `annotations` 標示。
 - **錯誤的處理**：引數不合法、連不上代理程式、代理程式回報錯誤，一律回 `isError` 的工具結果並附原因，不用協定層錯誤，模型才讀得到原因並自行修正。列舉型引數（按鍵、動作、根節點）只收事先列好的值，因為值會直接放進查詢字串。
 - **通用提示詞放在 `initialize` 的 `instructions`**：所有支援它的用戶端都會把它放進模型的脈絡，所以三個平台共用同一份，不必各維護一套。技能包 `skills/desktop-simulator/SKILL.md` 只是補充的完整指南，也涵蓋沒接 MCP、改用 `sessionctl` 指令的情況。
 - **為什麼一份技能包就夠**：Claude Code、Codex CLI、Gemini CLI 的技能都是 `SKILL.md`（`name` 與 `description` 的 frontmatter），沒有用到任何平台專屬的功能；差別只在放的資料夾（`~/.claude/skills`、`~/.codex/skills`、`~/.gemini/skills`）。
@@ -321,6 +323,7 @@ AI 操作時，模擬器的螢幕區沿四邊出現光暈，頂端出現標章�
 - **怎麼查**：`WTSEnumerateSessions` 找出 Child Session（與代理程式的守門同一套特徵：RDP 協定且用戶端名稱等於本機電腦名稱），再查使用者名稱與連線狀態。一般權限就查得到 [實測：VM 上以非管理員帳號列出各 Session 的使用者、用戶端名稱、協定與狀態]。
 - **情況與說明**：沒有 Child Session，請使用者開模擬器；Child Session 停在 Windows 登入畫面（使用者名稱是空的），請使用者在模擬器視窗內登入（密碼或 PIN）；Session 在但視窗沒連上；已登入但代理程式沒起來，請使用者登出 Child Session 再連（登入工作只在登入時觸發）；登入工作沒安裝，請使用者到設定安裝。
 - **AI 自己啟動模擬器**：沒有 Child Session 且模擬器沒開（或 Session 在但視窗已關）時，說明改成建議呼叫 `start_simulator`（命令列 `sessionctl start`）。安裝 AI 控制時（`InstallAiAgent`）把模擬器路徑寫進 `settings.ini` 的 `[simulator] path`，解除安裝時刪除；已安裝時每次啟動再刷新一次（`RefreshAiInstall`：內嵌工具內容不同就換掉，並更新路徑），所以舊版使用者換了新版模擬器、執行一次，`bin\sessionctl.exe` 就是新的，不必再到設定視窗按更新；搬動模擬器也一樣。沒安裝則什麼都不動。記路徑失敗算安裝失敗，因為沒有路徑 AI 就開不起來。`StartSimulator`（`Shared/SimulatorLauncher`）據此 `CreateProcess`，再每秒探測 `/health`，最多等 25 秒。等不到時用 `Origin::AfterStartAttempt` 重新診斷，這時不再建議啟動，避免 AI 在「連不上」與「去啟動」之間繞圈；真正要人的是輸入 Windows 密碼那一步。路徑沒記錄（沒安裝 AI 控制）時請使用者開模擬器按安裝。沒有圖形介面也能安裝：`DesktopSimulator.exe --install-ai`（`RunHeadlessInstall`）不開視窗，做的事與設定視窗的安裝鍵相同，結果寫到被導向的標準輸出，結束碼 0 為成功；README 的提示詞靠它讓 AI 從下載 zip 一路自己裝完，只剩輸入密碼需要人。[實測：VM 上代理程式在跑時回報已就緒；隱藏 `agent.json` 後等滿 25 秒，回「登出 Child Session 再連線」而非再叫啟動]
+- **代理程式比模擬器舊時提示重新登入**：模擬器啟動會自動換掉解出的工具（`RefreshAiInstall`），但 Child Session 裡已在跑的代理程式是舊檔，要登出再連線才會換。`/activity` 多回一個 `build`（代理程式啟動時對自己的 exe 算的 FNV-1a 指紋，`SessionAgent/BuildId`），模擬器對內嵌的那份算同一個指紋（`EmbeddedAgentBuildId`），不同或沒有這欄位（舊版代理程式）就詢問是否登出重開，沿用安裝後那個對話框（`ReloginOffer`，內文改為說明代理程式較舊）。指紋取自內容，不必手動遞增版本號。AI 正在操作時不問（登出會中斷它的工作），每次執行只問一次，選「稍後」就不再打擾。
 - **唯一允許重試的情況**：Child Session 登入不到 30 秒，代理程式可能還在啟動，說明請 AI 等約 15 秒再試一次。
 - 排程工作查詢失敗時不說「沒安裝」，只說代理程式沒起來並提到安裝，避免讓使用者白跑一趟。
 - MCP 的 `instructions` 與技能包也寫了同樣的行為準則。

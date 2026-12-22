@@ -5,6 +5,7 @@
 #include <fstream>
 
 #include "AgentProtocol.h"
+#include "ContentHash.h"
 #include "DataFolder.h"
 #include "ErrorText.h"
 #include "Resource.h"
@@ -136,6 +137,14 @@ HRESULT ExtractEmbeddedTools(ExtractedTools& tools) {
         }
     }
     return S_OK;
+}
+
+std::string EmbeddedAgentBuildId() {
+    ResourceBytes bytes;
+    if (FAILED(LoadEmbeddedBytes(IDR_SESSION_AGENT, bytes))) {
+        return {};
+    }
+    return ContentFingerprint(bytes.data, bytes.size);
 }
 
 bool RemoveExtractedTools() {

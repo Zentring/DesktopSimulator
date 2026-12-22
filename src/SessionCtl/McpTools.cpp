@@ -171,6 +171,18 @@ ToolOutput SessionInfo(const Arguments&) {
     return Perform(L"GET", kHealthPath, Query{});
 }
 
+ToolOutput LaunchProgram(const Arguments& arguments) {
+    Query query;
+    query.AddText(kLaunchFileParameter, arguments.RequiredString("file"));
+    if (arguments.Has(kLaunchArgumentsParameter)) {
+        query.AddText(kLaunchArgumentsParameter, arguments.RequiredString(kLaunchArgumentsParameter));
+    }
+    if (arguments.Has(kLaunchDirectoryParameter)) {
+        query.AddText(kLaunchDirectoryParameter, arguments.RequiredString(kLaunchDirectoryParameter));
+    }
+    return Perform(L"POST", kLaunchPath, query);
+}
+
 ToolOutput StartSimulatorTool(const Arguments&) {
     const agent_client::StartOutcome outcome = agent_client::StartSimulator();
     return outcome.ready ? Text(outcome.message) : Failure(outcome.message);
@@ -314,6 +326,17 @@ const ToolDefinition kTools[] = {
        "mode":{"type":"string","enum":["press","down","up"],"description":"Default press."},
        "hold_ms":{"type":"integer","minimum":0,"maximum":5000}},"required":["keys"]})json",
      ToolKind::Action, PressKeys},
+    {"launch_program",
+     "Start a program, or open a file with its default app, inside the Child Session (never on the owner's desktop). Use it to run the software "
+     "to debug or operate. Returns as soon as it is started with {\"ok\":true,\"pid\":N} (pid 0 when the system hands the file to a running "
+     "program); it does not wait for the program to exit or to show a window, so take a screenshot afterwards. file is a full path or a name "
+     "on PATH; the owner's files are visible at the same paths. Working directory defaults to the file's folder. A program that requires "
+     "administrator rights raises a UAC prompt that cannot be operated.",
+     R"json({"type":"object","properties":{
+       "file":{"type":"string","description":"Executable, document or URI to open."},
+       "args":{"type":"string","description":"Command line arguments, quoted as Windows expects."},
+       "dir":{"type":"string","description":"Working directory."}},"required":["file"]})json",
+     ToolKind::Action, LaunchProgram},
     {"session_info",
      "Child Session id and screen size. Also tells whether the agent is reachable.",
      R"json({"type":"object","properties":{}})json", ToolKind::ReadOnly, SessionInfo},

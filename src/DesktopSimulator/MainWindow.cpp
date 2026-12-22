@@ -11,6 +11,8 @@
 #include "SettingsContent.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
+#include "EmbeddedTools.h"
+#include "ReloginOffer.h"
 #include "DoubleBuffer.h"
 #include "Dpi.h"
 #include "ErrorText.h"
@@ -296,6 +298,20 @@ void MainWindow::ApplyActivity() {
     } else {
         m_activityOverlay.Hide();
     }
+    OfferAgentUpdateIfOutdated(state);
+}
+
+// 模擬器更新後會自動換掉解出的工具，但 Child Session 裡已經在跑的代理程式是舊的，要重新登入才會換。
+// AI 正在操作時不問：登出會中斷它手上的工作。要等登入完成才問：啟動當下畫面還在連線，
+// 這時跳對話框使用者看不出在問什麼，也可能還找不到 Child Session。
+// 只有對話框真的顯示過才算問過；沒問成（例如那一刻查不到 Child Session）下次狀態變動或登入完成時再試
+void MainWindow::OfferAgentUpdateIfOutdated(const ActivityState& state) {
+    const bool agentRunning = state.runningSession.has_value();
+    if (m_agentUpdateOffered || !agentRunning || state.active || !m_rdpHost.IsConnected() || !m_loginComplete ||
+        state.agentBuild == EmbeddedAgentBuildId()) {
+        return;
+    }
+    m_agentUpdateOffered = OfferRelogin(m_window, TextId::AgentOutdatedBody);
 }
 
 void MainWindow::OnPaint() {
@@ -618,15 +634,18 @@ void MainWindow::OnConnected() {
 }
 
 void MainWindow::OnLoginComplete() {
+    m_loginComplete = true;
     m_statusText.clear();
     m_rdpHost.SetVisible(true);
     // 連線時只能指定寬高，實體尺寸與縮放要登入後才能補上
     m_rdpHost.UpdateDisplay(m_profile.ToSessionDisplay());
     // 控制項的輸入視窗連線後才存在
     AttachTouchToSession();
+    OfferAgentUpdateIfOutdated(m_activityMonitor.Latest());
 }
 
 void MainWindow::OnDisconnected(long reason) {
+    m_loginComplete = false;
     m_touch.Detach();
     if (reason == kDisconnectReasonRemoteByUser || m_relaunchPending) {
         // 使用者自己在 session 內登出，或我們為了重新登入而登出，沒有錯誤需要呈現，模擬器也沒有可用的畫面，直接結束。

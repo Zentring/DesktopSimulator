@@ -123,6 +123,7 @@
     <ClCompile Include="ActivityOverlay.cpp" />
     <ClCompile Include="ClientBrand.cpp" />
     <ClCompile Include="Relaunch.cpp" />
+    <ClCompile Include="ReloginOffer.cpp" />
     <ClCompile Include="ToolbarWindow.cpp" />
     <ClCompile Include="TooltipWindow.cpp" />
     <ClCompile Include="TouchController.cpp" />
@@ -148,6 +149,7 @@
     <ClInclude Include="ActivityOverlay.h" />
     <ClInclude Include="ClientBrand.h" />
     <ClInclude Include="Relaunch.h" />
+    <ClInclude Include="ReloginOffer.h" />
     <ClInclude Include="ToolbarWindow.h" />
     <ClInclude Include="TooltipWindow.h" />
     <ClInclude Include="WorkArea.h" />

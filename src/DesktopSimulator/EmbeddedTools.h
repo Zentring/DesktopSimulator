@@ -18,6 +18,9 @@ HRESULT ExtractEmbeddedTools(ExtractedTools& tools);
 // 解出工具的固定路徑，不論檔案是否存在
 HRESULT ResolveToolPaths(ExtractedTools& tools);
 
+// 內嵌的 SessionAgent.exe 的內容指紋，與代理程式自己回報的比對，就知道 Child Session 裡跑的是不是舊的
+std::string EmbeddedAgentBuildId();
+
 // 盡力刪除解出的檔案；仍被執行中的程式佔用的會留下，回傳是否全部刪除
 bool RemoveExtractedTools();
 

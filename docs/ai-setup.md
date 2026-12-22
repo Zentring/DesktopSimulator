@@ -56,7 +56,7 @@ or in `~/.gemini/settings.json`:
 }
 ```
 
-Restart the tool and list its MCP servers to confirm `desktop-simulator` is connected. It offers eleven tools: `screenshot`, `ui_tree`, `click`, `mouse`, `drag`, `scroll`, `type_text`, `press_keys`, `session_info`, `start_simulator` and `logout`.
+Restart the tool and list its MCP servers to confirm `desktop-simulator` is connected. It offers twelve tools: `screenshot`, `ui_tree`, `click`, `mouse`, `drag`, `scroll`, `type_text`, `press_keys`, `session_info`, `launch_program`, `start_simulator` and `logout`.
 
 ## 3. Add the skill (optional)
 

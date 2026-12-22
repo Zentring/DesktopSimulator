@@ -8,6 +8,7 @@
 
 #include "AgentConfig.h"
 #include "AgentLog.h"
+#include "BuildId.h"
 #include "AgentConstants.h"
 #include "AgentProtocol.h"
 #include "AuthToken.h"
@@ -42,6 +43,7 @@ HRESULT ServeRequests() {
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
+    agent::OwnBuildId();  // 趁檔案還在原處先算好，見 BuildId.h
     agent::LogAgentEvent(std::format(L"start: session {}, console session {}", CurrentSession(), WTSGetActiveConsoleSessionId()));
     if (!session_guard::IsRunningInChildSession()) {
         // 在使用者自己的桌面上不是失敗，是刻意不做事

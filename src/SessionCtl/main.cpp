@@ -49,6 +49,8 @@ constexpr char kUsage[] =
     "                        separated by spaces or \u2192: CTRL\u00B7A CTRL\u00B7C, WIN \u2192 ENTER, W\u00B7D\n"
     "                        --hold keeps them down for <ms> (max 5000); --down / --up press or release only\n"
     "  start                 open DesktopSimulator if it is closed and wait until the agent answers\n"
+    "  launch <file> [args...] [--dir <folder>]\n"
+    "                        start a program or open a file inside the Child Session; does not wait for it to exit\n"
     "  mcp                   run as an MCP server on stdin/stdout (for Claude, Codex, Gemini and other MCP clients)\n"
     "  logout [--force]      sign out of the Child Session; --force closes programs that refuse to quit\n"
     "  install               start the session agent automatically when a Child Session signs in\n"
@@ -112,6 +114,37 @@ int RunShot(const std::wstring& outputPath) {
 int PrintUsage() {
     std::fputs(kUsage, stderr);
     return kExitUsage;
+}
+
+// 第一個引數是要開的檔案，其餘（到 --dir 之前）原樣接成命令列；引數裡有空白時由呼叫端自己加引號
+int RunLaunch(const std::vector<std::wstring>& arguments) {
+    constexpr std::wstring_view kDirectoryFlag = L"--dir";
+    if (arguments.size() < 2) {
+        return PrintUsage();
+    }
+    std::vector<std::wstring> commandLine;
+    std::wstring directory;
+    for (std::size_t index = 2; index < arguments.size(); ++index) {
+        if (arguments[index] == kDirectoryFlag && index + 1 < arguments.size()) {
+            directory = arguments[++index];
+        } else {
+            commandLine.push_back(arguments[index]);
+        }
+    }
+    Query query;
+    query.AddText(agent_protocol::kLaunchFileParameter, ToUtf8(arguments[1]));
+    if (!commandLine.empty()) {
+        query.AddText(agent_protocol::kLaunchArgumentsParameter, JoinArguments(commandLine, 0));
+    }
+    if (!directory.empty()) {
+        query.AddText(agent_protocol::kLaunchDirectoryParameter, ToUtf8(directory));
+    }
+    agent_client::AgentReply reply;
+    const int result = Request(L"POST", ToWide(agent_protocol::kLaunchPath) + query.Text(), {}, reply);
+    if (result == kExitSuccess) {
+        PrintBody(reply);
+    }
+    return result;
 }
 
 // 滑鼠指令共用的旗標：--right / --middle 換按鍵，--double 連按兩下。不認得的旗標與位置引數分開
@@ -346,6 +379,9 @@ int wmain(int argumentCount, wchar_t** argumentValues) {
 
     if (command == L"info" && arguments.size() == 1) {
         return RunInfo();
+    }
+    if (command == L"launch") {
+        return RunLaunch(arguments);
     }
     if (command == L"start" && arguments.size() == 1) {
         return RunStart();

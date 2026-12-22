@@ -81,6 +81,7 @@ private:
     void ExecuteCommand(ToolbarCommand command);
     void ChooseResolution();
     void ChooseZoom();
+    void OfferAgentUpdateIfOutdated(const ActivityState& state);
     void ChangeProfile(const std::function<void(DisplayProfile&)>& change);
 
     HWND m_window = nullptr;
@@ -98,6 +99,8 @@ private:
     ActivityOverlay m_activityOverlay;
     bool m_relaunchPending = false;
     ActivityMonitor m_activityMonitor;
+    bool m_loginComplete = false;  // 目前這條連線是否已登入完成
+    bool m_agentUpdateOffered = false;  // 每次執行只問一次，使用者選「稍後」就不要一直打擾
     ListPopup m_resolutionList;
     ListPopup m_zoomList;
     TouchController m_touch;

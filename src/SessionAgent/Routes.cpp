@@ -10,10 +10,12 @@
 #include "AgentProtocol.h"
 #include "ActivityTracker.h"
 #include "AuthToken.h"
+#include "BuildId.h"
 #include "DesktopCapture.h"
 #include "ErrorText.h"
 #include "InputInjector.h"
 #include "KeyboardInjector.h"
+#include "ProgramLauncher.h"
 #include "UiTree.h"
 #include "Utf8.h"
 
@@ -85,8 +87,9 @@ HttpResponse HandleActivity() {
     DWORD session = 0;
     ProcessIdToSessionId(GetCurrentProcessId(), &session);
     return MakeResponse(kStatusOk, kJsonContentType,
-                        std::format("{{\"{}\":\"{}\",\"{}\":{},\"{}\":{}}}", kActivityClientKey, EscapeJson(activity.client),
-                                    kActivityIdleKey, activity.idleMilliseconds, kConfigSessionKey, session));
+                        std::format("{{\"{}\":\"{}\",\"{}\":{},\"{}\":{},\"{}\":\"{}\"}}", kActivityClientKey,
+                                    EscapeJson(activity.client), kActivityIdleKey, activity.idleMilliseconds, kConfigSessionKey, session,
+                                    kActivityBuildKey, OwnBuildId()));
 }
 
 HttpResponse HandleScreenshot() {
@@ -254,6 +257,29 @@ HttpResponse HandleLogout(const HttpRequest& request) {
     return OkResponse();
 }
 
+std::optional<std::wstring> QueryWide(const HttpRequest& request, const char* name) {
+    const auto found = request.query.find(name);
+    return found == request.query.end() ? std::optional<std::wstring>(std::wstring{}) : DecodeUtf8(found->second);
+}
+
+HttpResponse HandleLaunch(const HttpRequest& request) {
+    const std::optional<std::wstring> file = QueryWide(request, kLaunchFileParameter);
+    const std::optional<std::wstring> arguments = QueryWide(request, kLaunchArgumentsParameter);
+    const std::optional<std::wstring> directory = QueryWide(request, kLaunchDirectoryParameter);
+    if (!file || file->empty() || !arguments || !directory) {
+        return ErrorResponse(kStatusBadRequest, "usage: POST /launch?file=<path or name>[&args=<command line arguments>][&dir=<working directory>]");
+    }
+    DWORD processId = 0;
+    const HRESULT result = LaunchProgram(LaunchRequest{*file, *arguments, *directory}, processId);
+    if (result == HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND) || result == HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND)) {
+        return ErrorResponse(kStatusNotFound, "file or directory not found; give a full path or a name on PATH");
+    }
+    if (FAILED(result)) {
+        return ErrorResponse(kStatusServerError, "launch failed", result);
+    }
+    return MakeResponse(kStatusOk, kJsonContentType, std::format("{{\"ok\":true,\"pid\":{}}}", processId));
+}
+
 HttpResponse RouteControlRequest(const HttpRequest& request) {
     if (request.method == kGet && request.path == kScreenshotPath) {
         return HandleScreenshot();
@@ -278,6 +304,9 @@ HttpResponse RouteControlRequest(const HttpRequest& request) {
     }
     if (request.method == kPost && request.path == kKeyPath) {
         return HandleKey(request);
+    }
+    if (request.method == kPost && request.path == kLaunchPath) {
+        return HandleLaunch(request);
     }
     if (request.method == kPost && request.path == kLogoutPath) {
         return HandleLogout(request);
