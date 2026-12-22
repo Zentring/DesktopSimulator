@@ -59,7 +59,7 @@ flowchart LR
 
 ### 사용법
 
-실행하면 앱이 자동으로 연결하고 Windows 자격 증명 프롬프트를 표시합니다. 현재 계정의 암호를 입력합니다.
+실행하면 앱이 자동으로 연결하며, 보통은 아무것도 요구하지 않습니다. Windows가 Child Session에 스스로 로그인하지 못할 때(예: Windows에 로그인한 뒤에 Child Session을 켠 경우)에만 Windows 자체 보안 창이 나타나며, 거기에 현재 계정의 암호를 입력합니다. DesktopSimulator는 암호를 요구하거나 읽거나 저장하지 않습니다.
 
 | 버튼 | 동작 |
 |---|---|
@@ -85,30 +85,37 @@ flowchart LR
 
 AI 도구는 Child Session 안에서 작업합니다. 같은 계정의 별도 데스크톱으로, 파일은 공유되지만 열려 있는 창과 입력은 공유되지 않습니다. 그 안에서 스크린샷, 클릭, 입력을 하며 내 마우스, 키보드, 창에는 손대지 않습니다.
 
+**샌드박스가 아닙니다.** Child Session은 같은 Windows 계정입니다. 파일, 프로필, 네트워크는 공유되고 데스크톱, 창, 입력만 분리됩니다. 에이전트는 `127.0.0.1`에서 무작위 토큰으로 수신하며 토큰은 내 계정만 읽을 수 있지만, 내 계정으로 실행되는 모든 프로그램이 사용할 수 있습니다. 로그인해 있는 다른 세션과 똑같이 취급하세요. [보안 및 설치 세부 정보](../security.md)(영어).
+
 - **격리**: 동작은 Child Session 안의 에이전트를 통해 전달되며 호스트의 입력을 쓰지 않습니다. AI가 작업하는 동안에도 내 작업을 계속할 수 있습니다.
 - **보임**: AI가 조작하는 동안 화면 둘레에 빛과 클라이언트 이름이 적힌 배지가 나타나고, 멈춘 뒤 약 2.5초 후 사라집니다. 설정에서 끌 수 있습니다.
 - **모든 MCP 클라이언트**: `sessionctl mcp`는 MCP 서버이며 Claude, Codex, Gemini 공용 스킬이 함께 제공됩니다: [설정 방법](../ai-setup.md)
 
 ### AI 도구로 설정
 
-Claude Code, Codex CLI 또는 Gemini CLI에 붙여 넣습니다. DesktopSimulator 다운로드와 설치는 AI가 직접 합니다. Windows 비밀번호 입력만은 AI가 할 수 없어 그 지점에서 멈추고 요청합니다. 수동 절차: [설정 방법](../ai-setup.md).
+Claude Code, Codex CLI 또는 Gemini CLI에 붙여 넣습니다. AI가 DesktopSimulator를 직접 내려받아 설치하며, 다운로드를 릴리스의 SHA-256으로 검증합니다. 보통은 사용자가 할 일이 없고, Windows가 암호를 요구할 때만(사용법 참고) 멈추고 요청합니다. 수동 절차: [설정 방법](../ai-setup.md).
+
+**프롬프트가 하는 일:** GitHub에서 릴리스 zip을 내려받고 릴리스에 게시된 체크섬으로 SHA-256을 검증합니다. `DesktopSimulator.exe`, `sessionctl.exe`, `SessionAgent.exe`를 `%LOCALAPPDATA%\DesktopSimulator\bin`에 복사하고, Child Session 안에서만 에이전트를 시작하는 사용자별 로그온 작업을 등록하며, AI 도구에 `desktop-simulator`라는 MCP 서버를 등록합니다. 제거하려면 DesktopSimulator 설정에서 제거를 누르고 그 폴더를 삭제한 뒤 사용하는 도구의 `mcp remove desktop-simulator`를 실행합니다.
 
 ```text
 Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
 
 1. Install or update DesktopSimulator yourself, even if it is already installed: download
-   https://github.com/zentring/DesktopSimulator/releases/latest/download/DesktopSimulator-x64.zip, extract it to a
-   temporary folder, then run "DesktopSimulator.exe --install-ai" from there and wait for it to exit (it opens no
-   window; exit code 0 means installed. In PowerShell pipe it to Out-String so it waits). It copies the simulator
-   and its tools to %LOCALAPPDATA%\DesktopSimulator\bin, so the temporary folder is only needed until step 3.
+   https://github.com/zentring/DesktopSimulator/releases/latest/download/DesktopSimulator-x64.zip and
+   https://github.com/zentring/DesktopSimulator/releases/latest/download/DesktopSimulator-x64.zip.sha256, and check
+   that the zip's SHA-256 equals the one in the .sha256 file. If it differs, or the .sha256 file is missing, stop and
+   tell me. Then extract the zip to a temporary folder and run "DesktopSimulator.exe --install-ai" from there and
+   wait for it to exit (it opens no window; exit code 0 means installed. In PowerShell pipe it to Out-String so it
+   waits). It copies the simulator and its tools to %LOCALAPPDATA%\DesktopSimulator\bin, so the temporary folder is
+   only needed until step 3.
 2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
    (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
 3. If your tool supports skills, install or overwrite skills\desktop-simulator (from the extracted folder, or
    https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator) into its user-level skills folder,
    then delete the temporary folder.
 4. Verify with: sessionctl.exe start
-   It opens DesktopSimulator if it is closed and waits for the agent. If it says I must do something (for example
-   type my Windows password), tell me and wait; do not retry in a loop.
+   It opens DesktopSimulator if it is closed and waits for the agent. If it says I must do something (for example,
+   a Windows Security window asking for my password), tell me and wait; do not retry in a loop.
 5. Tell me to restart you so the MCP server loads.
 
 Never log out of the Child Session unless I ask.

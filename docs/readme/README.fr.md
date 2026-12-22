@@ -59,7 +59,7 @@ flowchart LR
 
 ### Utilisation
 
-Au lancement, l'application se connecte automatiquement et affiche l'invite d'identification Windows. Saisir le mot de passe du compte courant.
+Au lancement, l'application se connecte automatiquement et ne demande normalement rien. Ce n'est que lorsque Windows ne peut pas ouvrir lui-même la Child Session (par exemple, si les Child Sessions ont été activées après votre connexion à Windows) qu'il affiche sa propre fenêtre Sécurité Windows : saisissez-y le mot de passe du compte courant. DesktopSimulator ne demande, ne lit et ne stocke jamais de mot de passe.
 
 | Bouton | Action |
 |---|---|
@@ -85,30 +85,37 @@ Au lancement, l'application se connecte automatiquement et affiche l'invite d'id
 
 Un outil d’IA travaille dans la Child Session, un bureau distinct du même compte : les fichiers sont partagés, les fenêtres ouvertes et la saisie ne le sont pas. Il y fait des captures, des clics et saisit du texte, sans toucher à votre souris, votre clavier ni vos fenêtres.
 
+**Ce n'est pas un bac à sable.** La Child Session est le même compte Windows : fichiers, profil et réseau sont partagés, seuls le bureau, les fenêtres et la saisie sont séparés. L'agent écoute sur `127.0.0.1` avec un jeton aléatoire que seul votre compte peut lire, mais tout programme exécuté avec votre compte peut l'utiliser. Traitez-la comme n'importe quelle session ouverte. [Détails de sécurité et d'installation](../security.md) (en anglais).
+
 - **Isolé** : les actions passent par un agent dans la Child Session, pas par la saisie de l’hôte ; vous pouvez continuer à travailler pendant que l’IA agit.
 - **Visible** : pendant qu’une IA opère, une lueur entoure l’écran avec un badge portant le nom du client ; elle s’estompe environ 2,5 secondes après la fin. Désactivable dans les paramètres.
 - **Tout client MCP** : `sessionctl mcp` est un serveur MCP, avec un skill commun pour Claude, Codex et Gemini : [configuration](../ai-setup.md).
 
 ### Configurer avec un outil d’IA
 
-À coller dans Claude Code, Codex CLI ou Gemini CLI. Elle télécharge et installe DesktopSimulator elle-même ; la seule étape qu’elle ne peut pas faire est de saisir votre mot de passe Windows : elle s’arrête et vous le demande. Étapes manuelles : [configuration](../ai-setup.md).
+À coller dans Claude Code, Codex CLI ou Gemini CLI. Elle télécharge et installe DesktopSimulator elle-même, en vérifiant le téléchargement avec le SHA-256 de la version. Normalement rien n'est requis de votre part ; seulement si Windows demande votre mot de passe (voir Utilisation), elle s'arrête et vous le demande. Étapes manuelles : [configuration](../ai-setup.md).
+
+**Ce que fait le prompt :** télécharge le zip de la version depuis GitHub et vérifie son SHA-256 avec la somme de contrôle publiée avec la version ; copie `DesktopSimulator.exe`, `sessionctl.exe` et `SessionAgent.exe` dans `%LOCALAPPDATA%\DesktopSimulator\bin` ; enregistre une tâche d'ouverture de session par utilisateur qui ne démarre l'agent que dans une Child Session ; enregistre dans votre outil d'IA un serveur MCP nommé `desktop-simulator`. Pour le retirer : bouton Supprimer dans les paramètres de DesktopSimulator, suppression de ce dossier, puis `mcp remove desktop-simulator` de votre outil.
 
 ```text
 Set up DesktopSimulator AI control. Follow https://raw.githubusercontent.com/zentring/DesktopSimulator/main/docs/ai-setup.md
 
 1. Install or update DesktopSimulator yourself, even if it is already installed: download
-   https://github.com/zentring/DesktopSimulator/releases/latest/download/DesktopSimulator-x64.zip, extract it to a
-   temporary folder, then run "DesktopSimulator.exe --install-ai" from there and wait for it to exit (it opens no
-   window; exit code 0 means installed. In PowerShell pipe it to Out-String so it waits). It copies the simulator
-   and its tools to %LOCALAPPDATA%\DesktopSimulator\bin, so the temporary folder is only needed until step 3.
+   https://github.com/zentring/DesktopSimulator/releases/latest/download/DesktopSimulator-x64.zip and
+   https://github.com/zentring/DesktopSimulator/releases/latest/download/DesktopSimulator-x64.zip.sha256, and check
+   that the zip's SHA-256 equals the one in the .sha256 file. If it differs, or the .sha256 file is missing, stop and
+   tell me. Then extract the zip to a temporary folder and run "DesktopSimulator.exe --install-ai" from there and
+   wait for it to exit (it opens no window; exit code 0 means installed. In PowerShell pipe it to Out-String so it
+   waits). It copies the simulator and its tools to %LOCALAPPDATA%\DesktopSimulator\bin, so the temporary folder is
+   only needed until step 3.
 2. Register it as an MCP server named desktop-simulator, using the command line of the tool you run in
    (claude mcp add / codex mcp add / gemini mcp add) with the full path to sessionctl.exe and the argument mcp.
 3. If your tool supports skills, install or overwrite skills\desktop-simulator (from the extracted folder, or
    https://github.com/zentring/DesktopSimulator/tree/main/skills/desktop-simulator) into its user-level skills folder,
    then delete the temporary folder.
 4. Verify with: sessionctl.exe start
-   It opens DesktopSimulator if it is closed and waits for the agent. If it says I must do something (for example
-   type my Windows password), tell me and wait; do not retry in a loop.
+   It opens DesktopSimulator if it is closed and waits for the agent. If it says I must do something (for example,
+   a Windows Security window asking for my password), tell me and wait; do not retry in a loop.
 5. Tell me to restart you so the MCP server loads.
 
 Never log out of the Child Session unless I ask.

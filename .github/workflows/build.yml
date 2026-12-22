@@ -30,11 +30,16 @@ jobs:
           # 技能包（docs/ai-setup.md 會指向它）要隨 zip 一起給，使用者才不必再去倉庫抓
           Copy-Item skills dist\skills -Recurse
           Compress-Archive -Path dist\* -DestinationPath DesktopSimulator-x64.zip
+          # 提示詞與 docs/security.md 都叫人下載後比對；格式與 sha256sum 相同（雜湊、兩個空白、檔名）
+          $hash = (Get-FileHash DesktopSimulator-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  DesktopSimulator-x64.zip" | Set-Content DesktopSimulator-x64.zip.sha256 -Encoding ascii
 
       - uses: actions/upload-artifact@v7
         with:
           name: DesktopSimulator-x64
-          path: DesktopSimulator-x64.zip
+          path: |
+            DesktopSimulator-x64.zip
+            DesktopSimulator-x64.zip.sha256
 
   release:
     # 只有推 v* 標籤時才發布；建置通過後才會跑到這裡
@@ -52,5 +57,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" DesktopSimulator-x64.zip
+          gh release create "$GITHUB_REF_NAME" DesktopSimulator-x64.zip DesktopSimulator-x64.zip.sha256
           --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
