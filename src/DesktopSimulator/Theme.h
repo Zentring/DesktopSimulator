@@ -108,6 +108,7 @@ inline constexpr wchar_t kGlyphResolution[] = L"\uE9A6";
 inline constexpr wchar_t kGlyphScreenshot[] = L"\uE722";
 inline constexpr wchar_t kGlyphZoom[] = L"\uE8A3";
 inline constexpr wchar_t kGlyphAiAgent[] = L"\uE99A";
+inline constexpr wchar_t kGlyphPauseAi[] = L"\uE769";
 inline constexpr wchar_t kGlyphSettings[] = L"\uE713";
 inline constexpr wchar_t kGlyphCheck[] = L"\uE73E";
 

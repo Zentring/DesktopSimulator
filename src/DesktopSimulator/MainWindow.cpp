@@ -6,6 +6,7 @@
 #include <cmath>
 #include <format>
 
+#include "AgentBrake.h"
 #include "AiAgentSetup.h"
 #include "AiSettings.h"
 #include "SettingsContent.h"
@@ -167,6 +168,8 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case WM_HOTKEY:
             if (wParam == kDisableTouchHotkeyId && m_touch.IsEnabled()) {
                 ToggleTouch();
+            } else if (wParam == kPauseAiHotkeyId) {
+                TogglePauseAi();
             }
             return 0;
         case WM_ERASEBKGND:
@@ -218,6 +221,9 @@ LRESULT MainWindow::OnCreate() {
     if (!RegisterHotKey(m_window, kDisableTouchHotkeyId, kDisableTouchHotkeyModifiers, kDisableTouchHotkeyKey)) {
         // 別的程式佔用了這組按鍵；沒有逃生熱鍵時仍可用工具列按鈕關閉觸控
         TraceFailure(L"RegisterHotKey", LastErrorAsHResult());
+    }
+    if (!RegisterHotKey(m_window, kPauseAiHotkeyId, kPauseAiHotkeyModifiers, kPauseAiHotkeyKey)) {
+        TraceFailure(L"RegisterHotKey(pause AI)", LastErrorAsHResult());
     }
     const HRESULT result = m_rdpHost.Create(m_window, *this);
     if (FAILED(result)) {
@@ -293,6 +299,7 @@ void MainWindow::ApplyActivity() {
     const ActivityState state = m_activityMonitor.Latest();
     // 代理程式上線或離線時，設定視窗裡的狀態列也要跟著變
     m_settingsWindow.RefreshIfOpen();
+    m_toolbarWindow.SetToggled(ToolbarCommand::PauseAi, state.paused);
     if (state.active && ai_settings::ReadActivityOverlayEnabled()) {
         m_activityOverlay.Show(state.client);
     } else {
@@ -345,6 +352,7 @@ void MainWindow::OnDpiChanged(const RECT& suggestedBounds) {
 void MainWindow::OnDestroy() {
     m_activityMonitor.Stop();
     UnregisterHotKey(m_window, kDisableTouchHotkeyId);
+    UnregisterHotKey(m_window, kPauseAiHotkeyId);
     // ActiveX 必須在訊息迴圈結束、OLE 反初始化之前釋放
     m_rdpHost.Destroy();
     PostQuitMessage(0);
@@ -431,10 +439,22 @@ void MainWindow::ExecuteCommand(ToolbarCommand command) {
         case ToolbarCommand::Screenshot:
             CaptureScreenshot();
             break;
+        case ToolbarCommand::PauseAi:
+            TogglePauseAi();
+            break;
         case ToolbarCommand::AiAgent:
         case ToolbarCommand::Settings:
             ShowSettings();
             break;
+    }
+}
+
+// 按鈕的亮起以代理程式回報的狀態為準（見 ApplyActivity），所以這裡只送出要求；
+// 代理程式沒在跑時沒有東西可暫停，不送
+void MainWindow::TogglePauseAi() {
+    const ActivityState state = m_activityMonitor.Latest();
+    if (state.runningSession) {
+        RequestAgentPause(!state.paused);
     }
 }
 
@@ -466,7 +486,7 @@ void MainWindow::CaptureScreenshot() {
 // 「AI 操控」與齒輪開同一個設定視窗：目前設定只有 AI 操控一類，之後有別的類別再分頁
 void MainWindow::ShowSettings() {
     const HRESULT result = m_settingsWindow.Show(m_window, std::wstring(Text(TextId::TooltipSettings)),
-                                                 [this] { return BuildSettingsSections(m_window, m_activityMonitor.Latest().runningSession); });
+                                                 [this] { return BuildSettingsSections(m_window, m_activityMonitor.Latest()); });
     if (FAILED(result)) {
         TraceFailure(L"SettingsWindow::Show", result);
     }

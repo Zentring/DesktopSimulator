@@ -204,6 +204,7 @@ std::string_view ReasonPhrase(int status) {
         case 400: return "Bad Request";
         case 401: return "Unauthorized";
         case 404: return "Not Found";
+        case 423: return "Locked";
         case 413: return "Payload Too Large";
         default: return "Internal Server Error";
     }

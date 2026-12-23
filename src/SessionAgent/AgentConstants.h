@@ -15,6 +15,9 @@ inline constexpr std::size_t kMaxBodyBytes = 65536;
 // 伺服器一次只處理一條連線，所以慢速或卡住的客戶端必須有逾時，否則整個代理程式就被占住
 inline constexpr int kSocketTimeoutMilliseconds = 5000;
 
+// 收到結束要求後，等這麼久再結束行程，讓回應先送回去
+inline constexpr DWORD kStopDelayMilliseconds = 200;
+
 // 序列中兩步之間的間隔，讓應用程式有時間處理前一步（例如 Ctrl+A 之後的 Ctrl+C）
 inline constexpr DWORD kStepDelayMilliseconds = 30;
 // 按住時間的上限：伺服器一次只處理一條連線，不能讓一個請求占住太久

@@ -27,6 +27,7 @@ enum class ToolbarCommand {
     Zoom,
     Screenshot,
     AiAgent,
+    PauseAi,
     Settings,
 };
 
@@ -62,7 +63,7 @@ public:
     void SetToggled(ToolbarCommand command, bool toggled);
 
 private:
-    static constexpr std::size_t kButtonCount = 11;
+    static constexpr std::size_t kButtonCount = 12;
 
     std::optional<std::size_t> HitTest(POINT position) const;
     void PaintButton(HDC deviceContext, std::size_t index) const;

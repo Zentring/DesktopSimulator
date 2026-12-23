@@ -65,6 +65,7 @@ private:
     void ApplyActivity();
     void AttachTouchToSession();
     void ToggleTouch();
+    void TogglePauseAi();
     void ToggleTopmost();
     void CaptureScreenshot();
     void ShowSettings();

@@ -94,6 +94,8 @@
     <ClCompile Include="InputInjector.cpp" />
     <ClCompile Include="KeyboardInjector.cpp" />
     <ClCompile Include="ActivityTracker.cpp" />
+    <ClCompile Include="PauseSwitch.cpp" />
+    <ClCompile Include="ProgramJobs.cpp" />
     <ClCompile Include="ProgramLauncher.cpp" />
     <ClCompile Include="Routes.cpp" />
     <ClCompile Include="..\Shared\SessionGuard.cpp" />
@@ -115,6 +117,8 @@
     <ClInclude Include="KeyboardInjector.h" />
     <ClInclude Include="..\Shared\SessionGuard.h" />
     <ClInclude Include="ActivityTracker.h" />
+    <ClInclude Include="PauseSwitch.h" />
+    <ClInclude Include="ProgramJobs.h" />
     <ClInclude Include="UiTree.h" />
     <ClInclude Include="Utf8.h" />
   </ItemGroup>

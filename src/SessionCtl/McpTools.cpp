@@ -183,8 +183,18 @@ ToolOutput LaunchProgram(const Arguments& arguments) {
     return Perform(L"POST", kLaunchPath, query);
 }
 
-ToolOutput StartSimulatorTool(const Arguments&) {
-    const agent_client::StartOutcome outcome = agent_client::StartSimulator();
+ToolOutput ListJobs(const Arguments&) {
+    return Perform(L"GET", kJobsPath, Query{});
+}
+
+ToolOutput EndJob(const Arguments& arguments) {
+    Query query;
+    query.Add(kJobIdParameter, arguments.RequiredInteger("id"));
+    return PerformAction(kEndJobPath, query);
+}
+
+ToolOutput StartSimulatorTool(const Arguments& arguments) {
+    const agent_client::StartOutcome outcome = agent_client::StartSimulator(arguments.Flag("minimized"));
     return outcome.ready ? Text(outcome.message) : Failure(outcome.message);
 }
 
@@ -328,8 +338,8 @@ const ToolDefinition kTools[] = {
      ToolKind::Action, PressKeys},
     {"launch_program",
      "Start a program, or open a file with its default app, inside the Child Session (never on the owner's desktop). Use it to run the software "
-     "to debug or operate. Returns as soon as it is started with {\"ok\":true,\"pid\":N} (pid 0 when the system hands the file to a running "
-     "program); it does not wait for the program to exit or to show a window, so take a screenshot afterwards. file is a full path or a name "
+     "to debug or operate. Returns as soon as it is started with {\"ok\":true,\"pid\":N,\"job\":J} (pid and job are 0 when the system hands the file to a "
+     "running program, which then cannot be tracked); use list_jobs to see whether it is still running; it does not wait for the program to exit or to show a window, so take a screenshot afterwards. file is a full path or a name "
      "on PATH; the owner's files are visible at the same paths. Working directory defaults to the file's folder. A program that requires "
      "administrator rights raises a UAC prompt that cannot be operated.",
      R"json({"type":"object","properties":{
@@ -337,13 +347,23 @@ const ToolDefinition kTools[] = {
        "args":{"type":"string","description":"Command line arguments, quoted as Windows expects."},
        "dir":{"type":"string","description":"Working directory."}},"required":["file"]})json",
      ToolKind::Action, LaunchProgram},
+    {"list_jobs",
+     "Programs started with launch_program: id, pid, state (running, suspended while the user has paused AI control, or exited with exit_code) and "
+     "seconds since start. Poll it to learn whether a long-running program has finished; launch_program itself never waits.",
+     R"json({"type":"object","properties":{}})json", ToolKind::ReadOnly, ListJobs},
+    {"end_job",
+     "End a program started with launch_program, including the programs it started. Unsaved work in it is lost.",
+     R"json({"type":"object","properties":{"id":{"type":"integer","description":"Job id from launch_program or list_jobs."}},"required":["id"]})json",
+     ToolKind::Destructive, EndJob},
     {"session_info",
      "Child Session id and screen size. Also tells whether the agent is reachable.",
      R"json({"type":"object","properties":{}})json", ToolKind::ReadOnly, SessionInfo},
     {"start_simulator",
      "Open DesktopSimulator if it is not open and wait until the agent is reachable. Use it when another tool says there is no Child Session "
-     "or the simulator is closed. It cannot type the user's Windows password: if it reports that, tell the user and wait.",
-     R"json({"type":"object","properties":{}})json", ToolKind::Action, StartSimulatorTool},
+     "or the simulator is closed. Pass minimized to open its window minimized without taking focus, so the user's work is not interrupted. "
+     "Normally nothing else is needed from the user; if it reports that Windows is asking for a password, tell the user and wait.",
+     R"json({"type":"object","properties":{"minimized":{"type":"boolean","description":"Open the window minimized, without taking focus."}}})json",
+     ToolKind::Action, StartSimulatorTool},
     {"logout",
      "Sign out of the Child Session, ending the agent and everything running in it. Only when the user wants the session closed; unsaved work "
      "is lost with force.",

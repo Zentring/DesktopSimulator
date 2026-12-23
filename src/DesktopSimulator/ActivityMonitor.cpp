@@ -37,6 +37,7 @@ ActivityState ParseActivity(const agent_client::AgentReply& reply) {
     int session = 0;
     const auto [sessionEnd, sessionError] = std::from_chars(sessionText.data(), sessionText.data() + sessionText.size(), session);
     ActivityState state;
+    state.paused = agent_client::FindJsonValue(body, agent_protocol::kActivityPausedKey, false) == "true";
     state.agentBuild = std::string(agent_client::FindJsonValue(body, agent_protocol::kActivityBuildKey, true));
     if (sessionError == std::errc{}) {
         state.runningSession = session;

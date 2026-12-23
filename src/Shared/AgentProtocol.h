@@ -42,6 +42,16 @@ inline constexpr char kActivityClientKey[] = "client";
 inline constexpr char kActivityIdleKey[] = "idle_ms";
 // 代理程式自己執行檔的內容指紋；模擬器拿它與內嵌的那份比，不同就是舊的代理程式。舊版沒有這個欄位
 inline constexpr char kActivityBuildKey[] = "build";
+// 使用者在模擬器按了「暫停 AI」：代理程式拒絕所有操作，直到使用者恢復。/activity 回報目前是否暫停
+inline constexpr char kActivityPausedKey[] = "paused";
+
+// 暫停與結束只給模擬器用，sessionctl 與 MCP 不提供：這些是使用者踩煞車的手段，不是 AI 的工具
+inline constexpr char kPausePath[] = "/pause";
+inline constexpr char kPauseOnParameter[] = "on";
+// 立刻結束代理程式。下一次 Child Session 登入時，排程工作才會再把它帶起來
+inline constexpr char kStopPath[] = "/stop";
+// 結束所有 AI 啟動的程式，同樣只給模擬器用
+inline constexpr char kEndAllProgramsPath[] = "/jobs/end";
 
 inline constexpr char kTreeRootParameter[] = "root";
 inline constexpr char kTreeRootForeground[] = "foreground";
@@ -55,6 +65,11 @@ inline constexpr char kKeyActionDown[] = "down";
 inline constexpr char kKeyActionUp[] = "up";
 
 inline constexpr char kLogoutForceParameter[] = "force";
+
+// AI 啟動的程式（工作）：列出狀態、結束其中一個
+inline constexpr char kJobsPath[] = "/jobs";
+inline constexpr char kEndJobPath[] = "/job/end";
+inline constexpr char kJobIdParameter[] = "id";
 
 inline constexpr char kLaunchFileParameter[] = "file";
 inline constexpr char kLaunchArgumentsParameter[] = "args";

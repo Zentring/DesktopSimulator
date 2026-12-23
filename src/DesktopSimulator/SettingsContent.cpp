@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "AgentBrake.h"
 #include "AiAgentSetup.h"
 #include "AiSettings.h"
 #include "AppConstants.h"
@@ -49,11 +50,16 @@ SettingsRow BuildTaskRow(HWND owner, bool taskInstalled) {
     return row;
 }
 
-SettingsRow BuildAgentRow(std::optional<int> runningSession) {
+SettingsRow BuildAgentRow(const ActivityState& agent) {
     SettingsRow row;
     row.label = Text(TextId::AiAgentRowAgent);
-    row.value = runningSession ? FormatText(TextId::AiAgentRunningFormat, *runningSession)
-                                     : std::wstring(Text(TextId::AiAgentNotRunning));
+    if (!agent.runningSession) {
+        row.value = Text(TextId::AiAgentNotRunning);
+        return row;
+    }
+    row.value = FormatText(agent.paused ? TextId::AiAgentPausedFormat : TextId::AiAgentRunningFormat, *agent.runningSession);
+    row.actions.push_back(SettingsAction{Text(TextId::AiAgentActionEndPrograms), false, [] { RequestEndAiPrograms(); }});
+    row.actions.push_back(SettingsAction{Text(TextId::AiAgentActionStop), false, [] { RequestAgentStop(); }});
     return row;
 }
 
@@ -116,7 +122,7 @@ std::optional<SettingsRow> BuildFolderRow(ScreenshotDelivery current) {
 
 }  // namespace
 
-std::vector<SettingsSection> BuildSettingsSections(HWND owner, std::optional<int> runningAgentSession) {
+std::vector<SettingsSection> BuildSettingsSections(HWND owner, const ActivityState& agent) {
     const bool taskInstalled = IsAiAgentInstalled();
     const ScreenshotDelivery delivery = ai_settings::ReadScreenshotDelivery();
 
@@ -124,7 +130,7 @@ std::vector<SettingsSection> BuildSettingsSections(HWND owner, std::optional<int
     ai.heading = Text(TextId::TooltipAiAgent);
     ai.intro = Text(TextId::AiAgentInstallBody);
     ai.rows.push_back(BuildTaskRow(owner, taskInstalled));
-    ai.rows.push_back(BuildAgentRow(runningAgentSession));
+    ai.rows.push_back(BuildAgentRow(agent));
     if (taskInstalled) {
         if (std::optional<SettingsRow> tools = BuildToolsRow(owner)) {
             ai.rows.push_back(std::move(*tools));

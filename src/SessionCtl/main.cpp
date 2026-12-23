@@ -3,6 +3,7 @@
 #include <objbase.h>
 
 #include <cstdio>
+#include <charconv>
 #include <cstdlib>
 #include <fstream>
 #include <string>
@@ -48,9 +49,12 @@ constexpr char kUsage[] =
     "                        press keys. Keys pressed together are joined with \u00B7, steps in order are\n"
     "                        separated by spaces or \u2192: CTRL\u00B7A CTRL\u00B7C, WIN \u2192 ENTER, W\u00B7D\n"
     "                        --hold keeps them down for <ms> (max 5000); --down / --up press or release only\n"
-    "  start                 open DesktopSimulator if it is closed and wait until the agent answers\n"
+    "  start [--minimized]   open DesktopSimulator if it is closed and wait until the agent answers;\n"
+    "                        --minimized opens its window minimized without taking focus\n"
     "  launch <file> [args...] [--dir <folder>]\n"
     "                        start a program or open a file inside the Child Session; does not wait for it to exit\n"
+    "  jobs                  list programs started with launch: id, pid, state, seconds, exit code\n"
+    "  end <id>              end a program started with launch, with the programs it started\n"
     "  mcp                   run as an MCP server on stdin/stdout (for Claude, Codex, Gemini and other MCP clients)\n"
     "  logout [--force]      sign out of the Child Session; --force closes programs that refuse to quit\n"
     "  install               start the session agent automatically when a Child Session signs in\n"
@@ -91,8 +95,8 @@ int RunInfo() {
     return result;
 }
 
-int RunStart() {
-    const agent_client::StartOutcome outcome = agent_client::StartSimulator();
+int RunStart(bool minimized) {
+    const agent_client::StartOutcome outcome = agent_client::StartSimulator(minimized);
     if (!outcome.ready) {
         return Fail(outcome.message);
     }
@@ -306,6 +310,28 @@ int RunLogout(const std::vector<std::wstring>& arguments) {
     return Request(L"POST", ToWide(agent_protocol::kLogoutPath) + query, {}, reply);
 }
 
+int RunJobs() {
+    agent_client::AgentReply reply;
+    const int result = Request(L"GET", ToWide(agent_protocol::kJobsPath), {}, reply);
+    if (result == kExitSuccess) {
+        PrintBody(reply);
+    }
+    return result;
+}
+
+int RunEndJob(const std::vector<std::wstring>& arguments) {
+    int id = 0;
+    const std::string text = ToUtf8(arguments[1]);
+    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), id);
+    if (error != std::errc{} || end != text.data() + text.size()) {
+        return PrintUsage();
+    }
+    Query query;
+    query.Add(agent_protocol::kJobIdParameter, id);
+    agent_client::AgentReply reply;
+    return Request(L"POST", ToWide(agent_protocol::kEndJobPath) + query.Text(), {}, reply);
+}
+
 std::string DescribeInstallFailure(HRESULT result) {
     char text[96];
     std::snprintf(text, sizeof(text), "0x%08lX%s", static_cast<unsigned long>(result),
@@ -384,7 +410,10 @@ int wmain(int argumentCount, wchar_t** argumentValues) {
         return RunLaunch(arguments);
     }
     if (command == L"start" && arguments.size() == 1) {
-        return RunStart();
+        return RunStart(false);
+    }
+    if (command == L"start" && arguments.size() == 2 && arguments[1] == L"--minimized") {
+        return RunStart(true);
     }
     if (command == L"shot" && arguments.size() == 2) {
         return RunShot(arguments[1]);
@@ -412,6 +441,12 @@ int wmain(int argumentCount, wchar_t** argumentValues) {
     }
     if (command == L"key" && arguments.size() >= 2) {
         return RunKey(arguments);
+    }
+    if (command == L"jobs" && arguments.size() == 1) {
+        return RunJobs();
+    }
+    if (command == L"end" && arguments.size() == 2) {
+        return RunEndJob(arguments);
     }
     if (command == L"logout" && arguments.size() <= 2) {
         return RunLogout(arguments);

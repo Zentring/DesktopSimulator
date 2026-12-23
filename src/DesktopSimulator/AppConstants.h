@@ -78,6 +78,11 @@ inline constexpr int kDisableTouchHotkeyId = 1;
 inline constexpr UINT kDisableTouchHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 inline constexpr UINT kDisableTouchHotkeyKey = 'T';
 
+// 全域熱鍵：暫停或恢復 AI 操作。視窗縮小或焦點在別處時也要能立刻踩煞車
+inline constexpr int kPauseAiHotkeyId = 2;
+inline constexpr UINT kPauseAiHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
+inline constexpr UINT kPauseAiHotkeyKey = 'P';
+
 // IMsTscAxEvents::OnDisconnected 的原因碼：使用者在遠端 session 內登出或中斷（exDiscReasonRemoteByUser）
 inline constexpr long kDisconnectReasonRemoteByUser = 2;
 // OnLogonError 也用來傳登入進度通知（負值），不是錯誤。-2 是 ARBITRATION_CODE_CONTINUE_LOGON：

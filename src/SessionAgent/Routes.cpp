@@ -6,7 +6,9 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <thread>
 
+#include "AgentConstants.h"
 #include "AgentProtocol.h"
 #include "ActivityTracker.h"
 #include "AuthToken.h"
@@ -15,6 +17,8 @@
 #include "ErrorText.h"
 #include "InputInjector.h"
 #include "KeyboardInjector.h"
+#include "PauseSwitch.h"
+#include "ProgramJobs.h"
 #include "ProgramLauncher.h"
 #include "UiTree.h"
 #include "Utf8.h"
@@ -28,6 +32,7 @@ constexpr int kStatusOk = 200;
 constexpr int kStatusBadRequest = 400;
 constexpr int kStatusUnauthorized = 401;
 constexpr int kStatusNotFound = 404;
+constexpr int kStatusLocked = 423;
 constexpr int kStatusServerError = 500;
 
 constexpr std::string_view kGet = "GET";
@@ -87,9 +92,9 @@ HttpResponse HandleActivity() {
     DWORD session = 0;
     ProcessIdToSessionId(GetCurrentProcessId(), &session);
     return MakeResponse(kStatusOk, kJsonContentType,
-                        std::format("{{\"{}\":\"{}\",\"{}\":{},\"{}\":{},\"{}\":\"{}\"}}", kActivityClientKey,
+                        std::format("{{\"{}\":\"{}\",\"{}\":{},\"{}\":{},\"{}\":\"{}\",\"{}\":{}}}", kActivityClientKey,
                                     EscapeJson(activity.client), kActivityIdleKey, activity.idleMilliseconds, kConfigSessionKey, session,
-                                    kActivityBuildKey, OwnBuildId()));
+                                    kActivityBuildKey, OwnBuildId(), kActivityPausedKey, IsPaused()));
 }
 
 HttpResponse HandleScreenshot() {
@@ -270,14 +275,82 @@ HttpResponse HandleLaunch(const HttpRequest& request) {
         return ErrorResponse(kStatusBadRequest, "usage: POST /launch?file=<path or name>[&args=<command line arguments>][&dir=<working directory>]");
     }
     DWORD processId = 0;
-    const HRESULT result = LaunchProgram(LaunchRequest{*file, *arguments, *directory}, processId);
+    HANDLE processHandle = nullptr;
+    const HRESULT result = LaunchProgram(LaunchRequest{*file, *arguments, *directory}, processId, processHandle);
     if (result == HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND) || result == HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND)) {
         return ErrorResponse(kStatusNotFound, "file or directory not found; give a full path or a name on PATH");
     }
     if (FAILED(result)) {
         return ErrorResponse(kStatusServerError, "launch failed", result);
     }
-    return MakeResponse(kStatusOk, kJsonContentType, std::format("{{\"ok\":true,\"pid\":{}}}", processId));
+    // 工作編號 0 表示沒有東西可追蹤（系統把檔案交給了既有的程序）
+    const int jobId = TrackProgram(processHandle, *file);
+    return MakeResponse(kStatusOk, kJsonContentType, std::format("{{\"ok\":true,\"pid\":{},\"job\":{}}}", processId, jobId));
+}
+
+std::string_view StateName(ProgramState state) {
+    switch (state) {
+        case ProgramState::Running: return "running";
+        case ProgramState::Suspended: return "suspended";
+        case ProgramState::Exited: return "exited";
+    }
+    return "running";
+}
+
+HttpResponse HandleJobs() {
+    std::string body = "{\"jobs\":[";
+    bool first = true;
+    for (const ProgramInfo& program : ListPrograms()) {
+        body += std::format("{}{{\"id\":{},\"pid\":{},\"file\":\"{}\",\"state\":\"{}\",\"seconds\":{}", first ? "" : ",", program.id,
+                            program.processId, EscapeJson(EncodeUtf8(program.file)), StateName(program.state), program.elapsedMilliseconds / 1000);
+        if (program.state == ProgramState::Exited) {
+            body += std::format(",\"exit_code\":{}", static_cast<long>(program.exitCode));
+        }
+        body += "}";
+        first = false;
+    }
+    return MakeResponse(kStatusOk, kJsonContentType, body + "]}");
+}
+
+HttpResponse HandleEndJob(const HttpRequest& request) {
+    const std::optional<int> id = QueryInteger(request, kJobIdParameter);
+    if (!id) {
+        return ErrorResponse(kStatusBadRequest, "usage: POST /job/end?id=<job id from /jobs or launch>");
+    }
+    if (EndProgram(*id) == HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) {
+        return ErrorResponse(kStatusNotFound, "no such job");
+    }
+    return OkResponse();
+}
+
+HttpResponse HandleEndAllPrograms() {
+    EndAllPrograms();
+    return OkResponse();
+}
+
+HttpResponse HandlePause(const HttpRequest& request) {
+    const std::optional<int> on = QueryInteger(request, kPauseOnParameter);
+    if (!on || (*on != 0 && *on != 1)) {
+        return ErrorResponse(kStatusBadRequest, "usage: POST /pause?on=1 or POST /pause?on=0");
+    }
+    SetPaused(*on == 1);
+    // 暫停要讓 AI 已經啟動的程式也停下來；恢復時一併解凍
+    if (*on == 1) {
+        FreezePrograms();
+    } else {
+        ThawPrograms();
+    }
+    return OkResponse();
+}
+
+// 先把回應送出去再結束：處理常式返回後伺服器才寫回應，所以在另一條執行緒稍等再結束
+HttpResponse HandleStop() {
+    ThawPrograms();  // 代理程式結束後沒人能解凍，不能把程式留在凍結的狀態
+    std::thread([] {
+        Sleep(kStopDelayMilliseconds);
+        ExitProcess(kExitSuccess);
+    }).detach();
+    return OkResponse();
 }
 
 HttpResponse RouteControlRequest(const HttpRequest& request) {
@@ -308,6 +381,12 @@ HttpResponse RouteControlRequest(const HttpRequest& request) {
     if (request.method == kPost && request.path == kLaunchPath) {
         return HandleLaunch(request);
     }
+    if (request.method == kGet && request.path == kJobsPath) {
+        return HandleJobs();
+    }
+    if (request.method == kPost && request.path == kEndJobPath) {
+        return HandleEndJob(request);
+    }
     if (request.method == kPost && request.path == kLogoutPath) {
         return HandleLogout(request);
     }
@@ -325,6 +404,22 @@ HttpResponse RouteRequest(const HttpRequest& request, const std::string& token) 
     }
     if (request.method == kGet && request.path == kActivityPath) {
         return HandleActivity();
+    }
+    // 暫停與結束是使用者踩煞車，不算 AI 的操作，也不受暫停影響（否則暫停了就沒辦法恢復）
+    if (request.method == kPost && request.path == kPausePath) {
+        return HandlePause(request);
+    }
+    if (request.method == kPost && request.path == kStopPath) {
+        return HandleStop();
+    }
+    if (request.method == kPost && request.path == kEndAllProgramsPath) {
+        return HandleEndAllPrograms();
+    }
+    // 暫停中的請求直接拒絕，也不記為操作，光暈與標章不會亮起
+    if (IsPaused()) {
+        return ErrorResponse(kStatusLocked,
+                             "The user paused AI control. Stop, tell the user, and wait; do not try another way around it. "
+                             "They resume it from the DesktopSimulator toolbar.");
     }
     // 模擬器每隔一會兒就問 /health 與 /activity，那不是 AI 在操作，不能算進去；其餘路由都算一次操作。
     // 開始與結束各記一次：伺服器一次只處理一個請求，長時間的操作（例如打很長的字）做完時才不會顯得「早就閒置了」

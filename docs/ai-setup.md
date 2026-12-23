@@ -56,7 +56,13 @@ or in `~/.gemini/settings.json`:
 }
 ```
 
-Restart the tool and list its MCP servers to confirm `desktop-simulator` is connected. It offers twelve tools: `screenshot`, `ui_tree`, `click`, `mouse`, `drag`, `scroll`, `type_text`, `press_keys`, `session_info`, `launch_program`, `start_simulator` and `logout`.
+Restart the tool and list its MCP servers to confirm `desktop-simulator` is connected. It offers fourteen tools: `screenshot`, `ui_tree`, `click`, `mouse`, `drag`, `scroll`, `type_text`, `press_keys`, `session_info`, `launch_program`, `list_jobs`, `end_job`, `start_simulator` and `logout`.
+
+Programs started with `launch_program` are tracked as jobs, so a long-running one can be checked with `list_jobs` (running, suspended or exited with its exit code) and ended with `end_job`. `launch_program` itself never waits for the program to finish.
+
+### Pausing the AI
+
+The pause button on the simulator toolbar (or **Ctrl+Alt+P**, which works even when the window is minimized) makes the agent refuse every tool call and freezes the programs the AI started; press it again to resume and thaw them. The AI is told that the user paused and to wait. In Settings, **End programs** ends everything the AI started, and **Stop** ends the agent until the next Child Session sign-in. Neither button exists as an AI tool.
 
 ## 3. Add the skill (optional)
 

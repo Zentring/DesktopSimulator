@@ -22,7 +22,7 @@ std::wstring DefaultDirectoryFor(const std::wstring& file) {
     return separator == std::wstring::npos ? std::wstring{} : file.substr(0, separator);
 }
 
-HRESULT ExecuteOnApartmentThread(const LaunchRequest& request, DWORD& processId) {
+HRESULT ExecuteOnApartmentThread(const LaunchRequest& request, DWORD& processId, HANDLE& processHandle) {
     const std::wstring directory = request.directory.empty() ? DefaultDirectoryFor(request.file) : request.directory;
     SHELLEXECUTEINFOW info{};
     info.cbSize = sizeof(info);
@@ -38,15 +38,16 @@ HRESULT ExecuteOnApartmentThread(const LaunchRequest& request, DWORD& processId)
     }
     if (info.hProcess != nullptr) {
         processId = GetProcessId(info.hProcess);
-        CloseHandle(info.hProcess);
+        processHandle = info.hProcess;
     }
     return S_OK;
 }
 
 }  // namespace
 
-HRESULT LaunchProgram(const LaunchRequest& request, DWORD& processId) {
+HRESULT LaunchProgram(const LaunchRequest& request, DWORD& processId, HANDLE& processHandle) {
     processId = 0;
+    processHandle = nullptr;
     HRESULT result = E_FAIL;
     // 外殼的處理常式要單執行緒公寓；代理程式的主執行緒是多執行緒公寓，所以另開一條執行緒來做
     std::thread worker([&] {
@@ -55,7 +56,7 @@ HRESULT LaunchProgram(const LaunchRequest& request, DWORD& processId) {
             result = simulator::Traced(initialized, L"CoInitializeEx(launch)");
             return;
         }
-        result = ExecuteOnApartmentThread(request, processId);
+        result = ExecuteOnApartmentThread(request, processId, processHandle);
         CoUninitialize();
     });
     worker.join();

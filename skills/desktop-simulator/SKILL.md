@@ -23,7 +23,8 @@ Prefer the MCP tools (server `desktop-simulator`). If they are not connected but
 | Shortcuts and function keys | `press_keys` | `key <keys>` |
 | Session id and size | `session_info` | `info` |
 | Start a program or open a file in the session | `launch_program` (`file`, `args`, `dir`) | `launch <file> [args...] [--dir folder]` |
-| Open the simulator and wait for the agent | `start_simulator` | `start` |
+| Check or end programs you started | `list_jobs`, `end_job` (`id`) | `jobs`, `end <id>` |
+| Open the simulator and wait for the agent | `start_simulator` (`minimized`) | `start [--minimized]` |
 | End the session | `logout` | `logout [--force]` |
 
 ## Work in a loop
@@ -44,6 +45,8 @@ Coordinates are pixels of the Child Session screen with the origin at the top le
 ## Common moves
 
 - Run something: `launch_program` (it opens the program or file in the session directly). Use `WIN·R`, `type_text` the command, `ENTER` only when the shell has no Run dialog or you need the program to start the way the user would.
+- Long-running program: `launch_program` returns at once with a job id. Poll `list_jobs` until its state is `exited` (the exit code is there); it does not wait for you. Take a screenshot to see what it shows. Use `end_job` only for programs you started and no longer need.
+- If a tool fails with "The user paused AI control", stop, tell the user and wait. Do not look for another way around it.
 - Close the active window: `ALT·F4`. Dismiss a menu or dialog: `ESC`.
 - Context menu: `click` with `button: right`.
 - Select a range with the mouse, or move an icon: `drag`.

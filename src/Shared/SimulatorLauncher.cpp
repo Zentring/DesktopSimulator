@@ -34,11 +34,16 @@ std::wstring FolderOf(const std::wstring& path) {
     return separator == std::wstring::npos ? std::wstring{} : path.substr(0, separator);
 }
 
-HRESULT LaunchSimulator(const std::wstring& path) {
+HRESULT LaunchSimulator(const std::wstring& path, bool minimized) {
     std::wstring commandLine = L"\"" + path + L"\"";
     const std::wstring folder = FolderOf(path);
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
+    if (minimized) {
+        // 模擬器的 wWinMain 收到的 nCmdShow 就是這個值，不需要另外的命令列參數
+        startup.dwFlags = STARTF_USESHOWWINDOW;
+        startup.wShowWindow = SW_SHOWMINNOACTIVE;
+    }
     PROCESS_INFORMATION process{};
     if (!CreateProcessW(path.c_str(), commandLine.data(), nullptr, nullptr, FALSE, 0, nullptr, folder.empty() ? nullptr : folder.c_str(),
                         &startup, &process)) {
@@ -54,7 +59,7 @@ std::string BodyText(const AgentReply& reply) {
 }
 
 // 還沒開的話先開；回傳 false 時 outcome 已填好原因
-bool EnsureSimulatorOpen(StartOutcome& outcome) {
+bool EnsureSimulatorOpen(StartOutcome& outcome, bool minimized) {
     if (IsSimulatorOpen()) {
         return true;
     }
@@ -65,7 +70,7 @@ bool EnsureSimulatorOpen(StartOutcome& outcome) {
                         "DesktopSimulator, choose the robot icon on the toolbar, then Install.") + kUserActionNeeded;
         return false;
     }
-    const HRESULT launched = LaunchSimulator(path);
+    const HRESULT launched = LaunchSimulator(path, minimized);
     if (FAILED(launched)) {
         outcome.message = std::format("Cannot start DesktopSimulator (0x{:08X}).", static_cast<unsigned long>(launched)) + kUserActionNeeded;
         return false;
@@ -75,7 +80,7 @@ bool EnsureSimulatorOpen(StartOutcome& outcome) {
 
 }  // namespace
 
-StartOutcome StartSimulator() {
+StartOutcome StartSimulator(bool minimized) {
     StartOutcome outcome;
     AgentReply reply;
     if (ProbeAgent(reply)) {
@@ -83,7 +88,7 @@ StartOutcome StartSimulator() {
         outcome.message = "The agent is already running. " + BodyText(reply);
         return outcome;
     }
-    if (!EnsureSimulatorOpen(outcome)) {
+    if (!EnsureSimulatorOpen(outcome, minimized)) {
         return outcome;
     }
 

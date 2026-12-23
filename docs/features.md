@@ -256,10 +256,15 @@ flowchart LR
 | `GET /tree[?root=foreground｜desktop][&depth=0-30]` | UI Automation 控制項大綱（純文字，縮排表示階層）。預設讀前景視窗、深度 12；`desktop` 預設深度 2，列頂層視窗。每行 `類型 "名稱" id=… @(中心x,y) 寬x高`，可直接拿去 `click`；`disabled`、`focused`、`value="…"` 視狀態出現 |
 | `POST /type` | 本文為 UTF-8 文字，以 Unicode 事件輸入，不受輸入法與鍵盤配置影響 |
 | `POST /key?action=press｜down｜up&hold_ms=` | 本文為按鍵序列；`hold_ms` 最多 5000 |
-| `POST /launch?file=[&args=][&dir=]` | 在 Child Session 內啟動程式或開啟檔案（`ShellExecuteEx`，與在檔案總管按兩下相同：exe、文件、`ms-settings:` 都行），不等程式結束，回 `{"ok":true,"pid":N}`（交給既有程序處理的文件 pid 為 0）。`dir` 預設為檔案所在資料夾。參數值要百分比編碼（`Query::AddText`）。需要系統管理員權限的程式會跳 UAC，無法操作 |
+| `POST /launch?file=[&args=][&dir=]` | 在 Child Session 內啟動程式或開啟檔案（`ShellExecuteEx`，與在檔案總管按兩下相同：exe、文件、`ms-settings:` 都行），不等程式結束，回 `{"ok":true,"pid":N,"job":J}`（交給既有程序處理的文件 pid 與 job 都是 0，沒有東西可追蹤）。`dir` 預設為檔案所在資料夾。參數值要百分比編碼（`Query::AddText`）。需要系統管理員權限的程式會跳 UAC，無法操作 |
+| `GET /jobs` | AI 啟動的程式：`{"jobs":[{"id","pid","file","state":"running｜suspended｜exited","seconds"[,"exit_code"]}]}`。最多追蹤 64 筆，滿了丟掉最舊的已結束項目 |
+| `POST /job/end?id=` | 結束該程式與它開的子行程（`TerminateJobObject`）；沒有這個編號回 404 |
+| `POST /pause?on=1｜0` | 暫停：之後的請求（除 `/health`、`/activity` 與本節的煞車路由）一律回 423 與說明文字，並凍結所有追蹤中的程式；恢復時解凍。`/activity` 的 `paused` 回報目前狀態。**只給模擬器用**，`sessionctl` 與 MCP 沒有對應指令 |
+| `POST /jobs/end` | 結束所有追蹤中的程式；同樣只給模擬器用，暫停中也能呼叫 |
+| `POST /stop` | 先解凍所有程式（代理程式結束後沒人能解凍），再結束代理程式；下次 Child Session 登入時排程工作才會再帶起來。AI 啟動的程式不受影響 |
 | `POST /logout[?force]` | 登出 Child Session；`force` 會關閉拒絕結束的程式 |
 
-錯誤回 JSON `{"error":…}`：401（沒有或錯誤的 token）、404、400、413、500。
+錯誤回 JSON `{"error":…}`：401（沒有或錯誤的 token）、404、400、413、423（使用者暫停中）、500。
 
 ### 按鍵語法
 
@@ -295,7 +300,7 @@ install | uninstall | status
 
 `sessionctl mcp` 以 stdio 提供 MCP 伺服器（每行一則 JSON-RPC），不另外多一個 exe：內嵌的 `sessionctl.exe` 本來就在 `%LOCALAPPDATA%\DesktopSimulator\bin`。使用者的設定步驟（Claude Code、Codex CLI、Gemini CLI）寫在 [ai-setup.md](ai-setup.md)。
 
-- **工具**：`screenshot`（以影像內容回傳 PNG）、`ui_tree`、`click`、`mouse`、`drag`、`scroll`、`type_text`、`press_keys`、`session_info`、`launch_program`、`start_simulator`、`logout`，一一對應代理程式的 HTTP 路由；唯讀、一般操作、破壞性（`logout`）以 MCP 的 `annotations` 標示。
+- **工具**：`screenshot`（以影像內容回傳 PNG）、`ui_tree`、`click`、`mouse`、`drag`、`scroll`、`type_text`、`press_keys`、`session_info`、`launch_program`、`list_jobs`、`end_job`、`start_simulator`、`logout`，一一對應代理程式的 HTTP 路由；唯讀、一般操作、破壞性（`logout`）以 MCP 的 `annotations` 標示。
 - **錯誤的處理**：引數不合法、連不上代理程式、代理程式回報錯誤，一律回 `isError` 的工具結果並附原因，不用協定層錯誤，模型才讀得到原因並自行修正。列舉型引數（按鍵、動作、根節點）只收事先列好的值，因為值會直接放進查詢字串。
 - **通用提示詞放在 `initialize` 的 `instructions`**：所有支援它的用戶端都會把它放進模型的脈絡，所以三個平台共用同一份，不必各維護一套。技能包 `skills/desktop-simulator/SKILL.md` 只是補充的完整指南，也涵蓋沒接 MCP、改用 `sessionctl` 指令的情況。
 - **為什麼一份技能包就夠**：Claude Code、Codex CLI、Gemini CLI 的技能都是 `SKILL.md`（`name` 與 `description` 的 frontmatter），沒有用到任何平台專屬的功能；差別只在放的資料夾（`~/.claude/skills`、`~/.codex/skills`、`~/.gemini/skills`）。
@@ -306,6 +311,23 @@ install | uninstall | status
   - **什麼時候改成檔案**：用戶端丟棄或無法顯示工具回應裡的圖片；用戶端拒收過大的回應（1366×768 的 PNG 約 2.5 MB、base64 後約 3 MB，更大的螢幕更大）；想把截圖留作測試紀錄。
   - **儲存**：`%LOCALAPPDATA%\DesktopSimulator\settings.ini` 的 `[ai] screenshot=inline｜file`。模擬器與 `sessionctl mcp` 是不同程序，所以存成檔案；每次截圖都重讀，設定視窗改了立刻生效，不必重啟 AI 工具。沒設定、讀不到或值不認得時一律用預設，設定壞掉不該讓截圖用不了。
   - `sessionctl shot <file>` 不受影響，本來就是存檔。 [實測：VM 上以真實代理程式手送 JSON-RPC 跑過 `initialize`、`session_info`、`screenshot`、`ui_tree`、`click`、錯誤路徑；再用 Claude Code（`claude -p --mcp-config`，SSH 轉發連到 VM 的代理程式）實際呼叫 `session_info`、`ui_tree`、`screenshot`，文字與影像內容都讀得正確。Codex CLI 試跑時撞到帳號用量上限，Gemini CLI 未安裝，這兩個尚未驗證]
+
+### 暫停、結束與 AI 啟動的程式
+
+**為什麼要追蹤程式**：只擋「新的操作」意義不大，因為 AI 已經丟出去的工作（編譯、測試、被除錯的程式）照樣在跑，那跟關掉視窗沒什麼差別。所以 `launch_program` 啟動的每個程式放進自己的 Job Object，代理程式記下編號、行程與開始時間，暫停才能真的讓它們停下來。
+
+- **每個程式一個 Job Object**：子行程自動算在裡面，結束一個工作就整棵樹一起結束，凍結也不會漏掉子行程。放不進 Job Object 時（行程已在不允許巢狀的工作裡）退而只處理主行程。啟動後到放進 Job Object 之間產生的子行程不算在內，這個空窗極短。
+- **凍結**：用 `NtSuspendProcess` / `NtResumeProcess`（沒有公開標頭，但自 Windows XP 起一直在 ntdll，工作管理員的「暫停」也用它）。以一個全域旗標防止重複凍結，連按暫停鈕不會把暫停次數疊加。被凍結的視窗會變成「沒有回應」，這是預期的。
+- **暫停的範圍**：擋下所有走 `sessionctl` 與 MCP 的操作（回 423），並凍結 AI 啟動的程式；使用者自己開的程式、Child Session 本身都不動。暫停中 `/jobs` 也被擋，AI 看不到狀態，這是刻意的。
+- **誠實的限度**：暫停與結束的路由和其他路由共用同一個 token，同帳號的程式讀得到，所以有 shell 的 AI 理論上能直接呼叫「恢復」。`sessionctl` 與 MCP 刻意不提供這些操作，擋得住守規矩的用戶端；要硬停就用「停止」，或關掉 Child Session。
+- **三個動作的差別**：暫停是可恢復的凍結；設定視窗的「結束程式」殺掉 AI 啟動的全部程式；「停止」結束代理程式（先解凍所有程式，不會把它們留在凍結狀態）。登出 Child Session 才會關掉裡面所有程式，包括使用者自己開的。
+- **全域熱鍵** Ctrl+Alt+P 以 `RegisterHotKey` 註冊，視窗縮小或焦點在別處也有效；按鈕的亮起以代理程式回報的 `paused` 為準，不做樂觀更新，所以一定是實況。
+- **不做的事**：不擷取被啟動程式的輸出。AI 想要輸出時，請在引數裡把輸出導向檔案，或用截圖看畫面。伺服器一次只處理一個請求，所以也沒有「等程式結束」的參數，否則會卡住暫停鈕。
+- **VM 實測**：每秒寫檔的程式，暫停後行數凍結、恢復後繼續、結束後停止；`cmd /c ping` 結束工作後子行程 `ping` 也消失；暫停中呼叫結束全部程式，兩個都死；暫停中呼叫停止，程式被解凍（行數繼續增加）且代理程式結束。
+
+### 無頭啟動
+
+`sessionctl start --minimized` 與 MCP 的 `start_simulator`（`minimized`）以 `STARTUPINFO` 的 `SW_SHOWMINNOACTIVE` 啟動模擬器，視窗最小化、不搶焦點，不用加命令列參數（`wWinMain` 收到的 `nCmdShow` 就是它）。代理程式已經在跑時 `start` 直接回「已在執行」，不會多開。
 
 ### 誰在操作的提示
 
