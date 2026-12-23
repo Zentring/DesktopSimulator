@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requisitos
 
-- Windows 10 ou posterior, incluindo a edição Home; desenvolvido e testado no Windows 11, o Windows 10 não foi testado. No Home, a página de configurações da Área de Trabalho Remota indica que não há suporte, mas as Child Sessions continuam funcionando
+- Windows 8.1 ou posterior, incluindo a edição Home; desenvolvido no Windows 11 e também testado no Windows 8.1. No Home, a página de configurações da Área de Trabalho Remota indica que não há suporte, mas as Child Sessions continuam funcionando
 - Conexões da Área de Trabalho Remota não desabilitadas (o valor de registro `fDenyTSConnections` é 0, o padrão). Ferramentas como o RDP Wrapper não são necessárias
 - **Child Sessions** habilitadas. O aplicativo verifica os dois primeiros itens na inicialização e explica na janela o que está faltando
 - Uma sessão iniciada com a senha da conta. Ainda se verifica se o login por PIN funciona; consulte "原版的限制與本專案的改進" (limites do original e melhorias aqui) na [Especificação de recursos](../features.md) (em chinês tradicional)

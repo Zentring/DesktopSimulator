@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 요구 사항
 
-- Windows 10 이상(Home 포함). Windows 11에서 개발 및 테스트했으며 Windows 10은 검증하지 않았습니다. Home에서는 원격 데스크톱 설정 페이지가 지원되지 않는다고 표시하지만 Child Session은 동작함
+- Windows 8.1 이상(Home 포함). Windows 11에서 개발했으며 Windows 8.1에서도 테스트했습니다. Home에서는 원격 데스크톱 설정 페이지가 지원되지 않는다고 표시하지만 Child Session은 동작함
 - 원격 데스크톱 연결이 비활성화되지 않았을 것(레지스트리 값 `fDenyTSConnections`가 0, 기본값). RDP Wrapper 같은 도구는 필요하지 않음
 - **Child Session** 활성화. 앱은 시작할 때 앞의 두 항목을 확인하고, 부족한 것을 창에 설명함
 - 계정 암호로 로그인한 세션. PIN 로그인이 동작하는지는 아직 검증 중임. [기능 명세](../features.md)(번체 중국어)의 "原版的限制與本專案的改進"(원본의 한계와 여기서의 개선)을 참조

@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Voraussetzungen
 
-- Windows 10 oder neuer, einschließlich Home; entwickelt und getestet unter Windows 11, Windows 10 ist ungetestet. Unter Home meldet die Einstellungsseite für Remotedesktop die Funktion als nicht unterstützt, Child Sessions funktionieren dennoch
+- Windows 8.1 oder neuer, einschließlich Home; entwickelt unter Windows 11 und zusätzlich unter Windows 8.1 getestet. Unter Home meldet die Einstellungsseite für Remotedesktop die Funktion als nicht unterstützt, Child Sessions funktionieren dennoch
 - Remotedesktopverbindungen nicht deaktiviert (Registrierungswert `fDenyTSConnections` ist 0, der Standardwert). Werkzeuge wie RDP Wrapper sind nicht nötig
 - **Child Sessions** aktiviert. Die App prüft die ersten beiden Punkte beim Start und erklärt im Fenster, was fehlt
 - Eine Sitzung, die mit dem Kontopasswort angemeldet ist. Ob die Anmeldung per PIN funktioniert, wird noch geprüft; siehe „原版的限制與本專案的改進" (Grenzen des Originals und Verbesserungen hier) in der [Funktionsspezifikation](../features.md) (auf Traditionellem Chinesisch)

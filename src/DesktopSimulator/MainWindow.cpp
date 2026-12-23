@@ -248,7 +248,7 @@ SkinLayout MainWindow::ComputeLayout() const {
     if (!GetClientRect(m_window, &client)) {
         TraceFailure(L"GetClientRect", LastErrorAsHResult());
     }
-    return ComputeSkinLayout(client, GetDpiForWindow(m_window), m_profile.CurrentOrientation());
+    return ComputeSkinLayout(client, DpiOfWindow(m_window), m_profile.CurrentOrientation());
 }
 
 void MainWindow::OnSize() {
@@ -262,7 +262,7 @@ void MainWindow::OnSize() {
 void MainWindow::ApplyWindowShape() {
     RECT client{};
     GetClientRect(m_window, &client);
-    const HRGN region = CreateSkinRegion(client, GetDpiForWindow(m_window));
+    const HRGN region = CreateSkinRegion(client, DpiOfWindow(m_window));
     // 設定成功後區域歸系統所有，不可再刪除
     if (region == nullptr || SetWindowRgn(m_window, region, TRUE) == 0) {
         TraceFailure(L"SetWindowRgn", LastErrorAsHResult());
@@ -278,7 +278,7 @@ void MainWindow::DockToolbar() {
         TraceFailure(L"GetWindowRect", LastErrorAsHResult());
         return;
     }
-    m_toolbarWindow.DockTo(bounds, GetDpiForWindow(m_window));
+    m_toolbarWindow.DockTo(bounds, DpiOfWindow(m_window));
     PlaceActivityOverlay();
 }
 
@@ -291,7 +291,7 @@ void MainWindow::PlaceActivityOverlay() {
         TraceFailure(L"ClientToScreen(activity overlay)", LastErrorAsHResult());
         return;
     }
-    m_activityOverlay.Place(RECT{topLeft.x, topLeft.y, bottomRight.x, bottomRight.y}, GetDpiForWindow(m_window));
+    m_activityOverlay.Place(RECT{topLeft.x, topLeft.y, bottomRight.x, bottomRight.y}, DpiOfWindow(m_window));
 }
 
 // 設定可以隨時關掉提示，所以每次狀態改變時才讀一次設定
@@ -324,7 +324,7 @@ void MainWindow::OfferAgentUpdateIfOutdated(const ActivityState& state) {
 void MainWindow::OnPaint() {
     PaintDoubleBuffered(m_window, [this](HDC deviceContext, const RECT& client) {
         const SkinLayout layout = ComputeLayout();
-        PaintSkin(deviceContext, client, layout, GetDpiForWindow(m_window), m_windowsButton);
+        PaintSkin(deviceContext, client, layout, DpiOfWindow(m_window), m_windowsButton);
         PaintStatus(deviceContext, layout.screen);
     });
 }
@@ -519,7 +519,7 @@ void MainWindow::ChooseResolution() {
     }
 
     const RECT buttonBounds = m_toolbarWindow.ScreenBoundsOf(ToolbarCommand::Resolution);
-    m_resolutionList.Show(std::move(items), buttonBounds, GetDpiForWindow(m_window), [this](std::size_t presetIndex) {
+    m_resolutionList.Show(std::move(items), buttonBounds, DpiOfWindow(m_window), [this](std::size_t presetIndex) {
         ChangeProfile([presetIndex](DisplayProfile& profile) { profile.SelectPreset(presetIndex); });
     });
 }
@@ -532,7 +532,7 @@ void MainWindow::ChooseZoom() {
     }
 
     const RECT buttonBounds = m_toolbarWindow.ScreenBoundsOf(ToolbarCommand::Zoom);
-    m_zoomList.Show(std::move(items), buttonBounds, GetDpiForWindow(m_window), [this](std::size_t itemIndex) {
+    m_zoomList.Show(std::move(items), buttonBounds, DpiOfWindow(m_window), [this](std::size_t itemIndex) {
         // 第 0 項是「符合螢幕」，其後依序對應 kZoomLevels
         m_zoom = itemIndex == 0 ? std::nullopt : std::optional<double>(kZoomLevels[itemIndex - 1]);
         SizeWindowForSession();
@@ -561,7 +561,7 @@ void MainWindow::ChangeProfile(const std::function<void(DisplayProfile&)>& chang
 // 視窗大小由工作階段解析度加上兩側外框決定，超過工作區（含右側工具列）時等比例縮小。
 // 第一次放在工作區正中央，之後以目前的中心為準，旋轉時才像裝置原地轉動
 void MainWindow::SizeWindowForSession() {
-    const UINT dpi = GetDpiForWindow(m_window);
+    const UINT dpi = DpiOfWindow(m_window);
     const SIZE session = m_profile.SessionSize();
     const RECT work = WorkAreaOf(m_window);
     const int toolbarReserve = ToolbarWindow::ReservedWidth(dpi);
@@ -634,7 +634,7 @@ void MainWindow::ShowStatus(std::wstring text) {
 
 void MainWindow::RecreateStatusFont() {
     ReleaseStatusFont();
-    m_statusFont = CreateMessageFont(GetDpiForWindow(m_window), kStatusFontScalePercent);
+    m_statusFont = CreateMessageFont(DpiOfWindow(m_window), kStatusFontScalePercent);
     InvalidateRect(m_window, nullptr, FALSE);
 }
 

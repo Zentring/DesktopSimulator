@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requirements
 
-- Windows 10 or later, Home included; developed and tested on Windows 11, Windows 10 is untested. On Home, the Remote Desktop settings page reports it as unsupported, but Child Sessions still work
+- Windows 8.1 or later, Home included; developed on Windows 11 and also tested on Windows 8.1. On Home, the Remote Desktop settings page reports it as unsupported, but Child Sessions still work
 - Remote Desktop connections not disabled (registry value `fDenyTSConnections` is 0, the default). Tools such as RDP Wrapper are not needed
 - **Child Sessions** enabled. The app checks the first two items at startup and explains in the window what is missing
 - A session signed in with an account password. Whether PIN sign-in works is still being verified; see "Limits of the original and improvements here" in [Feature spec](docs/features.md) (Traditional Chinese)

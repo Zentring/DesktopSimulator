@@ -58,7 +58,7 @@ private:
     void DisconnectIfConnected();
 
     ATL::CAxWindow m_hostWindow;
-    ATL::CComPtr<IMsRdpClient10> m_client;
+    ATL::CComPtr<IMsRdpClient9> m_client;
     ATL::CComPtr<IConnectionPoint> m_eventConnectionPoint;
     DWORD m_eventCookie = 0;
 };

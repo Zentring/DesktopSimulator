@@ -1,6 +1,6 @@
 # 功能規格與路線圖
 
-目標：重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 的 Child Session（Windows 8 起就有，本專案用到的 `IMsRdpClient10` 要 Windows 10 以上，目前只在 Windows 11 實測），不依賴 Visual Studio，也不需要被除錯的 App。
+目標：重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 的 Child Session（Windows 8 起就有，本專案只用 `IMsRdpClient9` 以內的方法，所以 Windows 8.1 以上都能跑；目前在 Windows 11 與 8.1 實測，Windows 8 與 Windows 10 尚未逐版驗證），不依賴 Visual Studio，也不需要被除錯的 App。
 
 資料來源標記：
 

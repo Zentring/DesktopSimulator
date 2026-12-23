@@ -59,7 +59,7 @@ HRESULT SettingsWindow::Show(HWND owner, std::wstring title, SettingsContentProv
     m_owner = owner;
     m_title = std::move(title);
     m_provider = std::move(provider);
-    m_dpi = owner != nullptr ? GetDpiForWindow(owner) : GetDpiForSystem();
+    m_dpi = owner != nullptr ? DpiOfWindow(owner) : DpiOfSystem();
     m_scrollOffset = 0;
     m_focusedAction = 0;
     m_keyboardFocusVisible = false;

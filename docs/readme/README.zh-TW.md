@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 需求
 
-- Windows 10 以上（含家用版；在 Windows 11 上開發與測試，Windows 10 尚未測試。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
+- Windows 8.1 以上（含家用版；在 Windows 11 上開發，並在 Windows 8.1 上測試。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
 - 遠端桌面連線未被停用（登錄 `fDenyTSConnections` 為 0，預設即是）。不需要 RDP Wrapper 一類的修改工具
 - 已啟用 **Child Session**。啟動時會檢查前兩項，沒滿足會在視窗內說明
 - 以帳號密碼登入的工作階段。以 PIN 登入時是否可行尚在驗證，細節見 [功能規格](../features.md) 的「原版的限制與本專案的改進」

@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requisitos
 
-- Windows 10 o posterior, incluida la edición Home; desarrollado y probado en Windows 11, Windows 10 no se ha probado. En Home, la página de configuración de Escritorio remoto indica que no es compatible, pero las Child Sessions funcionan igualmente
+- Windows 8.1 o posterior, incluida la edición Home; desarrollado en Windows 11 y probado también en Windows 8.1. En Home, la página de configuración de Escritorio remoto indica que no es compatible, pero las Child Sessions funcionan igualmente
 - Conexiones de Escritorio remoto no deshabilitadas (el valor de registro `fDenyTSConnections` es 0, el valor predeterminado). No se necesitan herramientas como RDP Wrapper
 - **Child Sessions** habilitadas. La aplicación comprueba los dos primeros puntos al iniciar e indica en la ventana qué falta
 - Una sesión iniciada con contraseña de cuenta. Aún se verifica si el inicio de sesión con PIN funciona; consulte «原版的限制與本專案的改進» (límites del original y mejoras aquí) en la [especificación de funciones](../features.md) (en chino tradicional)

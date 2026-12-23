@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 系统需求
 
-- Windows 10 以上，包含家庭版；在 Windows 11 上开发与测试，Windows 10 未经测试。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
+- Windows 8.1 以上，包含家庭版；在 Windows 11 上开发，并在 Windows 8.1 上测试。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
 - 未禁用远程桌面连接（注册表值 `fDenyTSConnections` 为 0，即默认值）。不需要 RDP Wrapper 之类的工具
 - 已启用 **Child Sessions**。应用在启动时检查前两项，并在窗口中说明缺少的项目
 - 以账户密码登录的会话。PIN 登录是否可行仍在验证中；参见 [功能规格](../features.md)（繁体中文）的“原版的限制與本專案的改進”

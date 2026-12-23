@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Prérequis
 
-- Windows 10 ou ultérieur, édition Famille comprise ; développé et testé sous Windows 11, Windows 10 n'a pas été testé. Sur l'édition Famille, la page de paramètres Bureau à distance indique que la fonction n'est pas prise en charge, mais les Child Sessions fonctionnent quand même
+- Windows 8.1 ou ultérieur, édition Famille comprise ; développé sous Windows 11 et également testé sous Windows 8.1. Sur l'édition Famille, la page de paramètres Bureau à distance indique que la fonction n'est pas prise en charge, mais les Child Sessions fonctionnent quand même
 - Connexions Bureau à distance non désactivées (la valeur de registre `fDenyTSConnections` vaut 0, valeur par défaut). Des outils tels que RDP Wrapper ne sont pas nécessaires
 - **Child Sessions** activées. L'application vérifie les deux premiers points au démarrage et indique dans la fenêtre ce qui manque
 - Une session ouverte avec un mot de passe de compte. Le fonctionnement de la connexion par code PIN reste à vérifier ; voir « 原版的限制與本專案的改進 » (Limites de l'original et améliorations apportées ici) dans la [Spécification des fonctionnalités](../features.md) (en chinois traditionnel)

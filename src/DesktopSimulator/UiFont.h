@@ -12,8 +12,8 @@ namespace simulator {
 inline HFONT CreateMessageFont(UINT dpi, int scalePercent = 100, LONG weight = 0) {
     NONCLIENTMETRICSW metrics{};
     metrics.cbSize = sizeof(metrics);
-    if (!SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, dpi)) {
-        TraceFailure(L"SystemParametersInfoForDpi(message font)", LastErrorAsHResult());
+    if (!GetNonClientMetricsForDpi(metrics, dpi)) {
+        TraceFailure(L"GetNonClientMetricsForDpi(message font)", LastErrorAsHResult());
         return nullptr;
     }
     LOGFONTW description = metrics.lfMessageFont;

@@ -97,7 +97,7 @@ inline constexpr int kWindowClassNameCapacity = 256;
 inline constexpr long kScanCodeExtendedBit = 0x100;
 inline constexpr long kScanCodeLeftWindows = 0x5B;
 
-// mstscax.dll 的 MsRdpClient10NotSafeForScripting 類別識別碼
+// mstscax.dll 的 MsRdpClient10NotSafeForScripting 類別識別碼（Windows 8.1 起就有註冊，見 RdpHost 的介面說明）
 inline constexpr wchar_t kRdpClientClsid[] = L"{8b918b82-7985-4c24-89df-c33ad2bbfbcd}";
 
 inline constexpr wchar_t kChildSessionServer[] = L"localhost";

@@ -34,7 +34,9 @@ HRESULT RdpHost::CreateControl(HWND parentWindow) {
     if (FAILED(result)) {
         return result;
     }
-    return Traced(control.QueryInterface(&m_client), L"QueryInterface(IMsRdpClient10)");
+    // 要求 IMsRdpClient9 而不是更新的 10：用到的方法都在 9 以內（UpdateSessionDisplaySettings 是 9 才有），
+    // 而 Windows 8.1 的控制項類別雖然標著 version 10，卻只實作到 9，要求 10 會得到 E_NOINTERFACE
+    return Traced(control.QueryInterface(&m_client), L"QueryInterface(IMsRdpClient9)");
 }
 
 HRESULT RdpHost::AttachEventSink(RdpSessionObserver& observer) {

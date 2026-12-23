@@ -125,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 要件
 
-- Windows 10 以降（Home を含む）。開発とテストは Windows 11 で行っており、Windows 10 は未検証。Home では「リモート デスクトップ」の設定ページに非対応と表示されるが、Child Session は動作する
+- Windows 8.1 以降（Home を含む）。開発は Windows 11 で行い、Windows 8.1 でもテスト済み。Home では「リモート デスクトップ」の設定ページに非対応と表示されるが、Child Session は動作する
 - リモート デスクトップ接続が無効化されていないこと（レジストリ値 `fDenyTSConnections` が 0、既定値）。RDP Wrapper などのツールは不要
 - **Child Sessions** が有効であること。アプリは起動時に最初の 2 項目を確認し、不足しているものをウィンドウ内に表示する
 - アカウントのパスワードでサインインしたセッション。PIN サインインで動作するかは検証中。[機能仕様](../features.md)（繁体字中国語）の「原版的限制與本專案的改進」（元のシミュレーターの制限と本プロジェクトでの改善）を参照

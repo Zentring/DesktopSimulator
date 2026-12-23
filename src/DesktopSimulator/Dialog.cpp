@@ -170,7 +170,7 @@ HRESULT Dialog::Run(HWND owner, const DialogContent& content, std::optional<std:
         return Traced(LastErrorAsHResult(), L"RegisterClassEx(dialog)");
     }
     m_content = content;
-    m_dpi = owner != nullptr ? GetDpiForWindow(owner) : GetDpiForSystem();
+    m_dpi = owner != nullptr ? DpiOfWindow(owner) : DpiOfSystem();
 
     const HWND created = CreateWindowExW(0, kDialogWindowClassName, kMainWindowTitle, kDialogStyle, 0, 0, 1,
                                          1, owner, nullptr, instance, this);
