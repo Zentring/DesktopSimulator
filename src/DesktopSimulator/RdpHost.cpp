@@ -112,7 +112,24 @@ HRESULT RdpHost::ApplyConnectionSettings(int sessionWidth, int sessionHeight) {
     if (FAILED(result)) {
         return result;
     }
+    result = ApplyVisualEffectSettings(*advancedSettings);
+    if (FAILED(result)) {
+        return result;
+    }
     return ApplyKeyboardSettings();
+}
+
+HRESULT RdpHost::ApplyVisualEffectSettings(IMsRdpClientAdvancedSettings8& settings) {
+    // 連線走本機迴路，沒有節省頻寬的理由；關掉自動偵測並固定為 LAN，效果才不會被降級
+    HRESULT result = Traced(settings.put_BandwidthDetection(VARIANT_FALSE), L"put_BandwidthDetection");
+    if (FAILED(result)) {
+        return result;
+    }
+    result = Traced(settings.put_NetworkConnectionType(kConnectionTypeLan), L"put_NetworkConnectionType");
+    if (FAILED(result)) {
+        return result;
+    }
+    return Traced(settings.put_PerformanceFlags(kSessionPerformanceFlags), L"put_PerformanceFlags");
 }
 
 HRESULT RdpHost::ApplyKeyboardSettings() {

@@ -139,6 +139,14 @@ inline constexpr wchar_t kIgnoreServerMouseMovesProperty[] = L"IgnoreServerGener
 // 預設 2 只在全螢幕時轉送，視窗模式下這些鍵會被主機自己處理
 inline constexpr long kKeyboardHookModeRemote = 1;
 
+// 保留完整視覺效果：只開啟字型平滑與桌面合成，不設任何 TS_PERF_DISABLE_* 旗標
+// 數值同 SDK 的 TS_PERF_ENABLE_* 與 CONNECTION_TYPE_LAN；本標頭也給不含 RDP 標頭的專案使用
+inline constexpr long kPerformanceEnableFontSmoothing = 0x80;
+inline constexpr long kPerformanceEnableDesktopComposition = 0x100;
+inline constexpr long kSessionPerformanceFlags =
+    kPerformanceEnableFontSmoothing | kPerformanceEnableDesktopComposition;
+inline constexpr unsigned int kConnectionTypeLan = 6;
+
 // IMsTscAx::get_Connected 在已連線時回傳的值
 inline constexpr short kRdpConnectedState = 1;
 

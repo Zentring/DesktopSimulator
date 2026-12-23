@@ -58,6 +58,7 @@ private:
     void DetachEventSink();
     HRESULT ApplyConnectionSettings(int sessionWidth, int sessionHeight);
     HRESULT ApplyKeyboardSettings();
+    static HRESULT ApplyVisualEffectSettings(IMsRdpClientAdvancedSettings8& settings);
     HRESULT ApplyExtendedSettings();
     static HRESULT EnableProperty(IMsRdpExtendedSettings& settings, const wchar_t* propertyName);
     void DisconnectIfConnected();
