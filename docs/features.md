@@ -124,6 +124,12 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 - 連線前設為 1 後，控制項有鍵盤焦點時，實體 Win 鍵與 Alt+Tab 都進入遠端；焦點在別處時仍由主機處理。
 - `Ctrl+Alt+Del` 是 Windows 的安全序列，不受此設定影響。
 
+## 視覺效果 [實測]
+
+- 只用控制項的預設值連線時，Child Session 會像遠端桌面一樣關掉大多數視覺效果。
+- 連線前關閉 `BandwidthDetection`、`NetworkConnectionType` 設為 LAN，`PerformanceFlags` 只開字型平滑與桌面合成、不設任何 `TS_PERF_DISABLE_*`，效果即保留。三項是一起套用的，沒有逐項驗證哪一項必要。
+- 這是模擬器這條連線的用戶端設定，不改登錄檔或群組原則，`mstsc` 連線不受影響。
+
 ## 觸控注入 [實測]
 
 - **架構已確定**：觸控以 `InjectTouchInput` 注入到**我們自己的視窗**，RDP 控制項以 MS-RDPEI 轉送進 Child Session，觸控不需要遠端代理程式（AI 操控另有代理程式，見該節）。測試頁（Edge／Chrome 的 Pointer Events）同時看到 `touch` 與 `mouse` 事件，確認觸控真的以觸控身分抵達遠端。
