@@ -61,7 +61,7 @@ flowchart LR
 
 ### 使用方式
 
-启动时应用会自动连接，正常情况下不会要求输入任何内容。只有 Windows 无法自行登录 Child Session 时（例如在登录 Windows 之后才启用 Child Session），才会弹出 Windows 自己的安全窗口，请在那里输入当前账户的密码。DesktopSimulator 不会要求、读取或保存密码。
+启动时应用会自动连接，正常情况下不会要求输入任何内容。只有 Windows 无法自行登录 Child Session 时（例如在登录 Windows 之后才启用 Child Session），才会弹出 Windows 自己的安全窗口，请在那里输入当前账户的密码。启用 Child Session 之后，注销 Windows 再重新登录，应该就不会再出现。DesktopSimulator 不会要求、读取或保存密码。
 
 | 按钮 | 操作 |
 |---|---|

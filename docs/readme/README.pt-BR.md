@@ -61,7 +61,7 @@ flowchart LR
 
 ### Uso
 
-Ao iniciar, o aplicativo se conecta automaticamente e normalmente não pede nada. Somente quando o Windows não consegue entrar sozinho na Child Session (por exemplo, se as Child Sessions foram ativadas depois de você entrar no Windows) ele mostra sua própria janela de Segurança do Windows: digite ali a senha da conta atual. O DesktopSimulator nunca pede, lê nem armazena uma senha.
+Ao iniciar, o aplicativo se conecta automaticamente e normalmente não pede nada. Somente quando o Windows não consegue entrar sozinho na Child Session (por exemplo, se as Child Sessions foram ativadas depois de você entrar no Windows) ele mostra sua própria janela de Segurança do Windows: digite ali a senha da conta atual. Sair do Windows e entrar novamente depois de ativar as Child Sessions deve eliminar o pedido. O DesktopSimulator nunca pede, lê nem armazena uma senha.
 
 | Botão | Ação |
 |---|---|

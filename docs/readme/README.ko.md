@@ -61,7 +61,7 @@ flowchart LR
 
 ### 사용법
 
-실행하면 앱이 자동으로 연결하며, 보통은 아무것도 요구하지 않습니다. Windows가 Child Session에 스스로 로그인하지 못할 때(예: Windows에 로그인한 뒤에 Child Session을 켠 경우)에만 Windows 자체 보안 창이 나타나며, 거기에 현재 계정의 암호를 입력합니다. DesktopSimulator는 암호를 요구하거나 읽거나 저장하지 않습니다.
+실행하면 앱이 자동으로 연결하며, 보통은 아무것도 요구하지 않습니다. Windows가 Child Session에 스스로 로그인하지 못할 때(예: Windows에 로그인한 뒤에 Child Session을 켠 경우)에만 Windows 자체 보안 창이 나타나며, 거기에 현재 계정의 암호를 입력합니다. Child Session을 켠 뒤 Windows에서 로그아웃했다가 다시 로그인하면 이 창은 나타나지 않아야 합니다. DesktopSimulator는 암호를 요구하거나 읽거나 저장하지 않습니다.
 
 | 버튼 | 동작 |
 |---|---|

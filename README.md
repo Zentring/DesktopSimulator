@@ -61,7 +61,7 @@ flowchart LR
 
 ### Usage
 
-On launch the app connects automatically and normally asks for nothing. Only when Windows cannot sign the Child Session in by itself (for example, Child Sessions were enabled after you signed in to Windows) does it show its own Windows Security window: enter the password of the current account there. DesktopSimulator never asks for, reads or stores a password.
+On launch the app connects automatically and normally asks for nothing. Only when Windows cannot sign the Child Session in by itself (for example, Child Sessions were enabled after you signed in to Windows) does it show its own Windows Security window: enter the password of the current account there. Signing out of Windows and back in after enabling Child Sessions should remove the prompt. DesktopSimulator never asks for, reads or stores a password.
 
 | Button | Action |
 |---|---|

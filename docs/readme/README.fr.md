@@ -61,7 +61,7 @@ flowchart LR
 
 ### Utilisation
 
-Au lancement, l'application se connecte automatiquement et ne demande normalement rien. Ce n'est que lorsque Windows ne peut pas ouvrir lui-même la Child Session (par exemple, si les Child Sessions ont été activées après votre connexion à Windows) qu'il affiche sa propre fenêtre Sécurité Windows : saisissez-y le mot de passe du compte courant. DesktopSimulator ne demande, ne lit et ne stocke jamais de mot de passe.
+Au lancement, l'application se connecte automatiquement et ne demande normalement rien. Ce n'est que lorsque Windows ne peut pas ouvrir lui-même la Child Session (par exemple, si les Child Sessions ont été activées après votre connexion à Windows) qu'il affiche sa propre fenêtre Sécurité Windows : saisissez-y le mot de passe du compte courant. Se déconnecter de Windows puis se reconnecter après l'activation des Child Sessions devrait supprimer cette demande. DesktopSimulator ne demande, ne lit et ne stocke jamais de mot de passe.
 
 | Bouton | Action |
 |---|---|

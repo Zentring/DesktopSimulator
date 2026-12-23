@@ -61,7 +61,7 @@ flowchart LR
 
 ### 使用
 
-啟動後會自動連線，正常情況不會要求輸入任何東西。只有 Windows 無法自行登入 Child Session 時（例如在登入 Windows 之後才啟用 Child Session），才會跳出 Windows 自己的安全性視窗，請在那裡輸入目前帳號的密碼。DesktopSimulator 不會要求、讀取或儲存密碼。
+啟動後會自動連線，正常情況不會要求輸入任何東西。只有 Windows 無法自行登入 Child Session 時（例如在登入 Windows 之後才啟用 Child Session），才會跳出 Windows 自己的安全性視窗，請在那裡輸入目前帳號的密碼。啟用 Child Session 之後，登出 Windows 再重新登入，應該就不會再出現。DesktopSimulator 不會要求、讀取或儲存密碼。
 
 | 按鈕 | 功能 |
 |---|---|

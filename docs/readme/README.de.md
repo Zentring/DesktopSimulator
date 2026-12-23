@@ -61,7 +61,7 @@ flowchart LR
 
 ### Verwendung
 
-Beim Start verbindet sich die App automatisch und fragt normalerweise nichts ab. Nur wenn Windows die Child Session nicht selbst anmelden kann (zum Beispiel, weil Child Sessions erst nach Ihrer Windows-Anmeldung aktiviert wurden), zeigt Windows sein eigenes Sicherheitsfenster: Dort das Passwort des aktuellen Kontos eingeben. DesktopSimulator fragt nie nach einem Passwort, liest keines und speichert keines.
+Beim Start verbindet sich die App automatisch und fragt normalerweise nichts ab. Nur wenn Windows die Child Session nicht selbst anmelden kann (zum Beispiel, weil Child Sessions erst nach Ihrer Windows-Anmeldung aktiviert wurden), zeigt Windows sein eigenes Sicherheitsfenster: Dort das Passwort des aktuellen Kontos eingeben. Nach dem Aktivieren von Child Sessions sollte das Abmelden von Windows und erneute Anmelden die Abfrage beseitigen. DesktopSimulator fragt nie nach einem Passwort, liest keines und speichert keines.
 
 | Schaltfläche | Aktion |
 |---|---|
