@@ -9,6 +9,10 @@ constexpr wchar_t kSettingsFileName[] = L"settings.ini";
 constexpr wchar_t kAiSection[] = L"ai";
 constexpr wchar_t kScreenshotKey[] = L"screenshot";
 constexpr wchar_t kOverlayKey[] = L"overlay";
+constexpr wchar_t kSessionSection[] = L"session";
+constexpr wchar_t kShutdownKey[] = L"shutdown";
+constexpr wchar_t kShutdownBlocked[] = L"blocked";
+constexpr wchar_t kShutdownAllowed[] = L"allowed";
 constexpr wchar_t kOverlayOff[] = L"off";
 constexpr wchar_t kOverlayOn[] = L"on";
 constexpr wchar_t kDeliveryInline[] = L"inline";
@@ -65,6 +69,28 @@ HRESULT WriteActivityOverlayEnabled(bool enabled) {
         return result;
     }
     return WritePrivateProfileStringW(kAiSection, kOverlayKey, enabled ? kOverlayOn : kOverlayOff, path.c_str())
+               ? S_OK
+               : HRESULT_FROM_WIN32(GetLastError());
+}
+
+bool ReadSessionShutdownBlocked() {
+    std::wstring path;
+    if (FAILED(ResolveSettingsPath(path, false))) {
+        return true;
+    }
+    wchar_t value[kValueBufferChars]{};
+    GetPrivateProfileStringW(kSessionSection, kShutdownKey, kShutdownBlocked, value, kValueBufferChars, path.c_str());
+    return std::wstring(value) != kShutdownAllowed;
+}
+
+HRESULT WriteSessionShutdownBlocked(bool blocked) {
+    std::wstring path;
+    const HRESULT result = ResolveSettingsPath(path, true);
+    if (FAILED(result)) {
+        return result;
+    }
+    return WritePrivateProfileStringW(kSessionSection, kShutdownKey, blocked ? kShutdownBlocked : kShutdownAllowed,
+                                      path.c_str())
                ? S_OK
                : HRESULT_FROM_WIN32(GetLastError());
 }

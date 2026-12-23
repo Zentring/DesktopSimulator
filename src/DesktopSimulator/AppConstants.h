@@ -80,6 +80,10 @@ inline constexpr UINT kDisableTouchHotkeyKey = 'T';
 
 // 全域熱鍵：暫停或恢復 AI 操作。視窗縮小或焦點在別處時也要能立刻踩煞車
 inline constexpr int kPauseAiHotkeyId = 2;
+
+// 週期性把新啟動的行程也納入關機防護；explorer 或開始功能表重啟後會是新的行程
+inline constexpr UINT_PTR kShutdownGuardTimerId = 3;
+inline constexpr UINT kShutdownGuardIntervalMilliseconds = 3000;
 inline constexpr UINT kPauseAiHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 inline constexpr UINT kPauseAiHotkeyKey = 'P';
 

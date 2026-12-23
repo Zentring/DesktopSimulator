@@ -22,6 +22,11 @@ HRESULT WriteScreenshotDelivery(ScreenshotDelivery delivery);
 bool ReadActivityOverlayEnabled();
 HRESULT WriteActivityOverlayEnabled(bool enabled);
 
+// 是否拿掉 Child Session 內的關機權限（見 SessionShutdownGuard）。預設拿掉，因為誤按會關掉整台主機。
+// 這不是 AI 專屬的設定，只是和其他設定共用同一個檔案
+bool ReadSessionShutdownBlocked();
+HRESULT WriteSessionShutdownBlocked(bool blocked);
+
 // 存成檔案時的截圖資料夾
 HRESULT ResolveScreenshotFolder(std::wstring& folder, bool createIfMissing);
 

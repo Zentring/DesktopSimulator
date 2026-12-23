@@ -9,6 +9,7 @@
 #include "AgentBrake.h"
 #include "AiAgentSetup.h"
 #include "AiSettings.h"
+#include "SessionGuard.h"
 #include "SettingsContent.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
@@ -193,6 +194,12 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case WM_DPICHANGED:
             OnDpiChanged(*reinterpret_cast<const RECT*>(lParam));
             return 0;
+        case WM_TIMER:
+            if (wParam == kShutdownGuardTimerId) {
+                ProtectSessionFromShutdown();
+                return 0;
+            }
+            return DefWindowProcW(window, message, wParam, lParam);
         case WM_DESTROY:
             OnDestroy();
             return 0;
@@ -212,6 +219,9 @@ LRESULT MainWindow::OnCreate() {
     // 沒有提示只是看不出誰在操作，不影響其餘功能；原因已由 Traced 記錄
     m_activityOverlay.Create(GetModuleHandleW(nullptr), m_window);
     m_activityMonitor.Start(m_window, kActivityChangedMessage);
+    // 沒有計時器只是少了關機防護；原因已由 Traced 記錄
+    Traced(SetTimer(m_window, kShutdownGuardTimerId, kShutdownGuardIntervalMilliseconds, nullptr) != 0 ? S_OK : LastErrorAsHResult(),
+           L"SetTimer(shutdown guard)");
     // 沒有清單只是無法切換解析度；原因已由 Traced 記錄
     m_resolutionList.Create(GetModuleHandleW(nullptr), m_window);
     m_zoomList.Create(GetModuleHandleW(nullptr), m_window);
@@ -358,7 +368,18 @@ void MainWindow::OnDpiChanged(const RECT& suggestedBounds) {
     SizeWindowForSession();
 }
 
+void MainWindow::ProtectSessionFromShutdown() {
+    if (!ai_settings::ReadSessionShutdownBlocked()) {
+        return;
+    }
+    const std::optional<session_guard::ChildSessionInfo> session = session_guard::FindChildSession();
+    if (session && session->signedIn) {
+        m_shutdownGuard.Apply(session->id);
+    }
+}
+
 void MainWindow::OnDestroy() {
+    KillTimer(m_window, kShutdownGuardTimerId);
     m_activityMonitor.Stop();
     UnregisterHotKey(m_window, kDisableTouchHotkeyId);
     UnregisterHotKey(m_window, kPauseAiHotkeyId);

@@ -109,6 +109,25 @@ SettingsRow BuildOverlayRow(HWND owner, bool enabled) {
     return row;
 }
 
+SettingsRow BuildShutdownRow(HWND owner, bool blocked) {
+    SettingsRow row;
+    row.label = Text(TextId::SettingsRowShutdown);
+    row.value = Text(blocked ? TextId::SettingsShutdownBlocked : TextId::SettingsShutdownAllowed);
+    // 說明只在已封鎖時出現：使用者在這時決定要不要放行，而放行要等重新登入才生效
+    if (blocked) {
+        row.description = Text(TextId::SettingsShutdownNote);
+    }
+    row.actions.push_back(SettingsAction{Text(blocked ? TextId::SettingsActionAllowShutdown : TextId::SettingsActionBlockShutdown), false,
+                                         [owner, blocked] {
+                                             const HRESULT result = ai_settings::WriteSessionShutdownBlocked(!blocked);
+                                             if (FAILED(result)) {
+                                                 TraceFailure(L"WriteSessionShutdownBlocked", result);
+                                                 ShowFailure(owner, TextId::SettingsFailedFormat, result);
+                                             }
+                                         }});
+    return row;
+}
+
 std::optional<SettingsRow> BuildFolderRow(ScreenshotDelivery current) {
     std::wstring folder;
     if (current != ScreenshotDelivery::File || FAILED(ai_settings::ResolveScreenshotFolder(folder, false))) {
@@ -141,7 +160,11 @@ std::vector<SettingsSection> BuildSettingsSections(HWND owner, const ActivitySta
     if (std::optional<SettingsRow> folder = BuildFolderRow(delivery)) {
         ai.rows.push_back(std::move(*folder));
     }
-    return {std::move(ai)};
+
+    SettingsSection session;
+    session.heading = Text(TextId::SettingsSectionSession);
+    session.rows.push_back(BuildShutdownRow(owner, ai_settings::ReadSessionShutdownBlocked()));
+    return {std::move(ai), std::move(session)};
 }
 
 }  // namespace simulator

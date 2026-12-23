@@ -14,6 +14,7 @@
 #include "ListPopup.h"
 #include "RdpHost.h"
 #include "RdpSessionObserver.h"
+#include "SessionShutdownGuard.h"
 #include "SettingsWindow.h"
 #include "ToolbarWindow.h"
 #include "TouchController.h"
@@ -63,6 +64,7 @@ private:
     void DockToolbar();
     void PlaceActivityOverlay();
     void ApplyActivity();
+    void ProtectSessionFromShutdown();
     void AttachTouchToSession();
     void ToggleTouch();
     void TogglePauseAi();
@@ -105,6 +107,7 @@ private:
     ListPopup m_resolutionList;
     ListPopup m_zoomList;
     TouchController m_touch;
+    SessionShutdownGuard m_shutdownGuard;
     RdpHost m_rdpHost;
 };
 
