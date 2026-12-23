@@ -6,6 +6,7 @@
 #include <format>
 
 #include "AiAgentSetup.h"
+#include "StartupAppsSuppression.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
 #include "ErrorText.h"
@@ -114,6 +115,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCo
     }
 
     simulator::RefreshAiInstall();
+    // 上次當機時若停用了自動啟動程式還沒還原，這裡補還原
+    simulator::EndStartupAppsSuppression();
 
     int exitCode = simulator::kExitFailure;
     {

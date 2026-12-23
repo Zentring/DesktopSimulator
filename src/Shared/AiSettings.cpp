@@ -11,8 +11,9 @@ constexpr wchar_t kScreenshotKey[] = L"screenshot";
 constexpr wchar_t kOverlayKey[] = L"overlay";
 constexpr wchar_t kSessionSection[] = L"session";
 constexpr wchar_t kShutdownKey[] = L"shutdown";
-constexpr wchar_t kShutdownBlocked[] = L"blocked";
-constexpr wchar_t kShutdownAllowed[] = L"allowed";
+constexpr wchar_t kStartupAppsKey[] = L"startup";
+constexpr wchar_t kValueBlocked[] = L"blocked";
+constexpr wchar_t kValueAllowed[] = L"allowed";
 constexpr wchar_t kOverlayOff[] = L"off";
 constexpr wchar_t kOverlayOn[] = L"on";
 constexpr wchar_t kDeliveryInline[] = L"inline";
@@ -79,8 +80,8 @@ bool ReadSessionShutdownBlocked() {
         return true;
     }
     wchar_t value[kValueBufferChars]{};
-    GetPrivateProfileStringW(kSessionSection, kShutdownKey, kShutdownBlocked, value, kValueBufferChars, path.c_str());
-    return std::wstring(value) != kShutdownAllowed;
+    GetPrivateProfileStringW(kSessionSection, kShutdownKey, kValueBlocked, value, kValueBufferChars, path.c_str());
+    return std::wstring(value) != kValueAllowed;
 }
 
 HRESULT WriteSessionShutdownBlocked(bool blocked) {
@@ -89,7 +90,29 @@ HRESULT WriteSessionShutdownBlocked(bool blocked) {
     if (FAILED(result)) {
         return result;
     }
-    return WritePrivateProfileStringW(kSessionSection, kShutdownKey, blocked ? kShutdownBlocked : kShutdownAllowed,
+    return WritePrivateProfileStringW(kSessionSection, kShutdownKey, blocked ? kValueBlocked : kValueAllowed,
+                                      path.c_str())
+               ? S_OK
+               : HRESULT_FROM_WIN32(GetLastError());
+}
+
+bool ReadStartupAppsBlocked() {
+    std::wstring path;
+    if (FAILED(ResolveSettingsPath(path, false))) {
+        return true;
+    }
+    wchar_t value[kValueBufferChars]{};
+    GetPrivateProfileStringW(kSessionSection, kStartupAppsKey, kValueBlocked, value, kValueBufferChars, path.c_str());
+    return std::wstring(value) != kValueAllowed;
+}
+
+HRESULT WriteStartupAppsBlocked(bool blocked) {
+    std::wstring path;
+    const HRESULT result = ResolveSettingsPath(path, true);
+    if (FAILED(result)) {
+        return result;
+    }
+    return WritePrivateProfileStringW(kSessionSection, kStartupAppsKey, blocked ? kValueBlocked : kValueAllowed,
                                       path.c_str())
                ? S_OK
                : HRESULT_FROM_WIN32(GetLastError());

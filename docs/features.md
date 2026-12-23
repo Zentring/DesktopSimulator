@@ -362,6 +362,17 @@ AI 操作時，模擬器的螢幕區沿四邊出現光暈，頂端出現標章�
 - **讀不到的**：以系統管理員執行的視窗（UIPI 擋下）、自繪而沒有暴露 UI Automation 的介面（記事本的自繪標題列按鈕就不在樹裡，要靠截圖加座標點）。
 - 尚未做：以 Codex CLI、Gemini CLI 實際連線驗證；截圖縮放。
 
+## Child Session 的保護設定 [實測]
+
+兩項都在設定視窗的「Child Session」區段，預設為封鎖，存在 `settings.ini` 的 `[session]`（`shutdown`、`startup`，值為 `blocked`／`allowed`）。
+
+- **關機與重新啟動**：Child Session 內按關機會關掉主機。模擬器每 3 秒掃描 Child Session 內可存取的行程，用 `AdjustTokenPrivileges` 移除 `SeShutdownPrivilege`，開始功能表的電源按鈕就只剩「中斷連線」。允許後要等 Child Session 重新登入才生效。限制：以 UAC 提升的行程使用另一個權杖、SYSTEM 擁有的行程動不了。
+- **開機啟動的程式**：Child Session 的 explorer 啟動後會執行 `Run`、啟動資料夾的項目，常常一次跑一大堆。Child Session 與真實桌面共用同一個 HKCU，所以只能「連線前設定、穩定後還原」：連線前把使用者層級項目在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved`（工作管理員「啟動」分頁寫的同一組旗標，一般使用者可寫）標成停用，Child Session 登入完成 40 秒後（最多 10 分鐘）還原原值。原值先寫進 `%LOCALAPPDATA%\DesktopSimulator\startup-journal.ini`，模擬器當機沒還原時，下次啟動會補還原 [實測：強制結束後旗標殘留，重新啟動後還原]。
+  - 涵蓋：HKCU `Run`、使用者與所有使用者的啟動資料夾。
+  - 不涵蓋：HKLM `Run`（機器層級，旗標在 HKLM，需要系統管理員，實測在 Windows 8.1 仍會執行）、`RunOnce`、工作排程器的登入工作、市集應用程式的啟動工作。
+  - 不用 `DisableCurrentUserRun` 原則：`Policies` 機碼對一般使用者唯讀，寫不進去。
+  - 已知：Windows 11 預覽版 26300 上，同一帳號的登入有時整段跳過 `Run` 與啟動資料夾（只執行 `RunOnce`），與模擬器版本無關，原因不明；因此抑制效果在 Windows 8.1 驗證。
+
 ## 生命週期
 
 - 原版：模擬器是 VS 除錯的附屬品，**被除錯的 App 結束，模擬器就關閉** [實測]。

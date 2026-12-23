@@ -252,6 +252,11 @@ long RdpHost::ExtendedDisconnectCode() {
     return static_cast<long>(extendedReason);
 }
 
+bool RdpHost::DisconnectedBecauseOfLogoff() {
+    const long extendedCode = ExtendedDisconnectCode();
+    return extendedCode == exDiscReasonAPIInitiatedLogoff || extendedCode == exDiscReasonLogoffByUser;
+}
+
 bool RdpHost::IsCreated() const {
     return m_client != nullptr;
 }

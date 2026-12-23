@@ -84,6 +84,23 @@ inline constexpr int kPauseAiHotkeyId = 2;
 // 週期性把新啟動的行程也納入關機防護；explorer 或開始功能表重啟後會是新的行程
 inline constexpr UINT_PTR kShutdownGuardTimerId = 3;
 inline constexpr UINT kShutdownGuardIntervalMilliseconds = 3000;
+
+// 連線前暫時停用自動啟動程式（見 StartupAppsSuppression）。登入完成後要多等一段時間，因為 explorer 在
+// 登入後約 3 到 5 秒才開始執行啟動項目，開機啟動項目多的電腦會更慢；上限是怕登入一直沒完成而永遠不還原
+inline constexpr UINT_PTR kStartupRestoreTimerId = 4;
+inline constexpr UINT kStartupSettleMilliseconds = 40000;
+inline constexpr UINT kStartupSuppressionLimitMilliseconds = 600000;
+
+// 自動啟動項目與工作管理員「啟動」分頁用的停用旗標（HKCU，一般使用者可寫）
+inline constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+inline constexpr wchar_t kRunKeyWow64[] = L"Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run";
+inline constexpr wchar_t kStartupApprovedRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
+inline constexpr wchar_t kStartupApprovedRun32Key[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run32";
+inline constexpr wchar_t kStartupApprovedFolderKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder";
+// 停用旗標固定 12 個位元組：4 個位元組的狀態 + 8 個位元組的停用時間
+inline constexpr DWORD kStartupApprovalValueBytes = 12;
+// 備份檔一個值的十六進位字串可能很長（名稱與資料），給足緩衝
+inline constexpr DWORD kJournalHexBufferChars = 4096;
 inline constexpr UINT kPauseAiHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 inline constexpr UINT kPauseAiHotkeyKey = 'P';
 

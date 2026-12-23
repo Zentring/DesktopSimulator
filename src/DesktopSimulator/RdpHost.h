@@ -42,6 +42,9 @@ public:
     std::wstring DescribeDisconnectReason(long reason);
     // 斷線的延伸原因碼，同一個基本原因下用來分辨細節；取不到時回傳 0
     long ExtendedDisconnectCode();
+    // 這次斷線是因為 Child Session 被登出（自己登出，或被管理員、系統、其他程式登出）。
+    // 基本原因碼只能分辨「使用者自己」與「伺服器端」，登出要看延伸碼
+    bool DisconnectedBecauseOfLogoff();
 
     bool IsCreated() const;
     void SetVisible(bool visible);

@@ -27,6 +27,10 @@ HRESULT WriteActivityOverlayEnabled(bool enabled);
 bool ReadSessionShutdownBlocked();
 HRESULT WriteSessionShutdownBlocked(bool blocked);
 
+// 是否讓 Child Session 登入時不執行自動啟動的程式（見 StartupAppsSuppression）。預設不執行
+bool ReadStartupAppsBlocked();
+HRESULT WriteStartupAppsBlocked(bool blocked);
+
 // 存成檔案時的截圖資料夾
 HRESULT ResolveScreenshotFolder(std::wstring& folder, bool createIfMissing);
 

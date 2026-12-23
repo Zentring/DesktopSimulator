@@ -11,6 +11,7 @@
 #include "AiSettings.h"
 #include "SessionGuard.h"
 #include "SettingsContent.h"
+#include "StartupAppsSuppression.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
 #include "EmbeddedTools.h"
@@ -199,6 +200,10 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
                 ProtectSessionFromShutdown();
                 return 0;
             }
+            if (wParam == kStartupRestoreTimerId) {
+                RestoreStartupApps();
+                return 0;
+            }
             return DefWindowProcW(window, message, wParam, lParam);
         case WM_DESTROY:
             OnDestroy();
@@ -380,6 +385,7 @@ void MainWindow::ProtectSessionFromShutdown() {
 
 void MainWindow::OnDestroy() {
     KillTimer(m_window, kShutdownGuardTimerId);
+    RestoreStartupApps();
     m_activityMonitor.Stop();
     UnregisterHotKey(m_window, kDisableTouchHotkeyId);
     UnregisterHotKey(m_window, kPauseAiHotkeyId);
@@ -633,11 +639,37 @@ void MainWindow::StartSession() {
     }
 
     ShowStatus(Text(TextId::StatusConnecting));
+    SuppressStartupAppsIfNeeded();
     const SIZE session = m_profile.SessionSize();
     const HRESULT result = m_rdpHost.ConnectToChildSession(session.cx, session.cy);
     if (FAILED(result)) {
+        RestoreStartupApps();
         ShowStatus(FormatText(TextId::StatusConnectFailedFormat, FormatHResult(result), LastFailedOperation()));
     }
+}
+
+void MainWindow::SuppressStartupAppsIfNeeded() {
+    if (!ai_settings::ReadStartupAppsBlocked()) {
+        return;
+    }
+    // 已登入的 Child Session 不會再跑一次啟動階段，重新連上去沒有東西要擋
+    const std::optional<session_guard::ChildSessionInfo> existing = session_guard::FindChildSession();
+    if (existing && existing->signedIn) {
+        return;
+    }
+    if (SUCCEEDED(BeginStartupAppsSuppression())) {
+        m_startupAppsSuppressed = true;
+        SetTimer(m_window, kStartupRestoreTimerId, kStartupSuppressionLimitMilliseconds, nullptr);
+    }
+}
+
+void MainWindow::RestoreStartupApps() {
+    if (!m_startupAppsSuppressed) {
+        return;
+    }
+    KillTimer(m_window, kStartupRestoreTimerId);
+    EndStartupAppsSuppression();
+    m_startupAppsSuppressed = false;
 }
 
 // 回傳 true 表示已啟用、可以接著連線；否則已把原因顯示在狀態文字
@@ -685,6 +717,10 @@ void MainWindow::OnConnected() {
 
 void MainWindow::OnLoginComplete() {
     m_loginComplete = true;
+    if (m_startupAppsSuppressed) {
+        // 登入完成後 explorer 還要幾秒才開始跑啟動項目，等它跑完（或確定被擋掉）再還原
+        SetTimer(m_window, kStartupRestoreTimerId, kStartupSettleMilliseconds, nullptr);
+    }
     m_statusText.clear();
     m_rdpHost.SetVisible(true);
     // 連線時只能指定寬高，實體尺寸與縮放要登入後才能補上
@@ -696,9 +732,11 @@ void MainWindow::OnLoginComplete() {
 
 void MainWindow::OnDisconnected(long reason) {
     m_loginComplete = false;
+    RestoreStartupApps();
     m_touch.Detach();
-    if (reason == kDisconnectReasonRemoteByUser || m_relaunchPending) {
-        // 使用者自己在 session 內登出，或我們為了重新登入而登出，沒有錯誤需要呈現，模擬器也沒有可用的畫面，直接結束。
+    if (reason == kDisconnectReasonRemoteByUser || m_relaunchPending || m_rdpHost.DisconnectedBecauseOfLogoff()) {
+        // Child Session 被登出（使用者自己、管理員、系統或別的程式），或我們為了重新登入而登出，沒有錯誤需要呈現，
+        // 模擬器也沒有可用的畫面，直接結束。
         // 事件在 ActiveX 內部觸發，用 WM_CLOSE 非同步關閉，不在事件中拆除控制項
         PostMessageW(m_window, WM_CLOSE, 0, 0);
         return;

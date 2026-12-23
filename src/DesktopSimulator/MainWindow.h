@@ -65,6 +65,8 @@ private:
     void PlaceActivityOverlay();
     void ApplyActivity();
     void ProtectSessionFromShutdown();
+    void SuppressStartupAppsIfNeeded();
+    void RestoreStartupApps();
     void AttachTouchToSession();
     void ToggleTouch();
     void TogglePauseAi();
@@ -108,6 +110,7 @@ private:
     ListPopup m_zoomList;
     TouchController m_touch;
     SessionShutdownGuard m_shutdownGuard;
+    bool m_startupAppsSuppressed = false;  // 目前是否暫時停用了自動啟動程式，登入穩定後要還原
     RdpHost m_rdpHost;
 };
 

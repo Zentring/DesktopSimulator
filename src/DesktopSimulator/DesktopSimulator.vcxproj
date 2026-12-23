@@ -134,6 +134,7 @@
     <ClCompile Include="Prerequisites.cpp" />
     <ClCompile Include="ScreenCapture.cpp" />
     <ClCompile Include="SessionShutdownGuard.cpp" />
+    <ClCompile Include="StartupAppsSuppression.cpp" />
     <ClCompile Include="SettingsContent.cpp" />
     <ClCompile Include="SettingsWindow.cpp" />
     <ClCompile Include="RdpEventSink.cpp" />
@@ -171,6 +172,7 @@
     <ClInclude Include="Prerequisites.h" />
     <ClInclude Include="ScreenCapture.h" />
     <ClInclude Include="SessionShutdownGuard.h" />
+    <ClInclude Include="StartupAppsSuppression.h" />
     <ClInclude Include="SettingsContent.h" />
     <ClInclude Include="SettingsWindow.h" />
     <ClInclude Include="DrawHelpers.h" />

@@ -109,19 +109,19 @@ SettingsRow BuildOverlayRow(HWND owner, bool enabled) {
     return row;
 }
 
-SettingsRow BuildShutdownRow(HWND owner, bool blocked) {
+// 「封鎖／允許」一類的設定共用一種列：預設封鎖，說明只在已封鎖時出現，因為使用者是在這時決定要不要放行
+SettingsRow BuildBlockRow(HWND owner, TextId label, TextId note, bool blocked, HRESULT (*write)(bool)) {
     SettingsRow row;
-    row.label = Text(TextId::SettingsRowShutdown);
-    row.value = Text(blocked ? TextId::SettingsShutdownBlocked : TextId::SettingsShutdownAllowed);
-    // 說明只在已封鎖時出現：使用者在這時決定要不要放行，而放行要等重新登入才生效
+    row.label = Text(label);
+    row.value = Text(blocked ? TextId::SettingsValueBlocked : TextId::SettingsValueAllowed);
     if (blocked) {
-        row.description = Text(TextId::SettingsShutdownNote);
+        row.description = Text(note);
     }
-    row.actions.push_back(SettingsAction{Text(blocked ? TextId::SettingsActionAllowShutdown : TextId::SettingsActionBlockShutdown), false,
-                                         [owner, blocked] {
-                                             const HRESULT result = ai_settings::WriteSessionShutdownBlocked(!blocked);
+    row.actions.push_back(SettingsAction{Text(blocked ? TextId::SettingsActionAllow : TextId::SettingsActionBlock), false,
+                                         [owner, blocked, write] {
+                                             const HRESULT result = write(!blocked);
                                              if (FAILED(result)) {
-                                                 TraceFailure(L"WriteSessionShutdownBlocked", result);
+                                                 TraceFailure(L"WriteBlockSetting", result);
                                                  ShowFailure(owner, TextId::SettingsFailedFormat, result);
                                              }
                                          }});
@@ -163,7 +163,10 @@ std::vector<SettingsSection> BuildSettingsSections(HWND owner, const ActivitySta
 
     SettingsSection session;
     session.heading = Text(TextId::SettingsSectionSession);
-    session.rows.push_back(BuildShutdownRow(owner, ai_settings::ReadSessionShutdownBlocked()));
+    session.rows.push_back(BuildBlockRow(owner, TextId::SettingsRowShutdown, TextId::SettingsShutdownNote,
+                                         ai_settings::ReadSessionShutdownBlocked(), ai_settings::WriteSessionShutdownBlocked));
+    session.rows.push_back(BuildBlockRow(owner, TextId::SettingsRowStartupApps, TextId::SettingsStartupNote,
+                                         ai_settings::ReadStartupAppsBlocked(), ai_settings::WriteStartupAppsBlocked));
     return {std::move(ai), std::move(session)};
 }
 
