@@ -27,6 +27,7 @@ enum class Language {
 // 畫面上所有會變動的文字。名稱以 Format 結尾的是 std::format 的格式字串
 enum class TextId {
     StatusConnecting,
+    ShutdownBlockReason,
     DisplayPresetFormat,
     TooltipClose,
     TooltipMinimize,

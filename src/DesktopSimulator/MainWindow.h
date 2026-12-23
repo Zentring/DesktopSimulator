@@ -65,6 +65,7 @@ private:
     void PlaceActivityOverlay();
     void ApplyActivity();
     void ProtectSessionFromShutdown();
+    void UpdateShutdownBlockReason();
     void SuppressStartupAppsIfNeeded();
     void RestoreStartupApps();
     void AttachTouchToSession();
@@ -78,6 +79,7 @@ private:
 
     void SizeWindowForSession();
     void StartSession();
+    void ConnectToSession();
     bool EnableChildSessionsWithConsent();
     void ShowStatus(std::wstring text);
     void RecreateStatusFont();
@@ -105,6 +107,9 @@ private:
     bool m_relaunchPending = false;
     ActivityMonitor m_activityMonitor;
     bool m_loginComplete = false;  // 目前這條連線是否已登入完成
+    int m_connectRetries = 0;  // 登入前連線失敗已重試的次數
+    bool m_shutdownBlockActive = false;  // 是否已向系統登記「仍在使用中」的關機阻擋原因
+    bool m_startupWatchdogLaunched = false;
     bool m_agentUpdateOffered = false;  // 每次執行只問一次，使用者選「稍後」就不要一直打擾
     ListPopup m_resolutionList;
     ListPopup m_zoomList;

@@ -17,6 +17,7 @@ namespace {
 constexpr wchar_t kJournalFileName[] = L"startup-journal.ini";
 constexpr wchar_t kMetaSection[] = L"meta";
 constexpr wchar_t kCountKey[] = L"count";
+constexpr wchar_t kOwnerKey[] = L"owner";
 constexpr wchar_t kGroupKey[] = L"group";
 constexpr wchar_t kNameKey[] = L"name";
 constexpr wchar_t kPresentKey[] = L"present";
@@ -27,10 +28,12 @@ constexpr DWORD kRegistryValueNameCapacity = 16384;  // 登錄值名稱的長度
 constexpr wchar_t kStartupFolderPattern[] = L"\\*";
 constexpr wchar_t kDesktopIniName[] = L"desktop.ini";
 
-// 對應 StartupApproved 底下的三個子機碼，也是備份檔裡存的編號，改動順序會讓舊備份還原到錯的地方
-enum class Group : int { Run = 0, Run32 = 1, StartupFolder = 2 };
+// 前三個對應 StartupApproved 底下的子機碼；RunOnce 沒有停用旗標，改成連線期間把值移走。
+// 數字也是備份檔裡存的編號，改動順序會讓舊備份還原到錯的地方
+enum class Group : int { Run = 0, Run32 = 1, StartupFolder = 2, RunOnce = 3 };
 
-const wchar_t* ApprovalSubKey(Group group) {
+// 這個群組的項目被我們改動的機碼：停用旗標所在處，或 RunOnce 值本身所在處
+const wchar_t* StateSubKey(Group group) {
     switch (group) {
         case Group::Run:
             return kStartupApprovedRunKey;
@@ -38,6 +41,8 @@ const wchar_t* ApprovalSubKey(Group group) {
             return kStartupApprovedRun32Key;
         case Group::StartupFolder:
             return kStartupApprovedFolderKey;
+        case Group::RunOnce:
+            return kRunOnceKey;
     }
     return kStartupApprovedRunKey;
 }
@@ -110,7 +115,7 @@ HRESULT DeleteValue(const wchar_t* subKey, const std::wstring& name) {
 }
 
 HRESULT RestoreEntry(const StartupEntry& entry) {
-    const wchar_t* subKey = ApprovalSubKey(entry.group);
+    const wchar_t* subKey = StateSubKey(entry.group);
     if (!entry.original.present) {
         return DeleteValue(subKey, entry.name);
     }
@@ -168,6 +173,7 @@ void AddStartupFolderFiles(const KNOWNFOLDERID& folderId, std::set<StartupEntry>
 std::vector<StartupEntry> CollectStartupEntries() {
     std::set<StartupEntry> entries;  // 同名的 HKCU 與 HKLM 項目共用同一個停用旗標，去重
     AddRunValueNames(HKEY_CURRENT_USER, kRunKey, Group::Run, entries);
+    AddRunValueNames(HKEY_CURRENT_USER, kRunOnceKey, Group::RunOnce, entries);
     AddRunValueNames(HKEY_LOCAL_MACHINE, kRunKey, Group::Run, entries);
     AddRunValueNames(HKEY_LOCAL_MACHINE, kRunKeyWow64, Group::Run32, entries);
     AddStartupFolderFiles(FOLDERID_Startup, entries);
@@ -221,6 +227,13 @@ bool WriteJournalValue(const std::wstring& path, const std::wstring& section, co
     return WritePrivateProfileStringW(section.c_str(), key, value.c_str(), path.c_str()) != FALSE;
 }
 
+// 超過備份檔單一值上限的項目讀回來會被截斷，還原就會寫壞，所以不動它
+bool FitsInJournal(const StartupEntry& entry) {
+    const size_t nameChars = entry.name.size() * sizeof(wchar_t) * kHexDigitsPerByte;
+    const size_t dataChars = entry.original.data.size() * kHexDigitsPerByte;
+    return nameChars <= kJournalHexBufferChars && dataChars <= kJournalHexBufferChars;
+}
+
 HRESULT WriteJournal(const std::wstring& path, const std::vector<StartupEntry>& entries) {
     for (size_t index = 0; index < entries.size(); ++index) {
         const StartupEntry& entry = entries[index];
@@ -234,6 +247,9 @@ HRESULT WriteJournal(const std::wstring& path, const std::vector<StartupEntry>& 
         if (!written) {
             return LastErrorAsHResult();
         }
+    }
+    if (!WriteJournalValue(path, kMetaSection, kOwnerKey, std::to_wstring(GetCurrentProcessId()))) {
+        return LastErrorAsHResult();
     }
     // 筆數最後才寫：備份寫到一半當機時，沒有筆數代表不完整，還原時什麼都不動（那時也還沒改任何設定）
     return WriteJournalValue(path, kMetaSection, kCountKey, std::to_wstring(entries.size())) ? S_OK : LastErrorAsHResult();
@@ -255,7 +271,39 @@ StartupEntry ReadJournalEntry(const std::wstring& path, size_t index) {
 }
 
 HRESULT DisableEntry(const StartupEntry& entry) {
-    return WriteRawValue(ApprovalSubKey(entry.group), entry.name, REG_BINARY, kDisabledApproval, sizeof(kDisabledApproval));
+    if (entry.group == Group::RunOnce) {
+        return DeleteValue(kRunOnceKey, entry.name);
+    }
+    return WriteRawValue(StateSubKey(entry.group), entry.name, REG_BINARY, kDisabledApproval, sizeof(kDisabledApproval));
+}
+
+// requiredOwner 為 kAnyOwner 時不看是誰留下的備份；否則只在備份是該行程留下的才還原，
+// 免得看守行程晚醒來，把新一輪連線剛套用的設定還原掉
+constexpr DWORD kAnyOwner = 0;
+
+void RestoreFromJournal(DWORD requiredOwner) {
+    std::wstring journalPath;
+    if (FAILED(ResolveJournalPath(journalPath)) || GetFileAttributesW(journalPath.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        return;
+    }
+    if (requiredOwner != kAnyOwner &&
+        GetPrivateProfileIntW(kMetaSection, kOwnerKey, 0, journalPath.c_str()) != requiredOwner) {
+        return;
+    }
+
+    const UINT count = GetPrivateProfileIntW(kMetaSection, kCountKey, 0, journalPath.c_str());
+    bool allRestored = true;
+    for (UINT index = 0; index < count; ++index) {
+        const HRESULT result = RestoreEntry(ReadJournalEntry(journalPath, index));
+        if (FAILED(result)) {
+            TraceFailure(L"RestoreStartupEntry", result);
+            allRestored = false;
+        }
+    }
+    // 沒還原完就留著備份，下次再試，不然原值就永遠找不回來了
+    if (allRestored && !DeleteFileW(journalPath.c_str())) {
+        TraceFailure(L"DeleteFile(startup journal)", LastErrorAsHResult());
+    }
 }
 
 }  // namespace
@@ -275,8 +323,9 @@ HRESULT BeginStartupAppsSuppression() {
         if (FAILED(result)) {
             break;
         }
-        result = ReadRawValue(ApprovalSubKey(entry.group), entry.name, entry.original);
+        result = ReadRawValue(StateSubKey(entry.group), entry.name, entry.original);
     }
+    std::erase_if(entries, [](const StartupEntry& entry) { return !FitsInJournal(entry); });
     if (SUCCEEDED(result)) {
         result = WriteJournal(journalPath, entries);
     }
@@ -294,24 +343,11 @@ HRESULT BeginStartupAppsSuppression() {
 }
 
 void EndStartupAppsSuppression() {
-    std::wstring journalPath;
-    if (FAILED(ResolveJournalPath(journalPath)) || GetFileAttributesW(journalPath.c_str()) == INVALID_FILE_ATTRIBUTES) {
-        return;
-    }
+    RestoreFromJournal(kAnyOwner);
+}
 
-    const UINT count = GetPrivateProfileIntW(kMetaSection, kCountKey, 0, journalPath.c_str());
-    bool allRestored = true;
-    for (UINT index = 0; index < count; ++index) {
-        const HRESULT result = RestoreEntry(ReadJournalEntry(journalPath, index));
-        if (FAILED(result)) {
-            TraceFailure(L"RestoreStartupEntry", result);
-            allRestored = false;
-        }
-    }
-    // 沒還原完就留著備份，下次再試，不然原值就永遠找不回來了
-    if (allRestored && !DeleteFileW(journalPath.c_str())) {
-        TraceFailure(L"DeleteFile(startup journal)", LastErrorAsHResult());
-    }
+void EndStartupAppsSuppressionOwnedBy(DWORD ownerProcessId) {
+    RestoreFromJournal(ownerProcessId);
 }
 
 }  // namespace simulator

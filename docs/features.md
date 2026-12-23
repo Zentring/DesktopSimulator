@@ -366,12 +366,21 @@ AI 操作時，模擬器的螢幕區沿四邊出現光暈，頂端出現標章�
 
 兩項都在設定視窗的「Child Session」區段，預設為封鎖，存在 `settings.ini` 的 `[session]`（`shutdown`、`startup`，值為 `blocked`／`allowed`）。
 
-- **關機與重新啟動**：Child Session 內按關機會關掉主機。模擬器每 3 秒掃描 Child Session 內可存取的行程，用 `AdjustTokenPrivileges` 移除 `SeShutdownPrivilege`，開始功能表的電源按鈕就只剩「中斷連線」。允許後要等 Child Session 重新登入才生效。限制：以 UAC 提升的行程使用另一個權杖、SYSTEM 擁有的行程動不了。
-- **開機啟動的程式**：Child Session 的 explorer 啟動後會執行 `Run`、啟動資料夾的項目，常常一次跑一大堆。Child Session 與真實桌面共用同一個 HKCU，所以只能「連線前設定、穩定後還原」：連線前把使用者層級項目在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved`（工作管理員「啟動」分頁寫的同一組旗標，一般使用者可寫）標成停用，Child Session 登入完成 40 秒後（最多 10 分鐘）還原原值。原值先寫進 `%LOCALAPPDATA%\DesktopSimulator\startup-journal.ini`，模擬器當機沒還原時，下次啟動會補還原 [實測：強制結束後旗標殘留，重新啟動後還原]。
-  - 涵蓋：HKCU `Run`、使用者與所有使用者的啟動資料夾。
-  - 不涵蓋：HKLM `Run`（機器層級，旗標在 HKLM，需要系統管理員，實測在 Windows 8.1 仍會執行）、`RunOnce`、工作排程器的登入工作、市集應用程式的啟動工作。
+- **關機與重新啟動**：Child Session 內按關機會關掉主機。模擬器每 3 秒掃描 Child Session 內可存取的行程，用 `AdjustTokenPrivileges` 移除 `SeShutdownPrivilege`，開始功能表的電源按鈕就只剩「中斷連線」。移除後行程衍生的子行程也繼承沒有該權限的權杖。允許後要等 Child Session 重新登入才生效。
+  - 限制：UAC 提升的行程使用另一個權杖、SYSTEM 擁有的行程動不了，一般使用者權限的模擬器無法處理它們。
+  - 補一道網：Child Session 登入完成後，模擬器用 `ShutdownBlockReasonCreate` 為自己的視窗登記「Child Session 仍開啟中」。不論誰發起關機，主機都會停在「有程式仍在使用中」的畫面，可以取消 [實測：登記成功，用 `ShutdownBlockReasonQuery` 讀回]。使用者自己關主機時也會看到這個畫面；封鎖設定為允許或連線中斷後會撤銷。強制關機（`/f`）不受阻擋。
+- **開機啟動的程式**：Child Session 的 explorer 啟動後會執行 `Run`、啟動資料夾的項目，常常一次跑一大堆。Child Session 與真實桌面共用同一個 HKCU，所以只能「連線前設定、穩定後還原」：連線前把使用者層級項目停用，Child Session 登入完成 40 秒後（最多 10 分鐘）還原原值。
+  - `Run` 與啟動資料夾：在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved`（工作管理員「啟動」分頁寫的同一組旗標，一般使用者可寫）標成停用。
+  - HKCU `RunOnce`：沒有停用旗標，連線期間把值移走，還原時放回，所以不會因為 Child Session 登入而白白用掉，下次真實桌面登入照樣執行。
+  - 還原用的備份是 `%LOCALAPPDATA%\DesktopSimulator\startup-journal.ini`（原值與擁有者行程編號）。抑制開始時另外啟動一個隱形的看守行程（同一個執行檔加 `--restore-startup-after=<pid>`），模擬器不論怎麼結束（含當機、被強制結束）它都會補還原 [實測：強制結束後 4 秒內還原]；備份是別的行程留下的就不動，所以不會把新一輪連線套用的設定還原掉。模擬器每次啟動也會補還原一次。
+  - 涵蓋：HKCU `Run`、HKCU `RunOnce`、使用者與所有使用者的啟動資料夾。
+  - 不涵蓋：HKLM 的 `Run` 與 `RunOnce`（機器層級，旗標與值在 HKLM，需要系統管理員，實測在 Windows 8.1 仍會執行）；工作排程器的登入工作與市集應用程式的啟動工作（停用它們等於改動使用者真正的排程設定，風險大於好處，不碰）。
   - 不用 `DisableCurrentUserRun` 原則：`Policies` 機碼對一般使用者唯讀，寫不進去。
   - 已知：Windows 11 預覽版 26300 上，同一帳號的登入有時整段跳過 `Run` 與啟動資料夾（只執行 `RunOnce`），與模擬器版本無關，原因不明；因此抑制效果在 Windows 8.1 驗證。
+
+## 連線失敗的自動重試 [實測]
+
+登入前連線失敗（原因碼 516，服務或 Child Session 剛啟用時偶爾發生）會每 3 秒重試，最多 3 次，期間維持「連線中」；仍失敗才顯示錯誤與代碼。登入完成後的中斷不重試。實測：停掉 `TermService`、啟動模擬器、6 秒後把服務開回來，模擬器自己連上 Child Session。
 
 ## 生命週期
 

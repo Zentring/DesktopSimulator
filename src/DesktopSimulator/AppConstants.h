@@ -99,13 +99,23 @@ inline constexpr wchar_t kStartupApprovedRun32Key[] = L"Software\\Microsoft\\Win
 inline constexpr wchar_t kStartupApprovedFolderKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder";
 // 停用旗標固定 12 個位元組：4 個位元組的狀態 + 8 個位元組的停用時間
 inline constexpr DWORD kStartupApprovalValueBytes = 12;
-// 備份檔一個值的十六進位字串可能很長（名稱與資料），給足緩衝
-inline constexpr DWORD kJournalHexBufferChars = 4096;
+// RunOnce 項目只在下次登入執行一次；連線期間先移走、還原時放回去，所以不會因為 Child Session 登入而白白用掉
+inline constexpr wchar_t kRunOnceKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce";
+// 備份檔一個值的十六進位字串可能很長（名稱與資料）；GetPrivateProfileString 的單一值上限就是 32767 個字元，
+// 超過的項目不納入抑制，免得還原時讀到被截斷的資料
+inline constexpr DWORD kJournalHexBufferChars = 32767;
+// 抑制開始時啟動的看守行程：等模擬器結束（含當機、被強制結束）後補還原，否則停用旗標會一直留在真實桌面的 HKCU
+inline constexpr wchar_t kRestoreStartupArgumentPrefix[] = L"--restore-startup-after=";
 inline constexpr UINT kPauseAiHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 inline constexpr UINT kPauseAiHotkeyKey = 'P';
 
 // IMsTscAxEvents::OnDisconnected 的原因碼：使用者在遠端 session 內登出或中斷（exDiscReasonRemoteByUser）
 inline constexpr long kDisconnectReasonRemoteByUser = 2;
+// 連線沒建立起來（服務剛啟動、Child Session 剛啟用時偶爾發生）。登入前遇到就重試幾次，再顯示錯誤
+inline constexpr long kDisconnectReasonConnectionFailed = 516;
+inline constexpr UINT_PTR kConnectRetryTimerId = 5;
+inline constexpr UINT kConnectRetryDelayMilliseconds = 3000;
+inline constexpr int kConnectRetryLimit = 3;
 // OnLogonError 也用來傳登入進度通知（負值），不是錯誤。-2 是 ARBITRATION_CODE_CONTINUE_LOGON：
 // 登入繼續進行，連上既有的 Child Session 時每次都會收到
 inline constexpr long kLogonNotificationContinueLogon = -2;
@@ -145,6 +155,7 @@ inline constexpr wchar_t kHomeEditionIdPrefix[] = L"Core";
 inline constexpr wchar_t kEnableChildSessionsArgument[] = L"--enable-child-sessions";
 inline constexpr wchar_t kElevationVerb[] = L"runas";
 
+inline constexpr int kExitSuccess = 0;
 inline constexpr int kExitFailure = 1;
 
 }  // namespace simulator

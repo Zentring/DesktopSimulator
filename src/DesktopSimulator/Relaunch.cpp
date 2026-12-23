@@ -7,7 +7,6 @@
 #include "ErrorText.h"
 
 namespace simulator {
-namespace {
 
 std::wstring OwnExecutablePath() {
     std::wstring path(MAX_PATH, L'\0');
@@ -23,8 +22,6 @@ std::wstring OwnExecutablePath() {
         path.resize(path.size() * 2);  // 路徑被截斷時加大緩衝再取一次
     }
 }
-
-}  // namespace
 
 HRESULT LaunchSelfAfterExit() {
     const std::wstring executable = OwnExecutablePath();
@@ -44,7 +41,10 @@ HRESULT LaunchSelfAfterExit() {
 }
 
 std::optional<DWORD> ParseAfterExitArgument(std::wstring_view commandLine) {
-    const std::wstring_view prefix = kAfterExitArgumentPrefix;
+    return ParseProcessIdArgument(commandLine, kAfterExitArgumentPrefix);
+}
+
+std::optional<DWORD> ParseProcessIdArgument(std::wstring_view commandLine, std::wstring_view prefix) {
     const std::size_t start = commandLine.rfind(prefix);
     if (start == std::wstring_view::npos) {
         return std::nullopt;

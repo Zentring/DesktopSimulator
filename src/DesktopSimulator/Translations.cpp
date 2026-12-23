@@ -30,6 +30,7 @@ consteval TextTable MakeTextTable(std::initializer_list<TextEntry> entries) {
 
 constexpr TextTable kEnglish = MakeTextTable({
     {TextId::StatusConnecting, L"Connecting"},
+    {TextId::ShutdownBlockReason, L"Child Session is still open"},
     {TextId::DisplayPresetFormat, L"{:g} in, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Close"},
     {TextId::TooltipMinimize, L"Minimize"},
@@ -114,6 +115,7 @@ constexpr TextTable kEnglish = MakeTextTable({
 
 constexpr TextTable kTraditionalChinese = MakeTextTable({
     {TextId::StatusConnecting, L"連線中"},
+    {TextId::ShutdownBlockReason, L"Child Session 仍開啟中"},
     {TextId::DisplayPresetFormat, L"{:g} 吋，{} × {}（{}，{}%）"},
     {TextId::TooltipClose, L"關閉"},
     {TextId::TooltipMinimize, L"最小化"},
@@ -197,6 +199,7 @@ constexpr TextTable kTraditionalChinese = MakeTextTable({
 
 constexpr TextTable kSimplifiedChinese = MakeTextTable({
     {TextId::StatusConnecting, L"连接中"},
+    {TextId::ShutdownBlockReason, L"Child Session 仍在运行"},
     {TextId::DisplayPresetFormat, L"{:g} 英寸，{} × {}（{}，{}%）"},
     {TextId::TooltipClose, L"关闭"},
     {TextId::TooltipMinimize, L"最小化"},
@@ -280,6 +283,7 @@ constexpr TextTable kSimplifiedChinese = MakeTextTable({
 
 constexpr TextTable kJapanese = MakeTextTable({
     {TextId::StatusConnecting, L"接続中"},
+    {TextId::ShutdownBlockReason, L"Child Session が開いたままです"},
     {TextId::DisplayPresetFormat, L"{:g} インチ、{} × {}（{}、{}%）"},
     {TextId::TooltipClose, L"閉じる"},
     {TextId::TooltipMinimize, L"最小化"},
@@ -364,6 +368,7 @@ constexpr TextTable kJapanese = MakeTextTable({
 
 constexpr TextTable kKorean = MakeTextTable({
     {TextId::StatusConnecting, L"연결 중"},
+    {TextId::ShutdownBlockReason, L"Child Session이 열려 있습니다"},
     {TextId::DisplayPresetFormat, L"{:g}인치, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"닫기"},
     {TextId::TooltipMinimize, L"최소화"},
@@ -448,6 +453,7 @@ constexpr TextTable kKorean = MakeTextTable({
 
 constexpr TextTable kSpanish = MakeTextTable({
     {TextId::StatusConnecting, L"Conectando"},
+    {TextId::ShutdownBlockReason, L"La Child Session sigue abierta"},
     {TextId::DisplayPresetFormat, L"{:g} pulg., {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Cerrar"},
     {TextId::TooltipMinimize, L"Minimizar"},
@@ -533,6 +539,7 @@ constexpr TextTable kSpanish = MakeTextTable({
 
 constexpr TextTable kFrench = MakeTextTable({
     {TextId::StatusConnecting, L"Connexion en cours"},
+    {TextId::ShutdownBlockReason, L"La Child Session est toujours ouverte"},
     {TextId::DisplayPresetFormat, L"{:g} po, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Fermer"},
     {TextId::TooltipMinimize, L"Réduire"},
@@ -618,6 +625,7 @@ constexpr TextTable kFrench = MakeTextTable({
 
 constexpr TextTable kGerman = MakeTextTable({
     {TextId::StatusConnecting, L"Verbindung wird hergestellt"},
+    {TextId::ShutdownBlockReason, L"Die Child Session ist noch geöffnet"},
     {TextId::DisplayPresetFormat, L"{:g} Zoll, {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Schließen"},
     {TextId::TooltipMinimize, L"Minimieren"},
@@ -703,6 +711,7 @@ constexpr TextTable kGerman = MakeTextTable({
 
 constexpr TextTable kBrazilianPortuguese = MakeTextTable({
     {TextId::StatusConnecting, L"Conectando"},
+    {TextId::ShutdownBlockReason, L"A Child Session ainda está aberta"},
     {TextId::DisplayPresetFormat, L"{:g} pol., {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Fechar"},
     {TextId::TooltipMinimize, L"Minimizar"},
@@ -788,6 +797,7 @@ constexpr TextTable kBrazilianPortuguese = MakeTextTable({
 
 constexpr TextTable kRussian = MakeTextTable({
     {TextId::StatusConnecting, L"Подключение"},
+    {TextId::ShutdownBlockReason, L"Child Session всё ещё открыта"},
     {TextId::DisplayPresetFormat, L"{:g} дюйм., {} × {} ({}, {}%)"},
     {TextId::TooltipClose, L"Закрыть"},
     {TextId::TooltipMinimize, L"Свернуть"},

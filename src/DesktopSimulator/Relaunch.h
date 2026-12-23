@@ -3,9 +3,16 @@
 #include <windows.h>
 
 #include <optional>
+#include <string>
 #include <string_view>
 
 namespace simulator {
+
+// 目前執行檔的完整路徑；取不到時回傳空字串
+std::wstring OwnExecutablePath();
+
+// 命令列中 <prefix><pid> 形式的參數，回傳 pid；沒有或格式不對時回傳 nullopt
+std::optional<DWORD> ParseProcessIdArgument(std::wstring_view commandLine, std::wstring_view prefix);
 
 // 以自己的路徑啟動新的模擬器，並請它等這個程序結束後才開始。呼叫後應該盡快關閉目前的視窗
 HRESULT LaunchSelfAfterExit();

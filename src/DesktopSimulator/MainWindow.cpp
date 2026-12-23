@@ -12,6 +12,7 @@
 #include "SessionGuard.h"
 #include "SettingsContent.h"
 #include "StartupAppsSuppression.h"
+#include "StartupAppsWatchdog.h"
 #include "AppConstants.h"
 #include "ChildSessionSetup.h"
 #include "EmbeddedTools.h"
@@ -198,6 +199,12 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case WM_TIMER:
             if (wParam == kShutdownGuardTimerId) {
                 ProtectSessionFromShutdown();
+                UpdateShutdownBlockReason();
+                return 0;
+            }
+            if (wParam == kConnectRetryTimerId) {
+                KillTimer(m_window, kConnectRetryTimerId);
+                ConnectToSession();
                 return 0;
             }
             if (wParam == kStartupRestoreTimerId) {
@@ -383,8 +390,27 @@ void MainWindow::ProtectSessionFromShutdown() {
     }
 }
 
+// 提升權限的行程與 SYSTEM 行程動不了權杖，擋不住它們發起的關機。補一道網：登記阻擋原因後，不管誰發起關機，
+// 主機這邊都會停在「有程式還在使用中」的畫面，可以取消。使用者自己關主機時也會看到這個畫面
+void MainWindow::UpdateShutdownBlockReason() {
+    const bool wanted = m_loginComplete && ai_settings::ReadSessionShutdownBlocked();
+    if (wanted == m_shutdownBlockActive) {
+        return;
+    }
+    const BOOL changed = wanted ? ShutdownBlockReasonCreate(m_window, Text(TextId::ShutdownBlockReason))
+                                : ShutdownBlockReasonDestroy(m_window);
+    if (changed) {
+        m_shutdownBlockActive = wanted;
+    } else {
+        Traced(LastErrorAsHResult(), L"ShutdownBlockReason");
+    }
+}
+
 void MainWindow::OnDestroy() {
     KillTimer(m_window, kShutdownGuardTimerId);
+    KillTimer(m_window, kConnectRetryTimerId);
+    m_loginComplete = false;
+    UpdateShutdownBlockReason();
     RestoreStartupApps();
     m_activityMonitor.Stop();
     UnregisterHotKey(m_window, kDisableTouchHotkeyId);
@@ -639,6 +665,10 @@ void MainWindow::StartSession() {
     }
 
     ShowStatus(Text(TextId::StatusConnecting));
+    ConnectToSession();
+}
+
+void MainWindow::ConnectToSession() {
     SuppressStartupAppsIfNeeded();
     const SIZE session = m_profile.SessionSize();
     const HRESULT result = m_rdpHost.ConnectToChildSession(session.cx, session.cy);
@@ -659,6 +689,10 @@ void MainWindow::SuppressStartupAppsIfNeeded() {
     }
     if (SUCCEEDED(BeginStartupAppsSuppression())) {
         m_startupAppsSuppressed = true;
+        if (!m_startupWatchdogLaunched) {
+            // 失敗只是當機時要等下次啟動才補還原；原因已由 Traced 記錄
+            m_startupWatchdogLaunched = SUCCEEDED(LaunchStartupAppsWatchdog());
+        }
         SetTimer(m_window, kStartupRestoreTimerId, kStartupSuppressionLimitMilliseconds, nullptr);
     }
 }
@@ -717,6 +751,8 @@ void MainWindow::OnConnected() {
 
 void MainWindow::OnLoginComplete() {
     m_loginComplete = true;
+    m_connectRetries = 0;
+    UpdateShutdownBlockReason();
     if (m_startupAppsSuppressed) {
         // 登入完成後 explorer 還要幾秒才開始跑啟動項目，等它跑完（或確定被擋掉）再還原
         SetTimer(m_window, kStartupRestoreTimerId, kStartupSettleMilliseconds, nullptr);
@@ -731,7 +767,9 @@ void MainWindow::OnLoginComplete() {
 }
 
 void MainWindow::OnDisconnected(long reason) {
+    const bool hadLoggedIn = m_loginComplete;
     m_loginComplete = false;
+    UpdateShutdownBlockReason();
     RestoreStartupApps();
     m_touch.Detach();
     if (reason == kDisconnectReasonRemoteByUser || m_relaunchPending || m_rdpHost.DisconnectedBecauseOfLogoff()) {
@@ -739,6 +777,13 @@ void MainWindow::OnDisconnected(long reason) {
         // 模擬器也沒有可用的畫面，直接結束。
         // 事件在 ActiveX 內部觸發，用 WM_CLOSE 非同步關閉，不在事件中拆除控制項
         PostMessageW(m_window, WM_CLOSE, 0, 0);
+        return;
+    }
+    if (!hadLoggedIn && reason == kDisconnectReasonConnectionFailed && m_connectRetries < kConnectRetryLimit) {
+        // 服務或 Child Session 剛啟用時第一次連線偶爾會失敗，過幾秒再試通常就好；重試期間維持「連線中」
+        ++m_connectRetries;
+        ShowStatus(Text(TextId::StatusConnecting));
+        SetTimer(m_window, kConnectRetryTimerId, kConnectRetryDelayMilliseconds, nullptr);
         return;
     }
     const std::wstring codes = std::format(L"{}/{}", reason, m_rdpHost.ExtendedDisconnectCode());

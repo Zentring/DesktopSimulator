@@ -12,6 +12,7 @@
 #include "ErrorText.h"
 #include "MainWindow.h"
 #include "Relaunch.h"
+#include "StartupAppsWatchdog.h"
 #include "Localization.h"
 #include "SessionGuard.h"
 
@@ -81,6 +82,10 @@ void ReportStartupFailure(HRESULT result) {
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int showCommand) {
+    if (const std::optional<DWORD> watchedProcess = simulator::ParseWatchdogArgument(commandLine)) {
+        return simulator::RunStartupAppsWatchdog(*watchedProcess);
+    }
+
     if (simulator::IsElevatedSetupRequested(commandLine)) {
         return simulator::RunElevatedChildSessionSetup();
     }
