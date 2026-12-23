@@ -70,10 +70,13 @@ Ao iniciar, o aplicativo se conecta automaticamente e normalmente não pede nada
 | ⛶ | Escolher a resolução |
 | 🔍 | Zoom da janela: ajustar à tela, 100%, 75%, 50% |
 | 📷 | Captura de tela para a área de trabalho |
+| 🤖 | Configurações do controle por IA |
+| ⏸ | Pausar ou retomar o controle por IA |
 
 - A tecla Windows e `Alt+Tab` vão diretamente para a sessão enquanto a janela RDP tem o foco.
 - **Idioma**: segue a ordem dos idiomas de exibição do Windows e usa o primeiro compatível; se nenhum for, inglês. `--lang=<tag>` força um idioma: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** desativa o modo de toque à força. Enquanto o controle RDP tem o foco, as teclas pressionadas vão para a sessão; por isso, esse atalho de escape é interceptado pelo próprio simulador.
+- **Ctrl+Alt+P** pausa ou retoma o controle por IA de qualquer lugar, mesmo com a janela minimizada.
 - Fechar a janela apenas desconecta. A Child Session não é encerrada, e seus programas e estado permanecem até a próxima conexão.
 - Encerrar a sessão por dentro dela fecha o simulador.
 
@@ -89,6 +92,7 @@ Uma ferramenta de IA trabalha dentro da Child Session, uma área de trabalho sep
 
 - **Isolado**: as ações passam por um agente dentro da Child Session, não pela entrada do host; você pode continuar trabalhando enquanto a IA age.
 - **Visível**: enquanto uma IA opera, aparece um brilho em volta da tela e uma insígnia com o nome do cliente; somem cerca de 2,5 segundos depois que ela para. Dá para desativar nas configurações.
+- **Pode ser interrompido**: o botão de pausa (ou Ctrl+Alt+P) faz o agente recusar toda chamada e congela os programas iniciados pela IA. Nas configurações é possível encerrar esses programas ou parar o agente. [Detalhes](../security.md) (em inglês).
 - **Qualquer cliente MCP**: `sessionctl mcp` é um servidor MCP, com uma skill comum para Claude, Codex e Gemini: [configuração](../ai-setup.md).
 
 ### Configurar com uma ferramenta de IA

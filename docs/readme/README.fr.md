@@ -70,10 +70,13 @@ Au lancement, l'application se connecte automatiquement et ne demande normalemen
 | ⛶ | Choisir la résolution |
 | 🔍 | Zoom de la fenêtre : ajuster à l’écran, 100 %, 75 %, 50 % |
 | 📷 | Capture d'écran vers le bureau |
+| 🤖 | Paramètres du contrôle par IA |
+| ⏸ | Suspendre ou reprendre le contrôle par IA |
 
 - La touche Windows et `Alt+Tab` vont directement dans la session lorsque la fenêtre RDP a le focus.
 - **Langue** : suit l'ordre des langues d'affichage de Windows et prend la première prise en charge, sinon l'anglais. `--lang=<balise>` l'impose : `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** désactive de force le mode tactile. Tant que le contrôle RDP a le focus, les frappes vont dans la session ; ce raccourci de secours est donc intercepté par le simulateur lui-même.
+- **Ctrl+Alt+P** suspend ou reprend le contrôle par IA depuis n'importe où, même fenêtre réduite.
 - Fermer la fenêtre ne fait que déconnecter. La Child Session n'est pas fermée, et ses programmes et son état subsistent jusqu'à la connexion suivante.
 - Fermer la session depuis l'intérieur ferme le simulateur.
 
@@ -89,6 +92,7 @@ Un outil d’IA travaille dans la Child Session, un bureau distinct du même com
 
 - **Isolé** : les actions passent par un agent dans la Child Session, pas par la saisie de l’hôte ; vous pouvez continuer à travailler pendant que l’IA agit.
 - **Visible** : pendant qu’une IA opère, une lueur entoure l’écran avec un badge portant le nom du client ; elle s’estompe environ 2,5 secondes après la fin. Désactivable dans les paramètres.
+- **Arrêtable** : le bouton pause (ou Ctrl+Alt+P) fait refuser tout appel par l'agent et fige les programmes lancés par l'IA. Les paramètres permettent de fermer ces programmes ou d'arrêter l'agent. [Détails](../security.md) (en anglais).
 - **Tout client MCP** : `sessionctl mcp` est un serveur MCP, avec un skill commun pour Claude, Codex et Gemini : [configuration](../ai-setup.md).
 
 ### Configurer avec un outil d’IA

@@ -70,10 +70,13 @@ Beim Start verbindet sich die App automatisch und fragt normalerweise nichts ab.
 | ⛶ | Auflösung wählen |
 | 🔍 | Fensterzoom: An Bildschirm anpassen, 100 %, 75 %, 50 % |
 | 📷 | Screenshot auf den Desktop |
+| 🤖 | Einstellungen der KI-Steuerung |
+| ⏸ | KI-Steuerung pausieren oder fortsetzen |
 
 - Die Windows-Taste und `Alt+Tab` gehen direkt in die Sitzung, solange das RDP-Fenster den Fokus hat.
 - **Sprache**: folgt der Reihenfolge der Windows-Anzeigesprachen und nimmt die erste unterstützte, sonst Englisch. Mit `--lang=<Tag>` lässt sie sich erzwingen: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** deaktiviert den Touch-Modus zwangsweise. Solange das RDP-Steuerelement den Fokus hat, gehen Tastenanschläge in die Sitzung; dieses Notfall-Tastenkürzel wird daher vom Simulator selbst abgefangen.
+- **Ctrl+Alt+P** pausiert oder setzt die KI-Steuerung von überall aus fort, auch bei minimiertem Fenster.
 - Das Schließen des Fensters trennt nur die Verbindung. Die Child Session wird nicht abgemeldet; ihre Programme und ihr Zustand bleiben bis zur nächsten Verbindung erhalten.
 - Das Abmelden innerhalb der Sitzung schließt den Simulator.
 
@@ -89,6 +92,7 @@ Ein KI-Tool arbeitet in der Child Session, einem getrennten Desktop desselben Ko
 
 - **Getrennt**: Aktionen laufen über einen Agenten in der Child Session, nicht über die Eingabe des Hosts; Sie können weiterarbeiten, während die KI handelt.
 - **Sichtbar**: Während eine KI steuert, erscheinen ein Leuchten um den Bildschirm und ein Badge mit dem Namen des Clients; beides verblasst etwa 2,5 Sekunden nach dem Ende. In den Einstellungen abschaltbar.
+- **Jederzeit stoppbar**: Die Pause-Schaltfläche (oder Ctrl+Alt+P) lässt den Agent jeden Aufruf ablehnen und friert die von der KI gestarteten Programme ein. In den Einstellungen lassen sich diese Programme beenden oder der Agent stoppen. [Details](../security.md) (Englisch).
 - **Jeder MCP-Client**: `sessionctl mcp` ist ein MCP-Server, mit einem gemeinsamen Skill für Claude, Codex und Gemini: [Einrichtung](../ai-setup.md).
 
 ### Mit einem KI-Tool einrichten

@@ -70,10 +70,13 @@ On launch the app connects automatically and normally asks for nothing. Only whe
 | ⛶ | Choose resolution |
 | 🔍 | Zoom the window: fit to screen, 100%, 75%, 50% |
 | 📷 | Screenshot to the desktop |
+| 🤖 | AI control settings |
+| ⏸ | Pause or resume AI control |
 
 - The Windows key and `Alt+Tab` go straight into the session while the RDP window has focus.
 - **Language** follows the preferred display languages in Windows settings, in order, and falls back to English. `--lang=<tag>` overrides it: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** force-disables touch mode. While the RDP control has focus, keystrokes go into the session, so this escape hotkey is intercepted by the simulator itself.
+- **Ctrl+Alt+P** pauses or resumes AI control from anywhere, even when the window is minimized.
 - Closing the window only disconnects. The Child Session is not signed out, and its programs and state remain until the next connection.
 - Signing out inside the session closes the simulator.
 
@@ -89,6 +92,7 @@ An AI tool works inside the Child Session, a separate desktop of the same accoun
 
 - **Isolated**: actions go through an agent inside the Child Session, not through the host's input, so you can keep working while the AI acts.
 - **Visible**: while an AI is operating, a glow around the screen and a badge with the client's name appear, and fade about 2.5 seconds after it stops. Turn it off in Settings.
+- **Stoppable**: the pause button (or Ctrl+Alt+P) makes the agent refuse every call and freezes the programs the AI started. Settings can end those programs or stop the agent. [Details](docs/security.md).
 - **Any MCP client**: `sessionctl mcp` is an MCP server, with a shared skill for Claude, Codex and Gemini: [setup](docs/ai-setup.md).
 
 ### Set up with an AI tool

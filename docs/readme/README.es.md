@@ -70,10 +70,13 @@ Al iniciarse, la aplicación se conecta automáticamente y normalmente no pide n
 | ⛶ | Elegir resolución |
 | 🔍 | Zoom de la ventana: ajustar a la pantalla, 100%, 75%, 50% |
 | 📷 | Captura de pantalla en el escritorio |
+| 🤖 | Ajustes del control por IA |
+| ⏸ | Pausar o reanudar el control por IA |
 
 - La tecla Windows y `Alt+Tab` van directamente a la sesión mientras la ventana RDP tiene el foco.
 - **Idioma**: sigue el orden de los idiomas de visualización de Windows y usa el primero compatible; si ninguno lo es, inglés. `--lang=<etiqueta>` lo fuerza: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
 - **Ctrl+Alt+T** fuerza la desactivación del modo táctil. Mientras el control RDP tiene el foco, las pulsaciones de teclas van a la sesión, por lo que el propio simulador intercepta esta combinación de escape.
+- **Ctrl+Alt+P** pausa o reanuda el control por IA desde cualquier sitio, incluso con la ventana minimizada.
 - Cerrar la ventana solo desconecta. La Child Session no se cierra, y sus programas y su estado se conservan hasta la siguiente conexión.
 - Cerrar sesión dentro de la sesión cierra el simulador.
 
@@ -89,6 +92,7 @@ Una herramienta de IA trabaja dentro de la Child Session, un escritorio separado
 
 - **Aislado**: las acciones pasan por un agente dentro de la Child Session, no por la entrada del equipo anfitrión; puede seguir trabajando mientras la IA actúa.
 - **Visible**: mientras una IA opera, aparece un resplandor alrededor de la pantalla y una insignia con el nombre del cliente; se desvanecen unos 2,5 segundos después de que termine. Se puede desactivar en Configuración.
+- **Se puede detener**: el botón de pausa (o Ctrl+Alt+P) hace que el agente rechace toda llamada y congela los programas que inició la IA. En Ajustes se pueden cerrar esos programas o detener el agente. [Detalles](../security.md) (en inglés).
 - **Cualquier cliente MCP**: `sessionctl mcp` es un servidor MCP, con una skill común para Claude, Codex y Gemini: [configuración](../ai-setup.md).
 
 ### Configurar con una herramienta de IA
