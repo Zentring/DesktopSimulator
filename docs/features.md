@@ -1,6 +1,6 @@
 # 功能規格與路線圖
 
-目標：重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 11 的 Child Session，不依賴 Visual Studio，也不需要被除錯的 App。
+目標：重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 的 Child Session（Windows 8 起就有，本專案用到的 `IMsRdpClient10` 要 Windows 10 以上，目前只在 Windows 11 實測），不依賴 Visual Studio，也不需要被除錯的 App。
 
 資料來源標記：
 
@@ -190,6 +190,7 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 
 ## 圖示
 
+- **介面圖示**（工具列、清單的勾選、設定視窗的關閉）全部自己用 GDI+ 的向量路徑畫（`IconPainter`），不靠任何圖示字型。畫在 24×24 的格子上，線寬與圓角以格子為單位，依大小與 DPI 縮放；逆時針旋轉是順時針的左右鏡射。原本用 Windows 11 的 `Segoe Fluent Icons`，但 Windows 10 沒有它（1809 只有舊的 `Segoe MDL2 Assets`，8.1 兩個都沒有），圖示會空白；自己畫之後不受各版字型差異與日後 Windows 改字型的影響 [實測：Windows 10 1809 上 12 顆工具列圖示都正確顯示]。
 - `app.ico` 由 `tools/make-icon.ps1` 產生，含 16 到 256 七個尺寸，各尺寸分別繪製而非縮圖（小尺寸省略細節）。
 - 構圖仿 Office 2013：左邊是帶透視的主色書皮與白色字母 D，右邊是白色平板，螢幕裡有觸控點與漣漪。只借鑑風格，不使用 Office 的標誌。
 - 資源檔為 `DesktopSimulator.rc`，視窗類別的大小圖示在執行時從資源載入。

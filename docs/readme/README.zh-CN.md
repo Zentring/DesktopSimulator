@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**在 Windows 11 上模拟 Windows 平板：触控、旋转、分辨率。无需 Visual Studio。**
+**模拟 Windows 平板：触控、旋转、分辨率。无需 Visual Studio。**
 
-基于 Windows 11 Child Session（子会话）重新实现 Visual Studio 2012/2013 附带的 Windows Simulator。<br>
+<img src="../images/demo.gif" alt="Claude Code 在主机上操作模拟器，画面周围的光晕与标章表示 AI 正在操作" width="1100">
+
+基于 Windows Child Session（子会话）重新实现 Visual Studio 2012/2013 附带的 Windows Simulator。<br>
 原生 C++（Win32 + ATL），单一可执行文件。无 .NET，无 Electron，无 WebView。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
@@ -16,13 +18,13 @@
 
 </div>
 
-<div align="center">
-<img src="../images/screenshot.jpg" alt="左：主机的 Windows 11。右：同一版本的 Windows 11 运行在 Desktop Simulator 内，套用 Windows 8 平板外框，工具栏位于右侧" width="1100">
-</div>
-
 ---
 
 ## 模拟器
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="左：主机的 Windows 11。右：同一版本的 Windows 11 运行在 Desktop Simulator 内，套用 Windows 8 平板外框，工具栏位于右侧" width="1100">
+</div>
 
 ### 功能
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- 画面来自 **Child Session**：Windows 11 内置的嵌套本地会话，与主机共用 Windows 安装、用户配置文件与文件系统。
+- 画面来自 **Child Session**：Windows 内置的嵌套本地会话，与主机共用 Windows 安装、用户配置文件与文件系统。
 - 触控通过 `InjectTouchInput` 注入应用自己的窗口，再由 RDP 控件经 MS-RDPEI 转送。触控本身不需要在会话内运行任何代理程序。
 - 分辨率、物理尺寸、方向与缩放通过 `UpdateSessionDisplaySettings` 即时套用，无需重新连接。
 
@@ -81,10 +83,6 @@ flowchart LR
 - 在会话内注销会关闭模拟器。
 
 ## AI 操控
-
-<div align="center">
-<img src="../images/demo.gif" alt="Claude Code 在主机上操作模拟器，画面周围的光晕与标章表示 AI 正在操作" width="1100">
-</div>
 
 AI 工具在 Child Session 里工作：同一个账号的独立桌面，文件共用，打开的窗口与输入不共用。它在里面截图、点击、输入，不会碰到你自己的鼠标、键盘与窗口。
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 系统需求
 
-- Windows 11，包含家庭版。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
+- Windows 10 以上，包含家庭版；在 Windows 11 上开发与测试，Windows 10 未经测试。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
 - 未禁用远程桌面连接（注册表值 `fDenyTSConnections` 为 0，即默认值）。不需要 RDP Wrapper 之类的工具
 - 已启用 **Child Sessions**。应用在启动时检查前两项，并在窗口中说明缺少的项目
 - 以账户密码登录的会话。PIN 登录是否可行仍在验证中；参见 [功能规格](../features.md)（繁体中文）的“原版的限制與本專案的改進”

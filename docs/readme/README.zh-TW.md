@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**在 Windows 11 上模擬 Windows 平板：觸控、旋轉、解析度，不需要 Visual Studio。**
+**模擬 Windows 平板：觸控、旋轉、解析度，不需要 Visual Studio。**
 
-重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 11 的 Child Session。<br>
+<img src="../images/demo.gif" alt="Claude Code 在主機上操作模擬器，畫面周圍的光暈與標章表示 AI 正在操作" width="1100">
+
+重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 的 Child Session。<br>
 純原生 C++（Win32＋ATL），單一執行檔，沒有 .NET、沒有 Electron、沒有 WebView。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
@@ -16,13 +18,13 @@
 
 </div>
 
-<div align="center">
-<img src="../images/screenshot.jpg" alt="左：主機的 Windows 11。右：Desktop Simulator 內的同一版 Windows 11，外框為 Win8 平板樣式，右側為工具列" width="1100">
-</div>
-
 ---
 
 ## 模擬器
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="左：主機的 Windows 11。右：Desktop Simulator 內的同一版 Windows 11，外框為 Win8 平板樣式，右側為工具列" width="1100">
+</div>
 
 ### 功能
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- 畫面來自 **Child Session**：Windows 11 內建的本機巢狀工作階段，與主機共用同一個 Windows、使用者設定檔與檔案系統。
+- 畫面來自 **Child Session**：Windows 內建的本機巢狀工作階段，與主機共用同一個 Windows、使用者設定檔與檔案系統。
 - 觸控由 `InjectTouchInput` 注入到自己的視窗，RDP 控制項再以 MS-RDPEI 轉送，觸控本身不需要在遠端執行任何代理程式。
 - 解析度、實體尺寸、方向與縮放透過 `UpdateSessionDisplaySettings` 即時套用，不必重新連線。
 
@@ -81,10 +83,6 @@ flowchart LR
 - 在 session 內登出，模擬器會自動結束。
 
 ## AI 操控
-
-<div align="center">
-<img src="../images/demo.gif" alt="Claude Code 在主機上操作模擬器，畫面周圍的光暈與標章表示 AI 正在操作" width="1100">
-</div>
 
 AI 工具在 Child Session 裡工作：同一個帳號的獨立桌面，檔案共用，開著的視窗與輸入不共用。它在裡面截圖、點擊、輸入，不會碰到你自己的滑鼠、鍵盤與視窗。
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 需求
 
-- Windows 11（含家用版。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
+- Windows 10 以上（含家用版；在 Windows 11 上開發與測試，Windows 10 尚未測試。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
 - 遠端桌面連線未被停用（登錄 `fDenyTSConnections` 為 0，預設即是）。不需要 RDP Wrapper 一類的修改工具
 - 已啟用 **Child Session**。啟動時會檢查前兩項，沒滿足會在視窗內說明
 - 以帳號密碼登入的工作階段。以 PIN 登入時是否可行尚在驗證，細節見 [功能規格](../features.md) 的「原版的限制與本專案的改進」

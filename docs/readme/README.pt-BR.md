@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**Simule um tablet Windows no Windows 11: toque, rotação, resolução. Sem Visual Studio.**
+**Simule um tablet Windows: toque, rotação, resolução. Sem Visual Studio.**
 
-Uma reimplementação do Windows Simulator que acompanhava o Visual Studio 2012/2013, construída sobre as Child Sessions do Windows 11.<br>
+<img src="../images/demo.gif" alt="Claude Code no host operando o simulador; o brilho e a insígnia indicam que uma IA está no controle" width="1100">
+
+Uma reimplementação do Windows Simulator que acompanhava o Visual Studio 2012/2013, construída sobre as Child Sessions do Windows.<br>
 C++ nativo (Win32 + ATL), um único executável. Sem .NET, sem Electron, sem WebView.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
@@ -16,13 +18,13 @@ C++ nativo (Win32 + ATL), um único executável. Sem .NET, sem Electron, sem Web
 
 </div>
 
-<div align="center">
-<img src="../images/screenshot.jpg" alt="Esquerda: o Windows 11 do host. Direita: a mesma versão do Windows 11 dentro do Desktop Simulator, em uma moldura de tablet Windows 8 com a barra de ferramentas à direita" width="1100">
-</div>
-
 ---
 
 ## Simulador
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="Esquerda: o Windows 11 do host. Direita: a mesma versão do Windows 11 dentro do Desktop Simulator, em uma moldura de tablet Windows 8 com a barra de ferramentas à direita" width="1100">
+</div>
 
 ### Recursos
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- A imagem vem de uma **Child Session**: uma sessão local aninhada, incluída no Windows 11, que compartilha a instalação do Windows, o perfil de usuário e o sistema de arquivos do host.
+- A imagem vem de uma **Child Session**: uma sessão local aninhada, incluída no Windows, que compartilha a instalação do Windows, o perfil de usuário e o sistema de arquivos do host.
 - O toque é injetado na janela do próprio aplicativo com `InjectTouchInput`; o controle RDP o encaminha por MS-RDPEI. O toque em si não precisa de nenhum agente dentro da sessão.
 - Resolução, tamanho físico, orientação e escala são aplicados em tempo real por `UpdateSessionDisplaySettings`, sem reconexão.
 
@@ -81,10 +83,6 @@ Ao iniciar, o aplicativo se conecta automaticamente e normalmente não pede nada
 - Encerrar a sessão por dentro dela fecha o simulador.
 
 ## Controle por IA
-
-<div align="center">
-<img src="../images/demo.gif" alt="Claude Code no host operando o simulador; o brilho e a insígnia indicam que uma IA está no controle" width="1100">
-</div>
 
 Uma ferramenta de IA trabalha dentro da Child Session, uma área de trabalho separada da mesma conta: os arquivos são compartilhados; as janelas abertas e a entrada, não. Lá ela faz capturas de tela, cliques e digita, sem tocar no seu mouse, teclado ou janelas.
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requisitos
 
-- Windows 11, incluindo a edição Home. No Home, a página de configurações da Área de Trabalho Remota indica que não há suporte, mas as Child Sessions continuam funcionando
+- Windows 10 ou posterior, incluindo a edição Home; desenvolvido e testado no Windows 11, o Windows 10 não foi testado. No Home, a página de configurações da Área de Trabalho Remota indica que não há suporte, mas as Child Sessions continuam funcionando
 - Conexões da Área de Trabalho Remota não desabilitadas (o valor de registro `fDenyTSConnections` é 0, o padrão). Ferramentas como o RDP Wrapper não são necessárias
 - **Child Sessions** habilitadas. O aplicativo verifica os dois primeiros itens na inicialização e explica na janela o que está faltando
 - Uma sessão iniciada com a senha da conta. Ainda se verifica se o login por PIN funciona; consulte "原版的限制與本專案的改進" (limites do original e melhorias aqui) na [Especificação de recursos](../features.md) (em chinês tradicional)

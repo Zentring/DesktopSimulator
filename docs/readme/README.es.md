@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**Simula una tableta Windows en Windows 11: táctil, rotación y resolución. Sin necesidad de Visual Studio.**
+**Simula una tableta Windows: táctil, rotación y resolución. Sin necesidad de Visual Studio.**
 
-Una reimplementación del Windows Simulator incluido en Visual Studio 2012/2013, construida sobre las Child Sessions de Windows 11.<br>
+<img src="../images/demo.gif" alt="Claude Code en el equipo anfitrión operando el simulador; el resplandor y la insignia indican que una IA tiene el control" width="1100">
+
+Una reimplementación del Windows Simulator incluido en Visual Studio 2012/2013, construida sobre las Child Sessions de Windows.<br>
 C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebView.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
@@ -16,13 +18,13 @@ C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebV
 
 </div>
 
-<div align="center">
-<img src="../images/screenshot.jpg" alt="Izquierda: el Windows 11 del host. Derecha: la misma compilación de Windows 11 dentro de Desktop Simulator, en un marco de tableta Windows 8 con la barra de herramientas a la derecha" width="1100">
-</div>
-
 ---
 
 ## Simulador
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="Izquierda: el Windows 11 del host. Derecha: la misma compilación de Windows 11 dentro de Desktop Simulator, en un marco de tableta Windows 8 con la barra de herramientas a la derecha" width="1100">
+</div>
 
 ### Características
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- La imagen proviene de una **Child Session** (sesión secundaria): una sesión local anidada incluida en Windows 11, que comparte la instalación de Windows, el perfil de usuario y el sistema de archivos del host.
+- La imagen proviene de una **Child Session** (sesión secundaria): una sesión local anidada incluida en Windows, que comparte la instalación de Windows, el perfil de usuario y el sistema de archivos del host.
 - La entrada táctil se inyecta en la ventana de la propia aplicación con `InjectTouchInput`; el control RDP la reenvía por MS-RDPEI. La entrada táctil en sí no necesita ningún agente dentro de la sesión.
 - La resolución, el tamaño físico, la orientación y la escala se aplican en vivo mediante `UpdateSessionDisplaySettings`, sin reconectar.
 
@@ -81,10 +83,6 @@ Al iniciarse, la aplicación se conecta automáticamente y normalmente no pide n
 - Cerrar sesión dentro de la sesión cierra el simulador.
 
 ## Control por IA
-
-<div align="center">
-<img src="../images/demo.gif" alt="Claude Code en el equipo anfitrión operando el simulador; el resplandor y la insignia indican que una IA tiene el control" width="1100">
-</div>
 
 Una herramienta de IA trabaja dentro de la Child Session, un escritorio separado de la misma cuenta: los archivos se comparten, las ventanas abiertas y la entrada no. Allí hace capturas, clics y escribe, sin tocar su ratón, teclado ni ventanas.
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requisitos
 
-- Windows 11, incluida la edición Home. En Home, la página de configuración de Escritorio remoto indica que no es compatible, pero las Child Sessions funcionan igualmente
+- Windows 10 o posterior, incluida la edición Home; desarrollado y probado en Windows 11, Windows 10 no se ha probado. En Home, la página de configuración de Escritorio remoto indica que no es compatible, pero las Child Sessions funcionan igualmente
 - Conexiones de Escritorio remoto no deshabilitadas (el valor de registro `fDenyTSConnections` es 0, el valor predeterminado). No se necesitan herramientas como RDP Wrapper
 - **Child Sessions** habilitadas. La aplicación comprueba los dos primeros puntos al iniciar e indica en la ventana qué falta
 - Una sesión iniciada con contraseña de cuenta. Aún se verifica si el inicio de sesión con PIN funciona; consulte «原版的限制與本專案的改進» (límites del original y mejoras aquí) en la [especificación de funciones](../features.md) (en chino tradicional)

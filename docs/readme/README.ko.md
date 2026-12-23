@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**Windows 11에서 Windows 태블릿을 시뮬레이션합니다: 터치, 회전, 해상도. Visual Studio가 필요 없습니다.**
+**Windows 태블릿을 시뮬레이션합니다: 터치, 회전, 해상도. Visual Studio가 필요 없습니다.**
 
-Visual Studio 2012/2013에 포함되어 있던 Windows Simulator를 Windows 11 Child Session(자식 세션) 기반으로 다시 구현했습니다.<br>
+<img src="../images/demo.gif" alt="호스트의 Claude Code가 시뮬레이터를 조작하는 모습. 화면 둘레의 빛과 배지가 AI의 조작을 나타냄" width="1100">
+
+Visual Studio 2012/2013에 포함되어 있던 Windows Simulator를 Windows Child Session(자식 세션) 기반으로 다시 구현했습니다.<br>
 네이티브 C++(Win32 + ATL), 단일 실행 파일. .NET, Electron, WebView를 사용하지 않습니다.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
@@ -16,13 +18,13 @@ Visual Studio 2012/2013에 포함되어 있던 Windows Simulator를 Windows 11 C
 
 </div>
 
-<div align="center">
-<img src="../images/screenshot.jpg" alt="왼쪽: 호스트의 Windows 11. 오른쪽: Desktop Simulator 안에서 실행 중인 동일한 빌드의 Windows 11. Windows 8 태블릿 프레임이며 툴바는 오른쪽에 있음" width="1100">
-</div>
-
 ---
 
 ## 시뮬레이터
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="왼쪽: 호스트의 Windows 11. 오른쪽: Desktop Simulator 안에서 실행 중인 동일한 빌드의 Windows 11. Windows 8 태블릿 프레임이며 툴바는 오른쪽에 있음" width="1100">
+</div>
 
 ### 기능
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- 화면은 **Child Session**에서 가져옵니다. Child Session은 Windows 11에 내장된 중첩 로컬 세션으로, 호스트의 Windows 설치, 사용자 프로필, 파일 시스템을 공유합니다.
+- 화면은 **Child Session**에서 가져옵니다. Child Session은 Windows에 내장된 중첩 로컬 세션으로, 호스트의 Windows 설치, 사용자 프로필, 파일 시스템을 공유합니다.
 - 터치는 `InjectTouchInput`으로 앱 자체의 창에 주입되고, RDP 컨트롤이 이를 MS-RDPEI로 전달합니다. 터치 자체는 세션 안의 에이전트가 필요하지 않습니다.
 - 해상도, 물리적 크기, 방향, 배율은 `UpdateSessionDisplaySettings`를 통해 재연결 없이 실시간으로 적용됩니다.
 
@@ -81,10 +83,6 @@ flowchart LR
 - 세션 안에서 로그아웃하면 시뮬레이터가 닫힙니다.
 
 ## AI 제어
-
-<div align="center">
-<img src="../images/demo.gif" alt="호스트의 Claude Code가 시뮬레이터를 조작하는 모습. 화면 둘레의 빛과 배지가 AI의 조작을 나타냄" width="1100">
-</div>
 
 AI 도구는 Child Session 안에서 작업합니다. 같은 계정의 별도 데스크톱으로, 파일은 공유되지만 열려 있는 창과 입력은 공유되지 않습니다. 그 안에서 스크린샷, 클릭, 입력을 하며 내 마우스, 키보드, 창에는 손대지 않습니다.
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 요구 사항
 
-- Windows 11(Home 포함). Home에서는 원격 데스크톱 설정 페이지가 지원되지 않는다고 표시하지만 Child Session은 동작함
+- Windows 10 이상(Home 포함). Windows 11에서 개발 및 테스트했으며 Windows 10은 검증하지 않았습니다. Home에서는 원격 데스크톱 설정 페이지가 지원되지 않는다고 표시하지만 Child Session은 동작함
 - 원격 데스크톱 연결이 비활성화되지 않았을 것(레지스트리 값 `fDenyTSConnections`가 0, 기본값). RDP Wrapper 같은 도구는 필요하지 않음
 - **Child Session** 활성화. 앱은 시작할 때 앞의 두 항목을 확인하고, 부족한 것을 창에 설명함
 - 계정 암호로 로그인한 세션. PIN 로그인이 동작하는지는 아직 검증 중임. [기능 명세](../features.md)(번체 중국어)의 "原版的限制與本專案的改進"(원본의 한계와 여기서의 개선)을 참조

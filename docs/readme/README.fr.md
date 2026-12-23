@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**Simule une tablette Windows sous Windows 11 : toucher, rotation, résolution. Visual Studio n'est pas nécessaire.**
+**Simule une tablette Windows : toucher, rotation, résolution. Visual Studio n'est pas nécessaire.**
 
-Une réimplémentation du Windows Simulator livré avec Visual Studio 2012/2013, construite sur les Child Sessions (sessions enfants) de Windows 11.<br>
+<img src="../images/demo.gif" alt="Claude Code sur l’hôte pilote le simulateur ; la lueur et le badge indiquent qu’une IA a la main" width="1100">
+
+Une réimplémentation du Windows Simulator livré avec Visual Studio 2012/2013, construite sur les Child Sessions (sessions enfants) de Windows.<br>
 C++ natif (Win32 + ATL), un seul exécutable. Sans .NET, sans Electron, sans WebView.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
@@ -16,13 +18,13 @@ C++ natif (Win32 + ATL), un seul exécutable. Sans .NET, sans Electron, sans Web
 
 </div>
 
-<div align="center">
-<img src="../images/screenshot.jpg" alt="À gauche : le Windows 11 de l'hôte. À droite : la même version de Windows 11 dans Desktop Simulator, dans un cadre de tablette Windows 8 avec la barre d'outils à droite" width="1100">
-</div>
-
 ---
 
 ## Simulateur
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="À gauche : le Windows 11 de l'hôte. À droite : la même version de Windows 11 dans Desktop Simulator, dans un cadre de tablette Windows 8 avec la barre d'outils à droite" width="1100">
+</div>
 
 ### Fonctionnalités
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- L'image provient d'une **Child Session** : une session locale imbriquée, intégrée à Windows 11, qui partage l'installation de Windows, le profil utilisateur et le système de fichiers de l'hôte.
+- L'image provient d'une **Child Session** : une session locale imbriquée, intégrée à Windows, qui partage l'installation de Windows, le profil utilisateur et le système de fichiers de l'hôte.
 - Le toucher est injecté dans la fenêtre de l'application avec `InjectTouchInput` ; le contrôle RDP le transmet par MS-RDPEI. Le toucher lui-même n'a besoin d'aucun agent dans la session.
 - La résolution, la taille physique, l'orientation et l'échelle sont appliquées à chaud par `UpdateSessionDisplaySettings`, sans reconnexion.
 
@@ -81,10 +83,6 @@ Au lancement, l'application se connecte automatiquement et ne demande normalemen
 - Fermer la session depuis l'intérieur ferme le simulateur.
 
 ## Contrôle par IA
-
-<div align="center">
-<img src="../images/demo.gif" alt="Claude Code sur l’hôte pilote le simulateur ; la lueur et le badge indiquent qu’une IA a la main" width="1100">
-</div>
 
 Un outil d’IA travaille dans la Child Session, un bureau distinct du même compte : les fichiers sont partagés, les fenêtres ouvertes et la saisie ne le sont pas. Il y fait des captures, des clics et saisit du texte, sans toucher à votre souris, votre clavier ni vos fenêtres.
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Prérequis
 
-- Windows 11, édition Famille comprise. Sur l'édition Famille, la page de paramètres Bureau à distance indique que la fonction n'est pas prise en charge, mais les Child Sessions fonctionnent quand même
+- Windows 10 ou ultérieur, édition Famille comprise ; développé et testé sous Windows 11, Windows 10 n'a pas été testé. Sur l'édition Famille, la page de paramètres Bureau à distance indique que la fonction n'est pas prise en charge, mais les Child Sessions fonctionnent quand même
 - Connexions Bureau à distance non désactivées (la valeur de registre `fDenyTSConnections` vaut 0, valeur par défaut). Des outils tels que RDP Wrapper ne sont pas nécessaires
 - **Child Sessions** activées. L'application vérifie les deux premiers points au démarrage et indique dans la fenêtre ce qui manque
 - Une session ouverte avec un mot de passe de compte. Le fonctionnement de la connexion par code PIN reste à vérifier ; voir « 原版的限制與本專案的改進 » (Limites de l'original et améliorations apportées ici) dans la [Spécification des fonctionnalités](../features.md) (en chinois traditionnel)

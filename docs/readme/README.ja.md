@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**Windows 11 上で Windows タブレットをシミュレート: タッチ、回転、解像度。Visual Studio は不要。**
+**Windows タブレットをシミュレート: タッチ、回転、解像度。Visual Studio は不要。**
 
-Visual Studio 2012/2013 に同梱されていた Windows Simulator を、Windows 11 の Child Session（子セッション）上で再実装したものです。<br>
+<img src="../images/demo.gif" alt="ホスト上の Claude Code がシミュレーターを操作中。画面周囲のグローとバッジが AI の操作を示す" width="1100">
+
+Visual Studio 2012/2013 に同梱されていた Windows Simulator を、Windows の Child Session（子セッション）上で再実装したものです。<br>
 ネイティブ C++（Win32 + ATL）、単一の実行ファイル。.NET、Electron、WebView は使用しません。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
@@ -16,13 +18,13 @@ Visual Studio 2012/2013 に同梱されていた Windows Simulator を、Windows
 
 </div>
 
-<div align="center">
-<img src="../images/screenshot.jpg" alt="左: ホストの Windows 11。右: Desktop Simulator 内の同じビルドの Windows 11。Windows 8 タブレットのフレームの右側にツールバーがある" width="1100">
-</div>
-
 ---
 
 ## シミュレーター
+
+<div align="center">
+<img src="../images/screenshot.jpg" alt="左: ホストの Windows 11。右: Desktop Simulator 内の同じビルドの Windows 11。Windows 8 タブレットのフレームの右側にツールバーがある" width="1100">
+</div>
 
 ### 機能
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- 画面は **Child Session** から取得する。Child Session は Windows 11 に組み込まれた入れ子のローカルセッションで、ホストの Windows インストール、ユーザープロファイル、ファイルシステムを共有する。
+- 画面は **Child Session** から取得する。Child Session は Windows に組み込まれた入れ子のローカルセッションで、ホストの Windows インストール、ユーザープロファイル、ファイルシステムを共有する。
 - タッチはアプリ自身のウィンドウに `InjectTouchInput` で注入され、RDP コントロールが MS-RDPEI で転送する。タッチ自体はセッション内のエージェントを必要としない。
 - 解像度、物理サイズ、向き、スケールは `UpdateSessionDisplaySettings` により、再接続なしでリアルタイムに適用される。
 
@@ -81,10 +83,6 @@ flowchart LR
 - セッション内でサインアウトすると、シミュレーターが閉じる。
 
 ## AI 操作
-
-<div align="center">
-<img src="../images/demo.gif" alt="ホスト上の Claude Code がシミュレーターを操作中。画面周囲のグローとバッジが AI の操作を示す" width="1100">
-</div>
 
 AI ツールは Child Session の中で作業します。同じアカウントの独立したデスクトップで、ファイルは共有されますが、開いているウィンドウと入力は共有されません。その中でスクリーンショット、クリック、入力を行い、手元のマウス、キーボード、ウィンドウには触れません。
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## 要件
 
-- Windows 11（Home を含む）。Home では「リモート デスクトップ」の設定ページに非対応と表示されるが、Child Session は動作する
+- Windows 10 以降（Home を含む）。開発とテストは Windows 11 で行っており、Windows 10 は未検証。Home では「リモート デスクトップ」の設定ページに非対応と表示されるが、Child Session は動作する
 - リモート デスクトップ接続が無効化されていないこと（レジストリ値 `fDenyTSConnections` が 0、既定値）。RDP Wrapper などのツールは不要
 - **Child Sessions** が有効であること。アプリは起動時に最初の 2 項目を確認し、不足しているものをウィンドウ内に表示する
 - アカウントのパスワードでサインインしたセッション。PIN サインインで動作するかは検証中。[機能仕様](../features.md)（繁体字中国語）の「原版的限制與本專案的改進」（元のシミュレーターの制限と本プロジェクトでの改善）を参照

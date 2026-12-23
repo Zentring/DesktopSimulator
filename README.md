@@ -4,9 +4,11 @@
 
 # Desktop Simulator
 
-**Simulate a Windows tablet on Windows 11: touch, rotation, resolution. No Visual Studio required.**
+**Simulate a Windows tablet: touch, rotation, resolution. No Visual Studio required.**
 
-A reimplementation of the Windows Simulator that shipped with Visual Studio 2012/2013, built on Windows 11 Child Sessions.<br>
+<img src="docs/images/demo.gif" alt="Claude Code on the host operating the simulator; the glow and badge show that an AI is in control" width="1100">
+
+A reimplementation of the Windows Simulator that shipped with Visual Studio 2012/2013, built on Windows Child Sessions.<br>
 Native C++ (Win32 + ATL), a single executable. No .NET, no Electron, no WebView.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -16,13 +18,13 @@ Native C++ (Win32 + ATL), a single executable. No .NET, no Electron, no WebView.
 
 </div>
 
-<div align="center">
-<img src="docs/images/screenshot.jpg" alt="Left: the host's Windows 11. Right: the same Windows 11 build inside Desktop Simulator, in a Windows 8 tablet frame with the toolbar on the right" width="1100">
-</div>
-
 ---
 
 ## Simulator
+
+<div align="center">
+<img src="docs/images/screenshot.jpg" alt="Left: the host's Windows 11. Right: the same Windows 11 build inside Desktop Simulator, in a Windows 8 tablet frame with the toolbar on the right" width="1100">
+</div>
 
 ### Features
 
@@ -53,7 +55,7 @@ flowchart LR
     Touch -. "InjectTouchInput<br/>MS-RDPEI" .-> Child
 ```
 
-- The picture comes from a **Child Session**: a nested local session built into Windows 11 that shares the host's Windows installation, user profile and file system.
+- The picture comes from a **Child Session**: a nested local session built into Windows that shares the host's Windows installation, user profile and file system.
 - Touch is injected into the app's own window with `InjectTouchInput`; the RDP control forwards it over MS-RDPEI. Touch itself needs no agent inside the session.
 - Resolution, physical size, orientation and scale are applied live through `UpdateSessionDisplaySettings`, without reconnecting.
 
@@ -81,10 +83,6 @@ On launch the app connects automatically and normally asks for nothing. Only whe
 - Signing out inside the session closes the simulator.
 
 ## AI control
-
-<div align="center">
-<img src="docs/images/demo.gif" alt="Claude Code on the host operating the simulator; the glow and badge show that an AI is in control" width="1100">
-</div>
 
 An AI tool works inside the Child Session, a separate desktop of the same account: files are shared, open windows and input are not. It takes screenshots, clicks and types there without touching your own mouse, keyboard or windows.
 
@@ -127,7 +125,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requirements
 
-- Windows 11, Home included. On Home, the Remote Desktop settings page reports it as unsupported, but Child Sessions still work
+- Windows 10 or later, Home included; developed and tested on Windows 11, Windows 10 is untested. On Home, the Remote Desktop settings page reports it as unsupported, but Child Sessions still work
 - Remote Desktop connections not disabled (registry value `fDenyTSConnections` is 0, the default). Tools such as RDP Wrapper are not needed
 - **Child Sessions** enabled. The app checks the first two items at startup and explains in the window what is missing
 - A session signed in with an account password. Whether PIN sign-in works is still being verified; see "Limits of the original and improvements here" in [Feature spec](docs/features.md) (Traditional Chinese)
