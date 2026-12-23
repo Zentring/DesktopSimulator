@@ -94,6 +94,8 @@ inline constexpr int kSettingsMaxHeightPercent = 85;
 
 // 系統訊息字型的放大倍率：螢幕中央的狀態文字要在縮小的裝置畫面上仍讀得清楚，對話框標題要比內文醒目
 inline constexpr int kStatusFontScalePercent = 170;
+// 狀態文字離螢幕左右邊緣的距離：控制項的斷線說明很長，要換行而不是超出畫面
+inline constexpr int kStatusHorizontalMarginDips = 24;
 inline constexpr int kDialogHeadingScalePercent = 135;
 
 

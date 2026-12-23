@@ -231,19 +231,25 @@ std::wstring RdpHost::DescribeDisconnectReason(long reason) {
         return {};
     }
 
-    ExtendedDisconnectReasonCode extendedReason = exDiscReasonNoInfo;
-    if (FAILED(Traced(m_client->get_ExtendedDisconnectReason(&extendedReason), L"get_ExtendedDisconnectReason"))) {
-        return {};
-    }
-
     ATL::CComBSTR description;
     const HRESULT result = Traced(m_client->GetErrorDescription(static_cast<UINT>(reason),
-                                                                static_cast<UINT>(extendedReason), &description),
+                                                                static_cast<UINT>(ExtendedDisconnectCode()), &description),
                                   L"GetErrorDescription");
     if (FAILED(result) || description.m_str == nullptr) {
         return {};
     }
     return std::wstring(description.m_str, description.Length());
+}
+
+long RdpHost::ExtendedDisconnectCode() {
+    if (!m_client) {
+        return 0;
+    }
+    ExtendedDisconnectReasonCode extendedReason = exDiscReasonNoInfo;
+    if (FAILED(Traced(m_client->get_ExtendedDisconnectReason(&extendedReason), L"get_ExtendedDisconnectReason"))) {
+        return 0;
+    }
+    return static_cast<long>(extendedReason);
 }
 
 bool RdpHost::IsCreated() const {

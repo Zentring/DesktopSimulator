@@ -40,6 +40,8 @@ public:
 
     // 回傳系統對斷線原因的說明，取不到時回傳空字串
     std::wstring DescribeDisconnectReason(long reason);
+    // 斷線的延伸原因碼，同一個基本原因下用來分辨細節；取不到時回傳 0
+    long ExtendedDisconnectCode();
 
     bool IsCreated() const;
     void SetVisible(bool visible);

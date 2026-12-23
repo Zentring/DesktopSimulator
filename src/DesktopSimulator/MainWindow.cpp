@@ -334,9 +334,18 @@ void MainWindow::PaintStatus(HDC deviceContext, const RECT& screen) const {
     const HGDIOBJ previousFont = SelectObject(deviceContext, font);
     SetBkMode(deviceContext, TRANSPARENT);
     SetTextColor(deviceContext, kStatusTextColor);
+    const int margin = ScaleDips(kStatusHorizontalMarginDips, DpiOfWindow(m_window));
     RECT textBounds = screen;
-    DrawTextW(deviceContext, m_statusText.c_str(), static_cast<int>(m_statusText.size()), &textBounds,
-              DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    textBounds.left += margin;
+    textBounds.right -= margin;
+    // DT_VCENTER 只對單行有效，多行要先量出高度再自己置中
+    const UINT format = DT_CENTER | DT_WORDBREAK | DT_NOPREFIX;
+    RECT measured = textBounds;
+    DrawTextW(deviceContext, m_statusText.c_str(), static_cast<int>(m_statusText.size()), &measured,
+              format | DT_CALCRECT);
+    const int textHeight = measured.bottom - measured.top;
+    textBounds.top += std::max(0L, (textBounds.bottom - textBounds.top - textHeight) / 2);
+    DrawTextW(deviceContext, m_statusText.c_str(), static_cast<int>(m_statusText.size()), &textBounds, format);
     SelectObject(deviceContext, previousFont);
 }
 
@@ -673,7 +682,8 @@ void MainWindow::OnDisconnected(long reason) {
         PostMessageW(m_window, WM_CLOSE, 0, 0);
         return;
     }
-    ShowStatus(AppendDetail(FormatText(TextId::StatusDisconnectedFormat, reason),
+    const std::wstring codes = std::format(L"{}/{}", reason, m_rdpHost.ExtendedDisconnectCode());
+    ShowStatus(AppendDetail(FormatText(TextId::StatusDisconnectedFormat, codes),
                             m_rdpHost.DescribeDisconnectReason(reason)));
 }
 
