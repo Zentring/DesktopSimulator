@@ -16,6 +16,7 @@
 #include "ErrorText.h"
 #include "Localization.h"
 #include "Theme.h"
+#include "IconPainter.h"
 #include "UiFont.h"
 
 #pragma comment(lib, "gdiplus.lib")
@@ -371,15 +372,9 @@ void ActivityOverlay::DrawBadgeLogo(Gdiplus::Graphics& graphics, int left, Gdipl
             return;
         }
     }
-    const Gdiplus::FontFamily family(kIconFontFace);
-    const Gdiplus::Font glyphFont(&family, static_cast<Gdiplus::REAL>(size), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
-    const Gdiplus::SolidBrush glyphBrush(ToGdiplusColor(m_brand.color));
-    Gdiplus::StringFormat centered;
-    centered.SetAlignment(Gdiplus::StringAlignmentCenter);
-    centered.SetLineAlignment(Gdiplus::StringAlignmentCenter);
-    graphics.DrawString(kGlyphAiAgent, -1, &glyphFont,
-                        Gdiplus::RectF(static_cast<Gdiplus::REAL>(left), top, static_cast<Gdiplus::REAL>(size), static_cast<Gdiplus::REAL>(size)),
-                        &centered, &glyphBrush);
+    DrawIcon(graphics, Icon::AiAgent,
+             Gdiplus::RectF(static_cast<Gdiplus::REAL>(left), top, static_cast<Gdiplus::REAL>(size), static_cast<Gdiplus::REAL>(size)),
+             ToGdiplusColor(m_brand.color));
 }
 
 void ActivityOverlay::RefreshLayout() {

@@ -6,7 +6,6 @@
 #include "Dpi.h"
 #include "ErrorText.h"
 #include "Theme.h"
-#include "UiFont.h"
 #include "Localization.h"
 
 namespace simulator {
@@ -16,26 +15,25 @@ constexpr UINT_PTR kTooltipTimerId = 1;
 
 struct ButtonSpec {
     ToolbarCommand command;
-    const wchar_t* glyph;
-    GlyphFont font;
+    Icon icon;
     TextId tooltip;
     bool startsGroup;  // 與上一顆之間留較大的間距
 };
 
 // 順序即由上到下的排列
 constexpr ButtonSpec kButtonSpecs[] = {
-    {ToolbarCommand::Close, kGlyphClose, GlyphFont::Icons, TextId::TooltipClose, false},
-    {ToolbarCommand::Minimize, kGlyphMinimize, GlyphFont::Icons, TextId::TooltipMinimize, false},
-    {ToolbarCommand::Topmost, kGlyphTopmost, GlyphFont::Icons, TextId::TooltipTopmost, true},
-    {ToolbarCommand::Touch, kGlyphTouch, GlyphFont::Icons, TextId::TooltipTouch, true},
-    {ToolbarCommand::RotateClockwise, kGlyphRotateClockwise, GlyphFont::Symbols, TextId::TooltipRotateClockwise, true},
-    {ToolbarCommand::RotateCounterClockwise, kGlyphRotateCounterClockwise, GlyphFont::Symbols, TextId::TooltipRotateCounterClockwise, false},
-    {ToolbarCommand::Resolution, kGlyphResolution, GlyphFont::Icons, TextId::TooltipResolution, true},
-    {ToolbarCommand::Zoom, kGlyphZoom, GlyphFont::Icons, TextId::TooltipZoom, false},
-    {ToolbarCommand::Screenshot, kGlyphScreenshot, GlyphFont::Icons, TextId::TooltipScreenshot, true},
-    {ToolbarCommand::AiAgent, kGlyphAiAgent, GlyphFont::Icons, TextId::TooltipAiAgent, true},
-    {ToolbarCommand::PauseAi, kGlyphPauseAi, GlyphFont::Icons, TextId::TooltipPauseAi, false},
-    {ToolbarCommand::Settings, kGlyphSettings, GlyphFont::Icons, TextId::TooltipSettings, false},
+    {ToolbarCommand::Close, Icon::Close, TextId::TooltipClose, false},
+    {ToolbarCommand::Minimize, Icon::Minimize, TextId::TooltipMinimize, false},
+    {ToolbarCommand::Topmost, Icon::Topmost, TextId::TooltipTopmost, true},
+    {ToolbarCommand::Touch, Icon::Touch, TextId::TooltipTouch, true},
+    {ToolbarCommand::RotateClockwise, Icon::RotateClockwise, TextId::TooltipRotateClockwise, true},
+    {ToolbarCommand::RotateCounterClockwise, Icon::RotateCounterClockwise, TextId::TooltipRotateCounterClockwise, false},
+    {ToolbarCommand::Resolution, Icon::Resolution, TextId::TooltipResolution, true},
+    {ToolbarCommand::Zoom, Icon::Zoom, TextId::TooltipZoom, false},
+    {ToolbarCommand::Screenshot, Icon::Screenshot, TextId::TooltipScreenshot, true},
+    {ToolbarCommand::AiAgent, Icon::AiAgent, TextId::TooltipAiAgent, true},
+    {ToolbarCommand::PauseAi, Icon::PauseAi, TextId::TooltipPauseAi, false},
+    {ToolbarCommand::Settings, Icon::Settings, TextId::TooltipSettings, false},
 };
 static_assert(std::size(kButtonSpecs) == 12, "Toolbar::kButtonCount must match the button table");
 
@@ -69,12 +67,8 @@ ToolbarCommand CommandAt(std::size_t index) {
     return kButtonSpecs[index].command;
 }
 
-const wchar_t* GlyphOf(std::size_t index) {
-    return kButtonSpecs[index].glyph;
-}
-
-GlyphFont GlyphFontOf(std::size_t index) {
-    return kButtonSpecs[index].font;
+Icon IconOf(std::size_t index) {
+    return kButtonSpecs[index].icon;
 }
 
 bool Contains(const RECT& bounds, POINT position) {
@@ -82,14 +76,6 @@ bool Contains(const RECT& bounds, POINT position) {
 }
 
 }  // namespace
-
-Toolbar::~Toolbar() {
-    for (const HFONT font : m_fonts) {
-        if (font != nullptr) {
-            DeleteObject(font);
-        }
-    }
-}
 
 void Toolbar::Create(HWND owner) {
     m_owner = owner;
@@ -137,9 +123,6 @@ int Toolbar::PreferredHeight(UINT dpi) {
 }
 
 void Toolbar::Layout(const RECT& stripBounds, UINT dpi) {
-    if (dpi != m_dpi || m_fonts[0] == nullptr) {
-        RecreateGlyphFonts(dpi);
-    }
     m_dpi = dpi;
 
     const int buttonSize = ScaleDips(kToolbarButtonSizeDips, dpi);
@@ -147,18 +130,6 @@ void Toolbar::Layout(const RECT& stripBounds, UINT dpi) {
     WalkButtons(dpi, stripBounds.top, [&](std::size_t index, int top) {
         m_buttonBounds[index] = RECT{left, top, left + buttonSize, top + buttonSize};
     });
-}
-
-void Toolbar::RecreateGlyphFonts(UINT dpi) {
-    const wchar_t* const faces[] = {kIconFontFace, kSymbolFontFace};
-    static_assert(std::size(faces) == static_cast<std::size_t>(GlyphFont::Count));
-
-    for (std::size_t index = 0; index < m_fonts.size(); ++index) {
-        if (m_fonts[index] != nullptr) {
-            DeleteObject(m_fonts[index]);
-        }
-        m_fonts[index] = CreateFaceFont(faces[index], kGlyphFontHeightDips, dpi);
-    }
 }
 
 void Toolbar::Paint(HDC deviceContext) const {
@@ -183,12 +154,10 @@ void Toolbar::PaintButton(HDC deviceContext, std::size_t index) const {
         DeleteObject(background);
     }
 
-    const HGDIOBJ previousFont = SelectObject(deviceContext, m_fonts[static_cast<std::size_t>(GlyphFontOf(index))]);
-    SetBkMode(deviceContext, TRANSPARENT);
-    SetTextColor(deviceContext, kGlyphColor);
-    RECT textBounds = bounds;
-    DrawTextW(deviceContext, GlyphOf(index), -1, &textBounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-    SelectObject(deviceContext, previousFont);
+    const int iconSize = ScaleDips(kToolbarIconDips, m_dpi);
+    const int iconLeft = bounds.left + (bounds.right - bounds.left - iconSize) / 2;
+    const int iconTop = bounds.top + (bounds.bottom - bounds.top - iconSize) / 2;
+    DrawIcon(deviceContext, IconOf(index), RECT{iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize}, kGlyphColor);
 }
 
 std::optional<std::size_t> Toolbar::HitTest(POINT position) const {

@@ -28,7 +28,8 @@ inline constexpr int kToolbarButtonSizeDips = 40;
 inline constexpr int kToolbarButtonGapDips = 6;
 inline constexpr int kToolbarGroupGapDips = 14;
 inline constexpr int kToolbarButtonCornerDips = 6;
-inline constexpr int kGlyphFontHeightDips = 22;
+// 圖示畫在這個大小的正方形裡（內容約占三分之二），見 IconPainter
+inline constexpr int kToolbarIconDips = 24;
 
 inline constexpr int kTooltipPaddingXDips = 10;
 inline constexpr int kTooltipPaddingYDips = 6;
@@ -40,7 +41,7 @@ inline constexpr int kListPaddingYDips = 6;
 inline constexpr int kListInsetDips = 4;  // 項目反白與清單邊緣的間距
 inline constexpr int kListItemHeightDips = 32;
 inline constexpr int kListCheckColumnDips = 24;
-inline constexpr int kListCheckFontHeightDips = 16;
+inline constexpr int kListCheckIconDips = 20;
 inline constexpr int kListCornerDiameterDips = 12;
 
 inline constexpr int kDialogWidthDips = 440;
@@ -86,7 +87,7 @@ inline constexpr int kSettingsSectionGapDips = 24;
 inline constexpr int kSettingsTextGapDips = 4;
 inline constexpr int kSettingsActionGapDips = 16;
 inline constexpr int kSettingsCloseSizeDips = 32;
-inline constexpr int kSettingsCloseGlyphDips = 16;
+inline constexpr int kSettingsCloseIconDips = 20;
 inline constexpr int kSettingsScrollStepDips = 48;
 inline constexpr int kSettingsScrollbarWidthDips = 4;
 inline constexpr int kSettingsMaxHeightPercent = 85;
@@ -95,22 +96,6 @@ inline constexpr int kSettingsMaxHeightPercent = 85;
 inline constexpr int kStatusFontScalePercent = 170;
 inline constexpr int kDialogHeadingScalePercent = 135;
 
-// Windows 11 內建的單色線條圖示字型；符號字型只用於它沒有的旋轉箭頭（沒有逆時針版）
-inline constexpr wchar_t kIconFontFace[] = L"Segoe Fluent Icons";
-inline constexpr wchar_t kSymbolFontFace[] = L"Segoe UI Symbol";
-inline constexpr wchar_t kGlyphClose[] = L"\uE711";
-inline constexpr wchar_t kGlyphMinimize[] = L"\uE738";
-inline constexpr wchar_t kGlyphTopmost[] = L"\uE718";
-inline constexpr wchar_t kGlyphTouch[] = L"\uE815";
-inline constexpr wchar_t kGlyphRotateClockwise[] = L"\u21BB";
-inline constexpr wchar_t kGlyphRotateCounterClockwise[] = L"\u21BA";
-inline constexpr wchar_t kGlyphResolution[] = L"\uE9A6";
-inline constexpr wchar_t kGlyphScreenshot[] = L"\uE722";
-inline constexpr wchar_t kGlyphZoom[] = L"\uE8A3";
-inline constexpr wchar_t kGlyphAiAgent[] = L"\uE99A";
-inline constexpr wchar_t kGlyphPauseAi[] = L"\uE769";
-inline constexpr wchar_t kGlyphSettings[] = L"\uE713";
-inline constexpr wchar_t kGlyphCheck[] = L"\uE73E";
 
 inline constexpr COLORREF kBezelColor = RGB(14, 14, 14);
 inline constexpr COLORREF kBezelBorderColor = RGB(72, 72, 72);

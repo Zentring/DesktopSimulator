@@ -54,7 +54,6 @@ private:
 
     HWND m_window = nullptr;
     HFONT m_textFont = nullptr;
-    HFONT m_checkFont = nullptr;
     UINT m_dpi = USER_DEFAULT_SCREEN_DPI;
     std::vector<ListItem> m_items;
     std::optional<std::size_t> m_highlighted;

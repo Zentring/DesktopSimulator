@@ -118,7 +118,6 @@ private:
     HWND m_owner = nullptr;
     HFONT m_headingFont = nullptr;
     HFONT m_bodyFont = nullptr;
-    HFONT m_iconFont = nullptr;
     UINT m_dpi = USER_DEFAULT_SCREEN_DPI;
     std::wstring m_title;
     SettingsContentProvider m_provider;

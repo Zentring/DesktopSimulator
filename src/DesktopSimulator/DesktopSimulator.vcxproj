@@ -124,6 +124,7 @@
     <ClCompile Include="ClientBrand.cpp" />
     <ClCompile Include="Relaunch.cpp" />
     <ClCompile Include="AgentBrake.cpp" />
+    <ClCompile Include="IconPainter.cpp" />
     <ClCompile Include="ReloginOffer.cpp" />
     <ClCompile Include="ToolbarWindow.cpp" />
     <ClCompile Include="TooltipWindow.cpp" />
@@ -151,6 +152,7 @@
     <ClInclude Include="ClientBrand.h" />
     <ClInclude Include="Relaunch.h" />
     <ClInclude Include="AgentBrake.h" />
+    <ClInclude Include="IconPainter.h" />
     <ClInclude Include="ReloginOffer.h" />
     <ClInclude Include="ToolbarWindow.h" />
     <ClInclude Include="TooltipWindow.h" />

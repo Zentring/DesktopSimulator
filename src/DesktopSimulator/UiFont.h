@@ -8,17 +8,6 @@
 
 namespace simulator {
 
-// 指定字型名稱與以 DIP 計的字高，依 DPI 縮放。建立失敗時回傳空值並留下記錄
-inline HFONT CreateFaceFont(const wchar_t* faceName, int heightDips, UINT dpi) {
-    const HFONT font = CreateFontW(-ScaleDips(heightDips, dpi), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
-                                   DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-                                   DEFAULT_PITCH | FF_DONTCARE, faceName);
-    if (font == nullptr) {
-        TraceFailure(L"CreateFont", LastErrorAsHResult());
-    }
-    return font;
-}
-
 // 系統的訊息字型（提示、清單、內文等一般文字），依 DPI 取得；scalePercent 放大、weight 不為 0 時改粗細
 inline HFONT CreateMessageFont(UINT dpi, int scalePercent = 100, LONG weight = 0) {
     NONCLIENTMETRICSW metrics{};

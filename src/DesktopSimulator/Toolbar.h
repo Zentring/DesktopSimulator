@@ -5,16 +5,10 @@
 #include <array>
 #include <optional>
 
+#include "IconPainter.h"
 #include "TooltipWindow.h"
 
 namespace simulator {
-
-// 圖示所屬的字型
-enum class GlyphFont {
-    Icons,
-    Symbols,
-    Count,
-};
 
 enum class ToolbarCommand {
     Close,
@@ -35,8 +29,6 @@ enum class ToolbarCommand {
 class Toolbar {
 public:
     Toolbar() = default;
-    ~Toolbar();
-
     Toolbar(const Toolbar&) = delete;
     Toolbar& operator=(const Toolbar&) = delete;
 
@@ -67,14 +59,12 @@ private:
 
     std::optional<std::size_t> HitTest(POINT position) const;
     void PaintButton(HDC deviceContext, std::size_t index) const;
-    void RecreateGlyphFonts(UINT dpi);
     void RestartTooltipTimer();
     void CancelTooltip();
     void Invalidate(std::size_t index) const;
 
     HWND m_owner = nullptr;
     TooltipWindow m_tooltip;
-    std::array<HFONT, static_cast<std::size_t>(GlyphFont::Count)> m_fonts{};
     UINT m_dpi = USER_DEFAULT_SCREEN_DPI;
     std::array<RECT, kButtonCount> m_buttonBounds{};
     std::array<bool, kButtonCount> m_toggled{};

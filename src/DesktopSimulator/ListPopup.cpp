@@ -10,6 +10,7 @@
 #include "ErrorText.h"
 #include "RoundedRegion.h"
 #include "Theme.h"
+#include "IconPainter.h"
 #include "UiFont.h"
 #include "WorkArea.h"
 
@@ -27,7 +28,7 @@ bool Contains(const RECT& bounds, POINT position) {
 }  // namespace
 
 ListPopup::~ListPopup() {
-    for (const HFONT font : {m_textFont, m_checkFont}) {
+    for (const HFONT font : {m_textFont}) {
         if (font != nullptr) {
             DeleteObject(font);
         }
@@ -59,13 +60,12 @@ bool ListPopup::RegisterWindowClass(HINSTANCE instance) {
 }
 
 void ListPopup::RecreateFonts(UINT dpi) {
-    for (HFONT* font : {&m_textFont, &m_checkFont}) {
+    for (HFONT* font : {&m_textFont}) {
         if (*font != nullptr) {
             DeleteObject(*font);
         }
     }
     m_textFont = CreateMessageFont(dpi);
-    m_checkFont = CreateFaceFont(kIconFontFace, kListCheckFontHeightDips, dpi);
 }
 
 SIZE ListPopup::MeasureContent() const {
@@ -279,9 +279,10 @@ void ListPopup::OnPaint() {
             const int textInset = ScaleDips(kListPaddingXDips - kListInsetDips, m_dpi);
             RECT checkBounds{bounds.left + textInset, bounds.top, bounds.left + textInset + checkColumn, bounds.bottom};
             if (m_items[index].checked) {
-                const HGDIOBJ fontBefore = SelectObject(deviceContext, m_checkFont);
-                DrawTextW(deviceContext, kGlyphCheck, -1, &checkBounds, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-                SelectObject(deviceContext, fontBefore);
+                const int iconSize = ScaleDips(kListCheckIconDips, m_dpi);
+                const int iconTop = checkBounds.top + (checkBounds.bottom - checkBounds.top - iconSize) / 2;
+                DrawIcon(deviceContext, Icon::Check,
+                         RECT{checkBounds.left, iconTop, checkBounds.left + iconSize, iconTop + iconSize}, kGlyphColor);
             }
 
             RECT textBounds{checkBounds.right, bounds.top, bounds.right, bounds.bottom};

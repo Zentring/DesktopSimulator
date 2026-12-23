@@ -11,6 +11,7 @@
 #include "ErrorText.h"
 #include "RoundedRegion.h"
 #include "Theme.h"
+#include "IconPainter.h"
 #include "UiFont.h"
 #include "WorkArea.h"
 
@@ -27,7 +28,7 @@ constexpr int kPageScrollPercent = 90;
 
 SettingsWindow::~SettingsWindow() {
     Close();
-    for (const HFONT font : {m_headingFont, m_bodyFont, m_iconFont}) {
+    for (const HFONT font : {m_headingFont, m_bodyFont}) {
         if (font != nullptr) {
             DeleteObject(font);
         }
@@ -91,14 +92,13 @@ void SettingsWindow::RefreshIfOpen() {
 }
 
 void SettingsWindow::RecreateFonts() {
-    for (HFONT* font : {&m_headingFont, &m_bodyFont, &m_iconFont}) {
+    for (HFONT* font : {&m_headingFont, &m_bodyFont}) {
         if (*font != nullptr) {
             DeleteObject(*font);
         }
     }
     m_headingFont = CreateHeadingFont(m_dpi);
     m_bodyFont = CreateMessageFont(m_dpi);
-    m_iconFont = CreateFaceFont(kIconFontFace, kSettingsCloseGlyphDips, m_dpi);
 }
 
 int SettingsWindow::MeasureTextHeight(HFONT font, const std::wstring& text, int width) const {
@@ -510,11 +510,10 @@ void SettingsWindow::PaintCloseButton(HDC deviceContext) const {
         FillRoundedRectangle(deviceContext, bounds, ScaleDips(kDialogButtonCornerDips, m_dpi),
                              m_pressed.close ? kButtonPressedColor : kButtonHoverColor);
     }
-    const HGDIOBJ previousFont = SelectObject(deviceContext, m_iconFont);
-    SetTextColor(deviceContext, kGlyphColor);
-    RECT glyphBounds = bounds;
-    DrawTextW(deviceContext, kGlyphClose, -1, &glyphBounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
-    SelectObject(deviceContext, previousFont);
+    const int iconSize = ScaleDips(kSettingsCloseIconDips, m_dpi);
+    const int iconLeft = bounds.left + (bounds.right - bounds.left - iconSize) / 2;
+    const int iconTop = bounds.top + (bounds.bottom - bounds.top - iconSize) / 2;
+    DrawIcon(deviceContext, Icon::Close, RECT{iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize}, kGlyphColor);
 }
 
 void SettingsWindow::PaintScrollbar(HDC deviceContext) const {
