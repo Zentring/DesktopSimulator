@@ -132,7 +132,7 @@ Never log out of the Child Session unless I ask.
 - Windows 8.1 or later, Home included; developed on Windows 11 and also tested on Windows 8.1 and 10. On Home, the Remote Desktop settings page reports it as unsupported, but Child Sessions still work
 - Remote Desktop connections not disabled (registry value `fDenyTSConnections` is 0, the default). Tools such as RDP Wrapper are not needed
 - **Child Sessions** enabled. The app checks the first two items at startup and explains in the window what is missing
-- A session signed in with an account password. Whether PIN sign-in works is still being verified; see "Limits of the original and improvements here" in [Feature spec](docs/features.md) (Traditional Chinese)
+- A session signed in with an account password.
 
 <details>
 <summary>Check and enable Child Sessions</summary>
@@ -169,14 +169,12 @@ The output is `bin\x64\Release\DesktopSimulator.exe`. The CRT and ATL are static
 
 ## Known limits
 
-- **No two-finger gestures** (pinch, rotate). The injector and the RDP input window both receive two contacts, but the remote side receives only one; the cause is inside `mstscax`. The investigation and possible directions are in [Feature spec](docs/features.md), section "Two-finger (pinch, rotate): shelved" (Traditional Chinese).
 - **Screenshots capture the displayed pixels.** When the window is scaled down, the image is scaled back up to the session resolution, so detail lost in the downscale does not return.
 - The session's keyboard layout is not synced with the local setting.
-- Network and location simulation are not implemented.
 
 ## Documentation
 
-[docs/features.md](docs/features.md) (Traditional Chinese) covers the comparison with the original's features, findings from reverse engineering and testing (each marked as documented, tested or inferred), the touch injection trade-offs, and the roadmap.
+[docs/features.md](docs/features.md) (Traditional Chinese) covers the comparison with the original's features, findings from reverse engineering and testing (each marked as documented, tested or inferred), and the touch injection trade-offs.
 
 ## License
 

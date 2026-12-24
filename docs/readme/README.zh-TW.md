@@ -132,7 +132,7 @@ Never log out of the Child Session unless I ask.
 - Windows 8.1 以上（含家用版；在 Windows 11 上開發，並在 Windows 8.1、10 上測試。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
 - 遠端桌面連線未被停用（登錄 `fDenyTSConnections` 為 0，預設即是）。不需要 RDP Wrapper 一類的修改工具
 - 已啟用 **Child Session**。啟動時會檢查前兩項，沒滿足會在視窗內說明
-- 以帳號密碼登入的工作階段。以 PIN 登入時是否可行尚在驗證，細節見 [功能規格](../features.md) 的「原版的限制與本專案的改進」
+- 以帳號密碼登入的工作階段。
 
 <details>
 <summary>檢查與啟用 Child Session</summary>
@@ -169,14 +169,12 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 
 ## 已知限制
 
-- **不支援雙指手勢**（捏合、旋轉）。注入端與 RDP 輸入視窗都已確認收得到兩指，但遠端只收到一指，原因在 `mstscax` 內部。調查過程與可行方向記錄在 [功能規格](../features.md) 的「雙指（捏合、旋轉）：擱置」。
 - **截圖是目前顯示的像素**，視窗縮小顯示時會放大回工作階段解析度，細節已在縮小時丟失。
 - 遠端的鍵盤配置不會同步本機設定。
-- 模擬網路與模擬定位尚未實作。
 
 ## 文件
 
-[docs/features.md](../features.md) 收錄原版功能對照、逆向與實測的發現（標有文件、實測、推測三種來源）、觸控注入的設計取捨，以及路線圖。
+[docs/features.md](../features.md) 收錄原版功能對照、逆向與實測的發現（標有文件、實測、推測三種來源），以及觸控注入的設計取捨。
 
 ## 授權
 

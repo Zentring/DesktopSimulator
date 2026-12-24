@@ -132,7 +132,7 @@ Never log out of the Child Session unless I ask.
 - Windows 8.1 o posterior, incluida la edición Home; desarrollado en Windows 11 y probado también en Windows 8.1 y 10. En Home, la página de configuración de Escritorio remoto indica que no es compatible, pero las Child Sessions funcionan igualmente
 - Conexiones de Escritorio remoto no deshabilitadas (el valor de registro `fDenyTSConnections` es 0, el valor predeterminado). No se necesitan herramientas como RDP Wrapper
 - **Child Sessions** habilitadas. La aplicación comprueba los dos primeros puntos al iniciar e indica en la ventana qué falta
-- Una sesión iniciada con contraseña de cuenta. Aún se verifica si el inicio de sesión con PIN funciona; consulte «原版的限制與本專案的改進» (límites del original y mejoras aquí) en la [especificación de funciones](../features.md) (en chino tradicional)
+- Una sesión iniciada con contraseña de cuenta.
 
 <details>
 <summary>Comprobar y habilitar las Child Sessions</summary>
@@ -169,14 +169,12 @@ El resultado es `bin\x64\Release\DesktopSimulator.exe`. El CRT y ATL se enlazan 
 
 ## Limitaciones conocidas
 
-- **Sin gestos de dos dedos** (pellizcar, rotar). El inyector y la ventana de entrada RDP reciben ambos dos contactos, pero el lado remoto recibe solo uno; la causa está dentro de `mstscax`. La investigación y las posibles vías de solución están en la [especificación de funciones](../features.md), sección «雙指（捏合、旋轉）：擱置» (dos dedos (pellizcar, rotar): aplazado) (en chino tradicional).
 - **Las capturas de pantalla toman los píxeles mostrados.** Cuando la ventana se reduce, la imagen se amplía de nuevo a la resolución de la sesión, por lo que el detalle perdido en la reducción no se recupera.
 - La distribución del teclado de la sesión no se sincroniza con la configuración local.
-- La simulación de red y de ubicación no está implementada.
 
 ## Documentación
 
-[docs/features.md](../features.md) (en chino tradicional) cubre la comparación con las funciones del original, los hallazgos de la ingeniería inversa y las pruebas (cada uno marcado como documentado, probado o inferido), las contrapartidas de la inyección táctil y la hoja de ruta.
+[docs/features.md](../features.md) (en chino tradicional) cubre la comparación con las funciones del original, los hallazgos de la ingeniería inversa y las pruebas (cada uno marcado como documentado, probado o inferido) y las contrapartidas de la inyección táctil.
 
 ## Licencia
 

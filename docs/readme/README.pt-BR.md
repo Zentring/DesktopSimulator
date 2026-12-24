@@ -132,7 +132,7 @@ Never log out of the Child Session unless I ask.
 - Windows 8.1 ou posterior, incluindo a edição Home; desenvolvido no Windows 11 e também testado no Windows 8.1 e 10. No Home, a página de configurações da Área de Trabalho Remota indica que não há suporte, mas as Child Sessions continuam funcionando
 - Conexões da Área de Trabalho Remota não desabilitadas (o valor de registro `fDenyTSConnections` é 0, o padrão). Ferramentas como o RDP Wrapper não são necessárias
 - **Child Sessions** habilitadas. O aplicativo verifica os dois primeiros itens na inicialização e explica na janela o que está faltando
-- Uma sessão iniciada com a senha da conta. Ainda se verifica se o login por PIN funciona; consulte "原版的限制與本專案的改進" (limites do original e melhorias aqui) na [Especificação de recursos](../features.md) (em chinês tradicional)
+- Uma sessão iniciada com a senha da conta.
 
 <details>
 <summary>Verificar e habilitar as Child Sessions</summary>
@@ -169,14 +169,12 @@ A saída é `bin\x64\Release\DesktopSimulator.exe`. O CRT e o ATL são vinculado
 
 ## Limitações conhecidas
 
-- **Sem gestos com dois dedos** (pinça, rotação). O injetor e a janela de entrada RDP recebem dois pontos de contato, mas o lado remoto recebe apenas um; a causa está dentro do `mstscax`. A investigação e as possíveis direções estão na [Especificação de recursos](../features.md), seção "雙指（捏合、旋轉）：擱置" (dois dedos (pinça, rotação): adiado) (em chinês tradicional).
 - **As capturas de tela registram os pixels exibidos.** Quando a janela está reduzida, a imagem é ampliada de volta à resolução da sessão, de modo que os detalhes perdidos na redução não são recuperados.
 - O layout de teclado da sessão não é sincronizado com a configuração local.
-- Simulação de rede e de localização não implementada.
 
 ## Documentação
 
-[docs/features.md](../features.md) (em chinês tradicional) cobre a comparação com os recursos do original, as descobertas da engenharia reversa e dos testes (cada uma marcada como documentada, testada ou inferida), os compromissos da injeção de toque e o roteiro.
+[docs/features.md](../features.md) (em chinês tradicional) cobre a comparação com os recursos do original, as descobertas da engenharia reversa e dos testes (cada uma marcada como documentada, testada ou inferida) e os compromissos da injeção de toque.
 
 ## Licença
 

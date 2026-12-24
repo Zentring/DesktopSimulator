@@ -132,7 +132,7 @@ Never log out of the Child Session unless I ask.
 - Windows 8.1 以上，包含家庭版；在 Windows 11 上开发，并在 Windows 8.1、10 上测试。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
 - 未禁用远程桌面连接（注册表值 `fDenyTSConnections` 为 0，即默认值）。不需要 RDP Wrapper 之类的工具
 - 已启用 **Child Sessions**。应用在启动时检查前两项，并在窗口中说明缺少的项目
-- 以账户密码登录的会话。PIN 登录是否可行仍在验证中；参见 [功能规格](../features.md)（繁体中文）的“原版的限制與本專案的改進”
+- 以账户密码登录的会话。
 
 <details>
 <summary>检查并启用 Child Sessions</summary>
@@ -169,14 +169,12 @@ msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64
 
 ## 已知限制
 
-- **不支持双指手势**（缩放、旋转）。注入端与 RDP 输入窗口都收到两个接触点，但远程端只收到一个；原因在 `mstscax` 内部。调查过程与可能的方向见 [功能规格](../features.md) 的“雙指（捏合、旋轉）：擱置”一节（繁体中文）。
 - **截图捕获的是显示出来的像素。** 窗口缩小时，图像会放大回会话分辨率，因此缩小时丢失的细节不会恢复。
 - 会话的键盘布局不与本机设置同步。
-- 未实现网络与位置模拟。
 
 ## 文档
 
-[docs/features.md](../features.md)（繁体中文）涵盖与原版功能的对照、逆向工程与测试的发现（各标注为文档记载、实测或推断）、触控注入的取舍，以及路线图。
+[docs/features.md](../features.md)（繁体中文）涵盖与原版功能的对照、逆向工程与测试的发现（各标注为文档记载、实测或推断），以及触控注入的取舍。
 
 ## 许可
 

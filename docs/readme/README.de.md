@@ -132,7 +132,7 @@ Never log out of the Child Session unless I ask.
 - Windows 8.1 oder neuer, einschließlich Home; entwickelt unter Windows 11 und zusätzlich unter Windows 8.1 und 10 getestet. Unter Home meldet die Einstellungsseite für Remotedesktop die Funktion als nicht unterstützt, Child Sessions funktionieren dennoch
 - Remotedesktopverbindungen nicht deaktiviert (Registrierungswert `fDenyTSConnections` ist 0, der Standardwert). Werkzeuge wie RDP Wrapper sind nicht nötig
 - **Child Sessions** aktiviert. Die App prüft die ersten beiden Punkte beim Start und erklärt im Fenster, was fehlt
-- Eine Sitzung, die mit dem Kontopasswort angemeldet ist. Ob die Anmeldung per PIN funktioniert, wird noch geprüft; siehe „原版的限制與本專案的改進" (Grenzen des Originals und Verbesserungen hier) in der [Funktionsspezifikation](../features.md) (auf Traditionellem Chinesisch)
+- Eine Sitzung, die mit dem Kontopasswort angemeldet ist.
 
 <details>
 <summary>Child Sessions prüfen und aktivieren</summary>
@@ -169,14 +169,12 @@ Die Ausgabe ist `bin\x64\Release\DesktopSimulator.exe`. CRT und ATL sind statisc
 
 ## Bekannte Einschränkungen
 
-- **Keine Zwei-Finger-Gesten** (Zoomen, Drehen). Der Injektor und das RDP-Eingabefenster erhalten beide zwei Kontakte, die Gegenseite empfängt jedoch nur einen; die Ursache liegt in `mstscax`. Die Untersuchung und mögliche Ansätze stehen in der [Funktionsspezifikation](../features.md), Abschnitt „雙指（捏合、旋轉）：擱置" (Zwei Finger (Pinch, Drehen): zurückgestellt) (auf Traditionellem Chinesisch).
 - **Screenshots erfassen die angezeigten Pixel.** Wird das Fenster verkleinert dargestellt, wird das Bild auf die Sitzungsauflösung hochskaliert; beim Verkleinern verlorene Details kehren nicht zurück.
 - Das Tastaturlayout der Sitzung wird nicht mit der lokalen Einstellung synchronisiert.
-- Netzwerk- und Standortsimulation sind nicht implementiert.
 
 ## Dokumentation
 
-[docs/features.md](../features.md) (auf Traditionellem Chinesisch) behandelt den Vergleich mit den Funktionen des Originals, Erkenntnisse aus Reverse Engineering und Tests (jeweils als dokumentiert, getestet oder abgeleitet gekennzeichnet), die Abwägungen bei der Touch-Injektion und die Roadmap.
+[docs/features.md](../features.md) (auf Traditionellem Chinesisch) behandelt den Vergleich mit den Funktionen des Originals, Erkenntnisse aus Reverse Engineering und Tests (jeweils als dokumentiert, getestet oder abgeleitet gekennzeichnet) und die Abwägungen bei der Touch-Injektion.
 
 ## Lizenz
 
