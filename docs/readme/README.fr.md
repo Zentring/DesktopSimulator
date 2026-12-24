@@ -67,17 +67,17 @@ Au lancement, l'application se connecte automatiquement et ne demande normalemen
 
 | Bouton | Action |
 |---|---|
-| ✕ / − | Fermer, réduire |
-| 📌 | Toujours au premier plan |
-| ☝ | Toucher à un doigt activé/désactivé |
-| 🤏 | Pincer pour zoomer activé/désactivé |
-| 🔄 | Rotation à deux doigts activée/désactivée |
-| ↻ / ↺ | Rotation horaire, antihoraire |
-| ⛶ | Choisir la résolution |
-| 🔍 | Zoom de la fenêtre : ajuster à l’écran, 100 %, 75 %, 50 % |
-| 📷 | Capture d'écran vers le bureau |
-| 🤖 | Paramètres du contrôle par IA |
-| ⏸ | Suspendre ou reprendre le contrôle par IA |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | Fermer, réduire |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | Toujours au premier plan |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | Toucher à un doigt activé/désactivé |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | Pincer pour zoomer activé/désactivé |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | Rotation à deux doigts activée/désactivée |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | Rotation horaire, antihoraire |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | Choisir la résolution |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | Zoom de la fenêtre : ajuster à l’écran, 100 %, 75 %, 50 % |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | Capture d'écran vers le bureau |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | Paramètres du contrôle par IA |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | Suspendre ou reprendre le contrôle par IA |
 
 - La touche Windows et `Alt+Tab` vont directement dans la session lorsque la fenêtre RDP a le focus.
 - **Langue** : suit l'ordre des langues d'affichage de Windows et prend la première prise en charge, sinon l'anglais. `--lang=<balise>` l'impose : `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## Prérequis
 
-- Windows 8.1 ou ultérieur, édition Famille comprise ; développé sous Windows 11 et également testé sous Windows 8.1. Sur l'édition Famille, la page de paramètres Bureau à distance indique que la fonction n'est pas prise en charge, mais les Child Sessions fonctionnent quand même
+- Windows 8.1 ou ultérieur, édition Famille comprise ; développé sous Windows 11 et également testé sous Windows 8.1 et 10. Sur l'édition Famille, la page de paramètres Bureau à distance indique que la fonction n'est pas prise en charge, mais les Child Sessions fonctionnent quand même
 - Connexions Bureau à distance non désactivées (la valeur de registre `fDenyTSConnections` vaut 0, valeur par défaut). Des outils tels que RDP Wrapper ne sont pas nécessaires
 - **Child Sessions** activées. L'application vérifie les deux premiers points au démarrage et indique dans la fenêtre ce qui manque
 - Une session ouverte avec un mot de passe de compte. Le fonctionnement de la connexion par code PIN reste à vérifier ; voir « 原版的限制與本專案的改進 » (Limites de l'original et améliorations apportées ici) dans la [Spécification des fonctionnalités](../features.md) (en chinois traditionnel)

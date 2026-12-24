@@ -67,17 +67,17 @@ Beim Start verbindet sich die App automatisch und fragt normalerweise nichts ab.
 
 | Schaltfläche | Aktion |
 |---|---|
-| ✕ / − | Schließen, minimieren |
-| 📌 | Immer im Vordergrund |
-| ☝ | Ein-Finger-Touch ein/aus |
-| 🤏 | Zoom mit zwei Fingern ein/aus |
-| 🔄 | Drehen mit zwei Fingern ein/aus |
-| ↻ / ↺ | Im Uhrzeigersinn, gegen den Uhrzeigersinn drehen |
-| ⛶ | Auflösung wählen |
-| 🔍 | Fensterzoom: An Bildschirm anpassen, 100 %, 75 %, 50 % |
-| 📷 | Screenshot auf den Desktop |
-| 🤖 | Einstellungen der KI-Steuerung |
-| ⏸ | KI-Steuerung pausieren oder fortsetzen |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | Schließen, minimieren |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | Immer im Vordergrund |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | Ein-Finger-Touch ein/aus |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | Zoom mit zwei Fingern ein/aus |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | Drehen mit zwei Fingern ein/aus |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | Im Uhrzeigersinn, gegen den Uhrzeigersinn drehen |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | Auflösung wählen |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | Fensterzoom: An Bildschirm anpassen, 100 %, 75 %, 50 % |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | Screenshot auf den Desktop |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | Einstellungen der KI-Steuerung |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | KI-Steuerung pausieren oder fortsetzen |
 
 - Die Windows-Taste und `Alt+Tab` gehen direkt in die Sitzung, solange das RDP-Fenster den Fokus hat.
 - **Sprache**: folgt der Reihenfolge der Windows-Anzeigesprachen und nimmt die erste unterstützte, sonst Englisch. Mit `--lang=<Tag>` lässt sie sich erzwingen: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## Voraussetzungen
 
-- Windows 8.1 oder neuer, einschließlich Home; entwickelt unter Windows 11 und zusätzlich unter Windows 8.1 getestet. Unter Home meldet die Einstellungsseite für Remotedesktop die Funktion als nicht unterstützt, Child Sessions funktionieren dennoch
+- Windows 8.1 oder neuer, einschließlich Home; entwickelt unter Windows 11 und zusätzlich unter Windows 8.1 und 10 getestet. Unter Home meldet die Einstellungsseite für Remotedesktop die Funktion als nicht unterstützt, Child Sessions funktionieren dennoch
 - Remotedesktopverbindungen nicht deaktiviert (Registrierungswert `fDenyTSConnections` ist 0, der Standardwert). Werkzeuge wie RDP Wrapper sind nicht nötig
 - **Child Sessions** aktiviert. Die App prüft die ersten beiden Punkte beim Start und erklärt im Fenster, was fehlt
 - Eine Sitzung, die mit dem Kontopasswort angemeldet ist. Ob die Anmeldung per PIN funktioniert, wird noch geprüft; siehe „原版的限制與本專案的改進" (Grenzen des Originals und Verbesserungen hier) in der [Funktionsspezifikation](../features.md) (auf Traditionellem Chinesisch)

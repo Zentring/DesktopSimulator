@@ -67,17 +67,17 @@ On launch the app connects automatically and normally asks for nothing. Only whe
 
 | Button | Action |
 |---|---|
-| ✕ / − | Close, minimize |
-| 📌 | Always on top |
-| ☝ | Single-finger touch on/off |
-| 🤏 | Pinch to zoom on/off |
-| 🔄 | Two-finger rotate on/off |
-| ↻ / ↺ | Rotate clockwise, counter-clockwise |
-| ⛶ | Choose resolution |
-| 🔍 | Zoom the window: fit to screen, 100%, 75%, 50% |
-| 📷 | Screenshot to the desktop |
-| 🤖 | AI control settings |
-| ⏸ | Pause or resume AI control |
+| <img src="docs/images/icons/close.png" width="24" alt="close"> <img src="docs/images/icons/minimize.png" width="24" alt="minimize"> | Close, minimize |
+| <img src="docs/images/icons/topmost.png" width="24" alt="topmost"> | Always on top |
+| <img src="docs/images/icons/touch.png" width="24" alt="touch"> | Single-finger touch on/off |
+| <img src="docs/images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | Pinch to zoom on/off |
+| <img src="docs/images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | Two-finger rotate on/off |
+| <img src="docs/images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="docs/images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | Rotate clockwise, counter-clockwise |
+| <img src="docs/images/icons/resolution.png" width="24" alt="resolution"> | Choose resolution |
+| <img src="docs/images/icons/zoom.png" width="24" alt="zoom"> | Zoom the window: fit to screen, 100%, 75%, 50% |
+| <img src="docs/images/icons/screenshot.png" width="24" alt="screenshot"> | Screenshot to the desktop |
+| <img src="docs/images/icons/ai-agent.png" width="24" alt="ai-agent"> | AI control settings |
+| <img src="docs/images/icons/pause-ai.png" width="24" alt="pause-ai"> | Pause or resume AI control |
 
 - The Windows key and `Alt+Tab` go straight into the session while the RDP window has focus.
 - **Language** follows the preferred display languages in Windows settings, in order, and falls back to English. `--lang=<tag>` overrides it: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requirements
 
-- Windows 8.1 or later, Home included; developed on Windows 11 and also tested on Windows 8.1. On Home, the Remote Desktop settings page reports it as unsupported, but Child Sessions still work
+- Windows 8.1 or later, Home included; developed on Windows 11 and also tested on Windows 8.1 and 10. On Home, the Remote Desktop settings page reports it as unsupported, but Child Sessions still work
 - Remote Desktop connections not disabled (registry value `fDenyTSConnections` is 0, the default). Tools such as RDP Wrapper are not needed
 - **Child Sessions** enabled. The app checks the first two items at startup and explains in the window what is missing
 - A session signed in with an account password. Whether PIN sign-in works is still being verified; see "Limits of the original and improvements here" in [Feature spec](docs/features.md) (Traditional Chinese)

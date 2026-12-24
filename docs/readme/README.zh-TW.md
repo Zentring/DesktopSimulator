@@ -67,17 +67,17 @@ flowchart LR
 
 | 按鈕 | 功能 |
 |---|---|
-| ✕ ／ − | 關閉、最小化 |
-| 📌 | 置頂 |
-| ☝ | 單指觸控開關 |
-| 🤏 | 捏合縮放開關 |
-| 🔄 | 雙指旋轉開關 |
-| ↻ ／ ↺ | 順時針、逆時針旋轉 |
-| ⛶ | 選擇解析度 |
-| 🔍 | 視窗縮放：符合螢幕、100%、75%、50% |
-| 📷 | 截圖到桌面 |
-| 🤖 | AI 操控設定 |
-| ⏸ | 暫停或恢復 AI 操控 |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | 關閉、最小化 |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | 置頂 |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | 單指觸控開關 |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | 捏合縮放開關 |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | 雙指旋轉開關 |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | 順時針、逆時針旋轉 |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | 選擇解析度 |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | 視窗縮放：符合螢幕、100%、75%、50% |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | 截圖到桌面 |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | AI 操控設定 |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | 暫停或恢復 AI 操控 |
 
 - Win 鍵與 Alt＋Tab 在 RDP 視窗有焦點時直接送進遠端。
 - **語言**依 Windows 設定的顯示語言順序，取第一個有支援的，都沒有則用英文。命令列加 `--lang=<標籤>` 可強制指定：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`。
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## 需求
 
-- Windows 8.1 以上（含家用版；在 Windows 11 上開發，並在 Windows 8.1 上測試。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
+- Windows 8.1 以上（含家用版；在 Windows 11 上開發，並在 Windows 8.1、10 上測試。家用版的「遠端桌面」設定頁雖顯示不支援，Child Session 仍可使用）
 - 遠端桌面連線未被停用（登錄 `fDenyTSConnections` 為 0，預設即是）。不需要 RDP Wrapper 一類的修改工具
 - 已啟用 **Child Session**。啟動時會檢查前兩項，沒滿足會在視窗內說明
 - 以帳號密碼登入的工作階段。以 PIN 登入時是否可行尚在驗證，細節見 [功能規格](../features.md) 的「原版的限制與本專案的改進」

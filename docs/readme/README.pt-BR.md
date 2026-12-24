@@ -67,17 +67,17 @@ Ao iniciar, o aplicativo se conecta automaticamente e normalmente não pede nada
 
 | Botão | Ação |
 |---|---|
-| ✕ / − | Fechar, minimizar |
-| 📌 | Sempre no topo |
-| ☝ | Toque com um dedo ligado/desligado |
-| 🤏 | Pinçar para zoom ligado/desligado |
-| 🔄 | Girar com dois dedos ligado/desligado |
-| ↻ / ↺ | Girar no sentido horário, anti-horário |
-| ⛶ | Escolher a resolução |
-| 🔍 | Zoom da janela: ajustar à tela, 100%, 75%, 50% |
-| 📷 | Captura de tela para a área de trabalho |
-| 🤖 | Configurações do controle por IA |
-| ⏸ | Pausar ou retomar o controle por IA |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | Fechar, minimizar |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | Sempre no topo |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | Toque com um dedo ligado/desligado |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | Pinçar para zoom ligado/desligado |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | Girar com dois dedos ligado/desligado |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | Girar no sentido horário, anti-horário |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | Escolher a resolução |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | Zoom da janela: ajustar à tela, 100%, 75%, 50% |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | Captura de tela para a área de trabalho |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | Configurações do controle por IA |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | Pausar ou retomar o controle por IA |
 
 - A tecla Windows e `Alt+Tab` vão diretamente para a sessão enquanto a janela RDP tem o foco.
 - **Idioma**: segue a ordem dos idiomas de exibição do Windows e usa o primeiro compatível; se nenhum for, inglês. `--lang=<tag>` força um idioma: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## Requisitos
 
-- Windows 8.1 ou posterior, incluindo a edição Home; desenvolvido no Windows 11 e também testado no Windows 8.1. No Home, a página de configurações da Área de Trabalho Remota indica que não há suporte, mas as Child Sessions continuam funcionando
+- Windows 8.1 ou posterior, incluindo a edição Home; desenvolvido no Windows 11 e também testado no Windows 8.1 e 10. No Home, a página de configurações da Área de Trabalho Remota indica que não há suporte, mas as Child Sessions continuam funcionando
 - Conexões da Área de Trabalho Remota não desabilitadas (o valor de registro `fDenyTSConnections` é 0, o padrão). Ferramentas como o RDP Wrapper não são necessárias
 - **Child Sessions** habilitadas. O aplicativo verifica os dois primeiros itens na inicialização e explica na janela o que está faltando
 - Uma sessão iniciada com a senha da conta. Ainda se verifica se o login por PIN funciona; consulte "原版的限制與本專案的改進" (limites do original e melhorias aqui) na [Especificação de recursos](../features.md) (em chinês tradicional)

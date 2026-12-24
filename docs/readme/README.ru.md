@@ -67,17 +67,17 @@ flowchart LR
 
 | Кнопка | Действие |
 |---|---|
-| ✕ / − | Закрыть, свернуть |
-| 📌 | Поверх всех окон |
-| ☝ | Однопальцевый ввод: вкл./выкл. |
-| 🤏 | Масштаб щипком: вкл./выкл. |
-| 🔄 | Поворот двумя пальцами: вкл./выкл. |
-| ↻ / ↺ | Повернуть по часовой стрелке, против часовой стрелки |
-| ⛶ | Выбрать разрешение |
-| 🔍 | Масштаб окна: по размеру экрана, 100%, 75%, 50% |
-| 📷 | Снимок экрана на рабочий стол |
-| 🤖 | Настройки управления ИИ |
-| ⏸ | Приостановить или возобновить управление ИИ |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | Закрыть, свернуть |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | Поверх всех окон |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | Однопальцевый ввод: вкл./выкл. |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | Масштаб щипком: вкл./выкл. |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | Поворот двумя пальцами: вкл./выкл. |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | Повернуть по часовой стрелке, против часовой стрелки |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | Выбрать разрешение |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | Масштаб окна: по размеру экрана, 100%, 75%, 50% |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | Снимок экрана на рабочий стол |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | Настройки управления ИИ |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | Приостановить или возобновить управление ИИ |
 
 - Клавиша Windows и `Alt+Tab` передаются прямо в сеанс, пока окно RDP находится в фокусе.
 - **Язык**: следует порядку языков интерфейса Windows и берёт первый поддерживаемый, иначе английский. `--lang=<тег>` задаёт язык принудительно: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## Требования
 
-- Windows 8.1 и новее, включая Home; разработано на Windows 11 и также протестировано на Windows 8.1. В Home страница настроек удалённого рабочего стола сообщает, что функция не поддерживается, но Child Sessions работают
+- Windows 8.1 и новее, включая Home; разработано на Windows 11 и также протестировано на Windows 8.1 и 10. В Home страница настроек удалённого рабочего стола сообщает, что функция не поддерживается, но Child Sessions работают
 - Подключения удалённого рабочего стола не отключены (значение реестра `fDenyTSConnections` равно 0, это значение по умолчанию). Такие средства, как RDP Wrapper, не нужны
 - Включённые **Child Sessions**. При запуске приложение проверяет первые два пункта и сообщает в окне, чего не хватает
 - Сеанс, в который выполнен вход по паролю учётной записи. Работа входа по ПИН-коду ещё проверяется; см. «原版的限制與本專案的改進» (ограничения оригинала и улучшения здесь) в [спецификации функций](../features.md) (на традиционном китайском)

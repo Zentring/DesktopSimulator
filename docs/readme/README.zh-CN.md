@@ -67,17 +67,17 @@ flowchart LR
 
 | 按钮 | 操作 |
 |---|---|
-| ✕ / − | 关闭、最小化 |
-| 📌 | 置顶 |
-| ☝ | 单指触控开/关 |
-| 🤏 | 捏合缩放开/关 |
-| 🔄 | 双指旋转开/关 |
-| ↻ / ↺ | 顺时针、逆时针旋转 |
-| ⛶ | 选择分辨率 |
-| 🔍 | 窗口缩放：适应屏幕、100%、75%、50% |
-| 📷 | 截图到桌面 |
-| 🤖 | AI 操控设置 |
-| ⏸ | 暂停或恢复 AI 操控 |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | 关闭、最小化 |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | 置顶 |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | 单指触控开/关 |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | 捏合缩放开/关 |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | 双指旋转开/关 |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | 顺时针、逆时针旋转 |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | 选择分辨率 |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | 窗口缩放：适应屏幕、100%、75%、50% |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | 截图到桌面 |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | AI 操控设置 |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | 暂停或恢复 AI 操控 |
 
 - RDP 窗口取得焦点时，Windows 键与 `Alt+Tab` 会直接送入会话。
 - **语言**依 Windows 设置的显示语言顺序，取第一个受支持的，都没有则使用英文。命令行加 `--lang=<标签>` 可强制指定：`en`、`zh-TW`、`zh-CN`、`ja`、`ko`、`es`、`fr`、`de`、`pt-BR`、`ru`。
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## 系统需求
 
-- Windows 8.1 以上，包含家庭版；在 Windows 11 上开发，并在 Windows 8.1 上测试。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
+- Windows 8.1 以上，包含家庭版；在 Windows 11 上开发，并在 Windows 8.1、10 上测试。在家庭版上，远程桌面设置页会显示不支持，但 Child Session 仍可使用
 - 未禁用远程桌面连接（注册表值 `fDenyTSConnections` 为 0，即默认值）。不需要 RDP Wrapper 之类的工具
 - 已启用 **Child Sessions**。应用在启动时检查前两项，并在窗口中说明缺少的项目
 - 以账户密码登录的会话。PIN 登录是否可行仍在验证中；参见 [功能规格](../features.md)（繁体中文）的“原版的限制與本專案的改進”

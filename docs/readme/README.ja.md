@@ -67,17 +67,17 @@ flowchart LR
 
 | ボタン | 動作 |
 |---|---|
-| ✕ / − | 閉じる、最小化 |
-| 📌 | 常に手前に表示 |
-| ☝ | シングルフィンガータッチの オン/オフ |
-| 🤏 | ピンチでズームのオン/オフ |
-| 🔄 | 2 本指回転のオン/オフ |
-| ↻ / ↺ | 時計回り、反時計回りに回転 |
-| ⛶ | 解像度を選択 |
-| 🔍 | ウィンドウの拡大率：画面に合わせる、100%、75%、50% |
-| 📷 | デスクトップにスクリーンショットを保存 |
-| 🤖 | AI 操作の設定 |
-| ⏸ | AI 操作の一時停止と再開 |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | 閉じる、最小化 |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | 常に手前に表示 |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | シングルフィンガータッチの オン/オフ |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | ピンチでズームのオン/オフ |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | 2 本指回転のオン/オフ |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | 時計回り、反時計回りに回転 |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | 解像度を選択 |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | ウィンドウの拡大率：画面に合わせる、100%、75%、50% |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | デスクトップにスクリーンショットを保存 |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | AI 操作の設定 |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | AI 操作の一時停止と再開 |
 
 - RDP ウィンドウにフォーカスがある間、Windows キーと `Alt+Tab` はそのままセッションに送られる。
 - **言語**は Windows の設定にある表示言語の優先順位に従い、対応している最初の言語を使います。どれも対応していない場合は英語です。`--lang=<タグ>` で上書きできます: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`。
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## 要件
 
-- Windows 8.1 以降（Home を含む）。開発は Windows 11 で行い、Windows 8.1 でもテスト済み。Home では「リモート デスクトップ」の設定ページに非対応と表示されるが、Child Session は動作する
+- Windows 8.1 以降（Home を含む）。開発は Windows 11 で行い、Windows 8.1、10 でもテスト済み。Home では「リモート デスクトップ」の設定ページに非対応と表示されるが、Child Session は動作する
 - リモート デスクトップ接続が無効化されていないこと（レジストリ値 `fDenyTSConnections` が 0、既定値）。RDP Wrapper などのツールは不要
 - **Child Sessions** が有効であること。アプリは起動時に最初の 2 項目を確認し、不足しているものをウィンドウ内に表示する
 - アカウントのパスワードでサインインしたセッション。PIN サインインで動作するかは検証中。[機能仕様](../features.md)（繁体字中国語）の「原版的限制與本專案的改進」（元のシミュレーターの制限と本プロジェクトでの改善）を参照

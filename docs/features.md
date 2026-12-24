@@ -1,6 +1,6 @@
 # 功能規格與路線圖
 
-目標：重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 的 Child Session（Windows 8 起就有，本專案只用 `IMsRdpClient9` 以內的方法，所以 Windows 8.1 以上都能跑；目前在 Windows 11 與 8.1 實測，Windows 8 與 Windows 10 尚未逐版驗證），不依賴 Visual Studio，也不需要被除錯的 App。
+目標：重現 Visual Studio 2012／2013 隨附的 Windows 模擬器，底層改用 Windows 的 Child Session（Windows 8 起就有，本專案只用 `IMsRdpClient9` 以內的方法，所以 Windows 8.1 以上都能跑；已在 Windows 8.1、10、11 實測），不依賴 Visual Studio，也不需要被除錯的 App。
 
 資料來源標記：
 
@@ -194,6 +194,7 @@ VS 2013 有，細節待查。實測發現安裝了 `SensorsSimulatorDriver`（UM
 ## 圖示
 
 - **介面圖示**（工具列、清單的勾選、設定視窗的關閉）全部自己用 GDI+ 的向量路徑畫（`IconPainter`），不靠任何圖示字型。畫在 24×24 的格子上，線寬與圓角以格子為單位，依大小與 DPI 縮放；逆時針旋轉是順時針的左右鏡射。原本用 Windows 11 的 `Segoe Fluent Icons`，但 Windows 10 沒有它（1809 只有舊的 `Segoe MDL2 Assets`，8.1 兩個都沒有），圖示會空白；自己畫之後不受各版字型差異與日後 Windows 改字型的影響 [實測：Windows 10 1809 上 12 顆工具列圖示都正確顯示]。
+- README 按鈕表的圖示（`docs/images/icons/`）由 `tools/render-toolbar-icons.cpp` 呼叫同一個 `IconPainter` 輸出，改了圖示要重跑；建置指令寫在該檔開頭。
 - `app.ico` 由 `tools/make-icon.ps1` 產生，含 16 到 256 七個尺寸，各尺寸分別繪製而非縮圖（小尺寸省略細節）。
 - 構圖仿 Office 2013：左邊是帶透視的主色書皮與白色字母 D，右邊是白色平板，螢幕裡有觸控點與漣漪。只借鑑風格，不使用 Office 的標誌。
 - 資源檔為 `DesktopSimulator.rc`，視窗類別的大小圖示在執行時從資源載入。
@@ -315,7 +316,7 @@ install | uninstall | status
   - **為什麼有兩種**：兩種都能用，MCP 的 `image` 內容型別只有 base64、沒有「檔案路徑」型別，所以預設走前者，少一次工具呼叫，也不必處理暫存檔。模擬器與用戶端在同一台電腦、同一個帳號，檔案系統本來就互通，所以後者同樣可行。
   - **什麼時候改成檔案**：用戶端丟棄或無法顯示工具回應裡的圖片；用戶端拒收過大的回應（1366×768 的 PNG 約 2.5 MB、base64 後約 3 MB，更大的螢幕更大）；想把截圖留作測試紀錄。
   - **儲存**：`%LOCALAPPDATA%\DesktopSimulator\settings.ini` 的 `[ai] screenshot=inline｜file`。模擬器與 `sessionctl mcp` 是不同程序，所以存成檔案；每次截圖都重讀，設定視窗改了立刻生效，不必重啟 AI 工具。沒設定、讀不到或值不認得時一律用預設，設定壞掉不該讓截圖用不了。
-  - `sessionctl shot <file>` 不受影響，本來就是存檔。 [實測：VM 上以真實代理程式手送 JSON-RPC 跑過 `initialize`、`session_info`、`screenshot`、`ui_tree`、`click`、錯誤路徑；再用 Claude Code（`claude -p --mcp-config`，SSH 轉發連到 VM 的代理程式）實際呼叫 `session_info`、`ui_tree`、`screenshot`，文字與影像內容都讀得正確。Codex CLI 試跑時撞到帳號用量上限，Gemini CLI 未安裝，這兩個尚未驗證]
+  - `sessionctl shot <file>` 不受影響，本來就是存檔。 [實測：VM 上以真實代理程式手送 JSON-RPC 跑過 `initialize`、`session_info`、`screenshot`、`ui_tree`、`click`、錯誤路徑；再用 Claude Code（`claude -p --mcp-config`，SSH 轉發連到 VM 的代理程式）實際呼叫 `session_info`、`ui_tree`、`screenshot`，文字與影像內容都讀得正確。Codex CLI 也已實際連線驗證；Gemini CLI 未實測，做法與前兩者相同，預期可用]
 
 ### 暫停、結束與 AI 啟動的程式
 
@@ -364,7 +365,7 @@ AI 操作時，模擬器的螢幕區沿四邊出現光暈，頂端出現標章�
 - 滑鼠座標超出螢幕、次數超過 3、滾輪超過 100 格都回 400。滑鼠操作實測過右鍵、拖曳桌面圖示、檔案總管滾輪（兩個方向）；中鍵與水平捲動未實測。
 - **控制項大綱的取捨**：只列螢幕內的元素（螢幕外的點不到，捲動清單也會灌爆輸出）；單次上限 1500 個元素，超過在結尾註明；字串截 100 字、換行與引號改成空白與單引號，讓一行一個元素；密碼欄位不回傳內容。選擇文字大綱而不是 JSON，是因為它佔的脈絡少得多，AI 也讀得直接 [實測：記事本與檔案總管的控制項、座標與截圖相符]。
 - **讀不到的**：以系統管理員執行的視窗（UIPI 擋下）、自繪而沒有暴露 UI Automation 的介面（記事本的自繪標題列按鈕就不在樹裡，要靠截圖加座標點）。
-- 尚未做：以 Codex CLI、Gemini CLI 實際連線驗證；截圖縮放。
+- 尚未做：以 Gemini CLI 實際連線驗證；截圖縮放。
 
 ## Child Session 的保護設定 [實測]
 
@@ -427,4 +428,4 @@ AI 操作時，模擬器的螢幕區沿四邊出現光暈，頂端出現標章�
 4. **工具列**：置頂、截圖、設定視窗（已完成；目前只有 AI 操控一類）；自訂解析度（未做）。
 5. **選配**：模擬網路、模擬定位。
 6. **發布**：README（含 9 種語言）、GitHub Actions 建置與 v0.1.0 Release 已完成。
-7. **AI 操控**：代理程式、`sessionctl`、內嵌與設定視窗已完成；MCP 伺服器與技能包已完成（已用 Claude Code 驗證，Codex 與 Gemini 未驗證）；UI Automation 控制項大綱（`tree`）已完成；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。
+7. **AI 操控**：代理程式、`sessionctl`、內嵌與設定視窗已完成；MCP 伺服器與技能包已完成（已用 Claude Code 與 Codex 驗證，Gemini 未實測）；UI Automation 控制項大綱（`tree`）已完成；滑鼠右鍵、雙擊、按下／放開、拖曳、滾輪已完成。

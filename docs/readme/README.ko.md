@@ -67,17 +67,17 @@ flowchart LR
 
 | 버튼 | 동작 |
 |---|---|
-| ✕ / − | 닫기, 최소화 |
-| 📌 | 항상 위 |
-| ☝ | 한 손가락 터치 켜기/끄기 |
-| 🤏 | 핀치 확대/축소 켜기/끄기 |
-| 🔄 | 두 손가락 회전 켜기/끄기 |
-| ↻ / ↺ | 시계 방향, 반시계 방향 회전 |
-| ⛶ | 해상도 선택 |
-| 🔍 | 창 확대/축소: 화면에 맞춤, 100%, 75%, 50% |
-| 📷 | 바탕 화면에 스크린샷 저장 |
-| 🤖 | AI 제어 설정 |
-| ⏸ | AI 제어 일시중지 또는 재개 |
+| <img src="../images/icons/close.png" width="24" alt="close"> <img src="../images/icons/minimize.png" width="24" alt="minimize"> | 닫기, 최소화 |
+| <img src="../images/icons/topmost.png" width="24" alt="topmost"> | 항상 위 |
+| <img src="../images/icons/touch.png" width="24" alt="touch"> | 한 손가락 터치 켜기/끄기 |
+| <img src="../images/icons/pinch-zoom.png" width="24" alt="pinch-zoom"> | 핀치 확대/축소 켜기/끄기 |
+| <img src="../images/icons/rotate-gesture.png" width="24" alt="rotate-gesture"> | 두 손가락 회전 켜기/끄기 |
+| <img src="../images/icons/rotate-clockwise.png" width="24" alt="rotate-clockwise"> <img src="../images/icons/rotate-counterclockwise.png" width="24" alt="rotate-counterclockwise"> | 시계 방향, 반시계 방향 회전 |
+| <img src="../images/icons/resolution.png" width="24" alt="resolution"> | 해상도 선택 |
+| <img src="../images/icons/zoom.png" width="24" alt="zoom"> | 창 확대/축소: 화면에 맞춤, 100%, 75%, 50% |
+| <img src="../images/icons/screenshot.png" width="24" alt="screenshot"> | 바탕 화면에 스크린샷 저장 |
+| <img src="../images/icons/ai-agent.png" width="24" alt="ai-agent"> | AI 제어 설정 |
+| <img src="../images/icons/pause-ai.png" width="24" alt="pause-ai"> | AI 제어 일시중지 또는 재개 |
 
 - RDP 창에 포커스가 있는 동안 Windows 키와 `Alt+Tab`은 세션으로 바로 전달됩니다.
 - **언어**는 Windows 설정의 표시 언어 순서를 따라 지원되는 첫 번째 언어를 사용하며, 없으면 영어를 사용합니다. `--lang=<태그>`로 직접 지정할 수 있습니다: `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ru`.
@@ -129,7 +129,7 @@ Never log out of the Child Session unless I ask.
 
 ## 요구 사항
 
-- Windows 8.1 이상(Home 포함). Windows 11에서 개발했으며 Windows 8.1에서도 테스트했습니다. Home에서는 원격 데스크톱 설정 페이지가 지원되지 않는다고 표시하지만 Child Session은 동작함
+- Windows 8.1 이상(Home 포함). Windows 11에서 개발했으며 Windows 8.1, 10에서도 테스트했습니다. Home에서는 원격 데스크톱 설정 페이지가 지원되지 않는다고 표시하지만 Child Session은 동작함
 - 원격 데스크톱 연결이 비활성화되지 않았을 것(레지스트리 값 `fDenyTSConnections`가 0, 기본값). RDP Wrapper 같은 도구는 필요하지 않음
 - **Child Session** 활성화. 앱은 시작할 때 앞의 두 항목을 확인하고, 부족한 것을 창에 설명함
 - 계정 암호로 로그인한 세션. PIN 로그인이 동작하는지는 아직 검증 중임. [기능 명세](../features.md)(번체 중국어)의 "原版的限制與本專案的改進"(원본의 한계와 여기서의 개선)을 참조
