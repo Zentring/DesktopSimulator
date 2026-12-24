@@ -24,11 +24,18 @@ struct DialogButton {
     std::function<void()> action;
 };
 
+// 單行輸入欄位。關閉對話框時（不論按哪顆按鈕）把目前文字寫回 value
+struct DialogField {
+    std::wstring label;
+    std::wstring* value = nullptr;
+};
+
 struct DialogContent {
     std::wstring heading;
     std::wstring body;                  // 可為空
     std::vector<DialogRow> rows;        // 可為空；標籤在左、值在右
     std::vector<DialogButton> buttons;  // 由左到右排在右下角，至少一顆
+    std::vector<DialogField> fields;    // 可為空；有欄位時焦點從第一欄開始，在欄位按 Enter 等於按第一顆按鈕
 };
 
 // 自行繪製的深色模式對話框，取代系統的 TaskDialog 以配合整體外觀。
@@ -82,6 +89,11 @@ private:
     std::optional<std::size_t> ButtonAt(POINT position) const;
     void PaintButton(HDC deviceContext, std::size_t index);
     void FocusNext();
+    void CreateFields(HINSTANCE instance);
+    std::optional<std::size_t> FocusedField() const;
+    void FocusField(std::size_t index);
+    bool HandleFieldKey(const MSG& message);
+    void StoreFieldValues() const;
     void Activate(std::size_t index);
     void CopyContentToClipboard();
     void Finish(std::optional<std::size_t> chosen);
@@ -90,6 +102,10 @@ private:
     HWND m_window = nullptr;
     HFONT m_headingFont = nullptr;
     HFONT m_bodyFont = nullptr;
+    HBRUSH m_fieldBrush = nullptr;
+    std::vector<HWND> m_fields;
+    std::vector<RECT> m_fieldLabelBounds;
+    std::vector<RECT> m_fieldBounds;
     UINT m_dpi = USER_DEFAULT_SCREEN_DPI;
     DialogContent m_content;
 

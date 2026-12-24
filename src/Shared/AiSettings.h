@@ -31,6 +31,10 @@ HRESULT WriteSessionShutdownBlocked(bool blocked);
 bool ReadStartupAppsBlocked();
 HRESULT WriteStartupAppsBlocked(bool blocked);
 
+// 使用者上次套用的自訂解析度，格式由模擬器決定；沒設定時為空字串
+std::wstring ReadCustomResolution();
+HRESULT WriteCustomResolution(const std::wstring& value);
+
 // 存成檔案時的截圖資料夾
 HRESULT ResolveScreenshotFolder(std::wstring& folder, bool createIfMissing);
 

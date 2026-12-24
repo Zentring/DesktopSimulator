@@ -35,7 +35,7 @@ C++ natif (Win32 + ATL), un seul exécutable. Sans .NET, sans Electron, sans Web
 | **Gestes à deux doigts** | Pincement pour zoomer et rotation, visés avec deux points à l'écran et pilotés à la molette. Nécessite l'agent de contrôle IA ; l'application propose de l'installer |
 | **Balayage depuis le bord** | Avec le toucher à un doigt activé, faites glisser depuis le cadre vers l'écran. Tant qu'un mode tactile est actif, le cadre ne déplace pas la fenêtre |
 | **Rotation** | 90° dans le sens horaire ou antihoraire. La fenêtre change de forme sur place ; le bouton Windows et la caméra frontale passent sur le bord correspondant |
-| **Résolution** | Les mêmes neuf préréglages que le simulateur d'origine, avec simulation conjointe de la taille physique et du facteur d'échelle |
+| **Résolution** | Les mêmes neuf préréglages que le simulateur d'origine, avec simulation conjointe de la taille physique et du facteur d'échelle ; résolution personnalisée possible |
 | **Capture d'écran** | Enregistre un PNG sur le bureau |
 | **Toujours au premier plan** | Le cadre et la barre d'outils restent ensemble au premier plan |
 | **Barre d'outils détachée** | Une petite fenêtre ancrée à côté du cadre. Un clic dessus ne prend pas le focus, la saisie au clavier vers la session n'est donc pas interrompue |

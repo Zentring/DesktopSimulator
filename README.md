@@ -35,7 +35,7 @@ Native C++ (Win32 + ATL), a single executable. No .NET, no Electron, no WebView.
 | **Two-finger gestures** | Pinch to zoom and rotate, aimed with two on-screen dots and driven by the mouse wheel. Needs the AI control agent; the app offers to install it |
 | **Edge swipe** | With single-finger touch on, drag from the frame into the screen. The frame does not move the window while any touch mode is on |
 | **Rotation** | 90° clockwise or counter-clockwise. The window reshapes in place; the Windows button and front camera move to the matching edge |
-| **Resolution** | The same nine presets as the original simulator, with physical size and scale factor simulated together |
+| **Resolution** | The same nine presets as the original simulator, with physical size and scale factor simulated together; custom resolutions too |
 | **Screenshot** | Saves a PNG to the desktop |
 | **Always on top** | Frame and toolbar stay on top together |
 | **Detached toolbar** | A small window docked beside the frame. Clicking it does not take focus, so keyboard input to the session is not interrupted |

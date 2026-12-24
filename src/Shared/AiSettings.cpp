@@ -12,6 +12,9 @@ constexpr wchar_t kOverlayKey[] = L"overlay";
 constexpr wchar_t kSessionSection[] = L"session";
 constexpr wchar_t kShutdownKey[] = L"shutdown";
 constexpr wchar_t kStartupAppsKey[] = L"startup";
+constexpr wchar_t kDisplaySection[] = L"display";
+constexpr wchar_t kCustomKey[] = L"custom";
+constexpr DWORD kCustomBufferChars = 64;
 constexpr wchar_t kValueBlocked[] = L"blocked";
 constexpr wchar_t kValueAllowed[] = L"allowed";
 constexpr wchar_t kOverlayOff[] = L"off";
@@ -114,6 +117,27 @@ HRESULT WriteStartupAppsBlocked(bool blocked) {
     }
     return WritePrivateProfileStringW(kSessionSection, kStartupAppsKey, blocked ? kValueBlocked : kValueAllowed,
                                       path.c_str())
+               ? S_OK
+               : HRESULT_FROM_WIN32(GetLastError());
+}
+
+std::wstring ReadCustomResolution() {
+    std::wstring path;
+    if (FAILED(ResolveSettingsPath(path, false))) {
+        return {};
+    }
+    wchar_t value[kCustomBufferChars]{};
+    GetPrivateProfileStringW(kDisplaySection, kCustomKey, L"", value, kCustomBufferChars, path.c_str());
+    return value;
+}
+
+HRESULT WriteCustomResolution(const std::wstring& value) {
+    std::wstring path;
+    const HRESULT result = ResolveSettingsPath(path, true);
+    if (FAILED(result)) {
+        return result;
+    }
+    return WritePrivateProfileStringW(kDisplaySection, kCustomKey, value.c_str(), path.c_str())
                ? S_OK
                : HRESULT_FROM_WIN32(GetLastError());
 }

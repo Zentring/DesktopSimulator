@@ -35,7 +35,7 @@ Natives C++ (Win32 + ATL), eine einzelne ausführbare Datei. Kein .NET, kein Ele
 | **Zwei-Finger-Gesten** | Zoomen und Drehen, ausgerichtet mit zwei Punkten auf dem Bildschirm und gesteuert mit dem Mausrad. Benötigt den KI-Steuerungsagenten; die App bietet die Installation an |
 | **Wischen vom Rand** | Bei aktivem Ein-Finger-Touch vom Rahmen in den Bildschirm ziehen. Solange ein Touch-Modus aktiv ist, verschiebt der Rahmen das Fenster nicht |
 | **Drehung** | 90° im oder gegen den Uhrzeigersinn. Das Fenster wird an Ort und Stelle umgeformt; Windows-Taste und Frontkamera wandern an den passenden Rand |
-| **Auflösung** | Dieselben neun Voreinstellungen wie im ursprünglichen Simulator; physische Größe und Skalierungsfaktor werden gemeinsam simuliert |
+| **Auflösung** | Dieselben neun Voreinstellungen wie im ursprünglichen Simulator; physische Größe und Skalierungsfaktor werden gemeinsam simuliert; eigene Auflösungen ebenfalls |
 | **Screenshot** | Speichert ein PNG auf dem Desktop |
 | **Immer im Vordergrund** | Rahmen und Symbolleiste bleiben gemeinsam im Vordergrund |
 | **Abgesetzte Symbolleiste** | Ein kleines Fenster neben dem Rahmen. Ein Klick darauf übernimmt nicht den Fokus, sodass die Tastatureingabe in die Sitzung nicht unterbrochen wird |

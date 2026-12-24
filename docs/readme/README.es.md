@@ -35,7 +35,7 @@ C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebV
 | **Gestos con dos dedos** | Pellizco para zoom y rotación, apuntando con dos puntos en pantalla y usando la rueda del ratón. Requiere el agente de control de IA; la aplicación ofrece instalarlo |
 | **Deslizamiento desde el borde** | Con el táctil de un dedo activado, arrastre desde el marco hacia la pantalla. Con cualquier modo táctil activo, el marco no mueve la ventana |
 | **Rotación** | 90° en sentido horario o antihorario. La ventana cambia de forma en su lugar; el botón de Windows y la cámara frontal pasan al borde correspondiente |
-| **Resolución** | Los mismos nueve ajustes preestablecidos del simulador original, con simulación conjunta del tamaño físico y del factor de escala |
+| **Resolución** | Los mismos nueve ajustes preestablecidos del simulador original, con simulación conjunta del tamaño físico y del factor de escala; también resoluciones personalizadas |
 | **Captura de pantalla** | Guarda un PNG en el escritorio |
 | **Siempre visible** | El marco y la barra de herramientas permanecen al frente juntos |
 | **Barra de herramientas independiente** | Una ventana pequeña acoplada junto al marco. Al hacer clic en ella no toma el foco, por lo que la entrada de teclado hacia la sesión no se interrumpe |

@@ -59,6 +59,7 @@ inline constexpr int kDialogButtonPaddingXDips = 20;
 inline constexpr int kDialogButtonSpacingDips = 8;
 inline constexpr int kDialogButtonCornerDips = 8;
 inline constexpr int kDialogFocusRingDips = 2;
+inline constexpr int kDialogFieldInsetDips = 10;  // 輸入框左右的留白
 
 // 設定視窗：獨立的長駐視窗，內容是一張張卡片（一個設定一張），超過視窗高度時捲動
 // 「誰在操作」：沿螢幕邊緣的光暈與頂端的標章

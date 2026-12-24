@@ -114,6 +114,7 @@
     <ClCompile Include="ChildSessionSetup.cpp" />
     <ClCompile Include="Dialog.cpp" />
     <ClCompile Include="DeviceSkin.cpp" />
+    <ClCompile Include="CustomResolution.cpp" />
     <ClCompile Include="DisplayProfile.cpp" />
     <ClCompile Include="ListPopup.cpp" />
     <ClCompile Include="Localization.cpp" />
@@ -149,6 +150,7 @@
     <ClInclude Include="AppConstants.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="DeviceSkin.h" />
+    <ClInclude Include="CustomResolution.h" />
     <ClInclude Include="DisplayProfile.h" />
     <ClInclude Include="DoubleBuffer.h" />
     <ClInclude Include="Dpi.h" />

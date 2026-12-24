@@ -37,7 +37,13 @@ std::wstring DescribePreset(const DisplayPreset& preset) {
 void DisplayProfile::SelectPreset(std::size_t index) {
     if (index < kDisplayPresets.size()) {
         m_presetIndex = index;
+        m_preset = kDisplayPresets[index];
     }
+}
+
+void DisplayProfile::SelectCustom(const DisplayPreset& preset) {
+    m_presetIndex.reset();
+    m_preset = preset;
 }
 
 void DisplayProfile::RotateClockwise() {
@@ -49,7 +55,7 @@ void DisplayProfile::RotateCounterClockwise() {
 }
 
 SIZE DisplayProfile::SessionSize() const {
-    const DisplayPreset& preset = kDisplayPresets[m_presetIndex];
+    const DisplayPreset& preset = m_preset;
     if (IsPortrait(m_orientation)) {
         return SIZE{preset.height, preset.width};
     }
@@ -57,7 +63,7 @@ SIZE DisplayProfile::SessionSize() const {
 }
 
 SessionDisplay DisplayProfile::ToSessionDisplay() const {
-    const DisplayPreset& preset = kDisplayPresets[m_presetIndex];
+    const DisplayPreset& preset = m_preset;
     const SIZE size = SessionSize();
 
     // 由對角線英吋與長寬比反推實體寬高，旋轉時跟著對調

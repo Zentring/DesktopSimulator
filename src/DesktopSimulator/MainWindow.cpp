@@ -1,5 +1,7 @@
 #include "MainWindow.h"
 
+#include "CustomResolution.h"
+
 #include <windowsx.h>
 
 #include <algorithm>
@@ -683,11 +685,27 @@ void MainWindow::ChooseResolution() {
     for (std::size_t index = 0; index < kDisplayPresets.size(); ++index) {
         items.push_back(ListItem{DescribePreset(kDisplayPresets[index]), index == m_profile.PresetIndex()});
     }
+    // 清單尾端：上次的自訂值（有的話），再來是開對話框的項目
+    const std::optional<DisplayPreset> custom = LoadCustomPreset();
+    if (custom) {
+        items.push_back(ListItem{DescribePreset(*custom), !m_profile.PresetIndex().has_value()});
+    }
+    items.push_back(ListItem{Text(TextId::CustomResolutionItem), false});
 
     const RECT buttonBounds = m_toolbarWindow.ScreenBoundsOf(ToolbarCommand::Resolution);
-    m_resolutionList.Show(std::move(items), buttonBounds, DpiOfWindow(m_window), [this](std::size_t presetIndex) {
-        ChangeProfile([presetIndex](DisplayProfile& profile) { profile.SelectPreset(presetIndex); });
+    m_resolutionList.Show(std::move(items), buttonBounds, DpiOfWindow(m_window), [this, custom](std::size_t itemIndex) {
+        if (itemIndex < kDisplayPresets.size()) {
+            ChangeProfile([itemIndex](DisplayProfile& profile) { profile.SelectPreset(itemIndex); });
+        } else if (custom && itemIndex == kDisplayPresets.size()) {
+            ChangeToCustom(*custom);
+        } else if (const auto entered = PromptCustomPreset(m_window, custom.value_or(m_profile.Preset()))) {
+            ChangeToCustom(*entered);
+        }
     });
+}
+
+void MainWindow::ChangeToCustom(const DisplayPreset& preset) {
+    ChangeProfile([&preset](DisplayProfile& profile) { profile.SelectCustom(preset); });
 }
 
 void MainWindow::ChooseZoom() {

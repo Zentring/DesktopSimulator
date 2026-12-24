@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstddef>
+#include <optional>
 #include <string>
 
 namespace simulator {
@@ -55,10 +56,13 @@ std::wstring DescribePreset(const DisplayPreset& preset);
 
 class DisplayProfile {
 public:
-    std::size_t PresetIndex() const { return m_presetIndex; }
+    // 目前用的是清單裡的第幾項；自訂解析度時為空值
+    std::optional<std::size_t> PresetIndex() const { return m_presetIndex; }
+    const DisplayPreset& Preset() const { return m_preset; }
     Orientation CurrentOrientation() const { return m_orientation; }
 
     void SelectPreset(std::size_t index);
+    void SelectCustom(const DisplayPreset& preset);
     void RotateClockwise();
     void RotateCounterClockwise();
 
@@ -67,7 +71,8 @@ public:
     SessionDisplay ToSessionDisplay() const;
 
 private:
-    std::size_t m_presetIndex = kDefaultPresetIndex;
+    std::optional<std::size_t> m_presetIndex = kDefaultPresetIndex;
+    DisplayPreset m_preset = kDisplayPresets[kDefaultPresetIndex];
     Orientation m_orientation = Orientation::Landscape;
 };
 

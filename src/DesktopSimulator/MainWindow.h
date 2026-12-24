@@ -93,6 +93,7 @@ private:
 
     void ExecuteCommand(ToolbarCommand command);
     void ChooseResolution();
+    void ChangeToCustom(const DisplayPreset& preset);
     void ChooseZoom();
     void OfferAgentUpdateIfOutdated(const ActivityState& state);
     void ChangeProfile(const std::function<void(DisplayProfile&)>& change);

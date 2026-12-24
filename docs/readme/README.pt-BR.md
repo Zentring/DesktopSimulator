@@ -35,7 +35,7 @@ C++ nativo (Win32 + ATL), um único executável. Sem .NET, sem Electron, sem Web
 | **Gestos com dois dedos** | Pinça para zoom e rotação, mirados com dois pontos na tela e controlados pela roda do mouse. Precisa do agente de controle de IA; o aplicativo oferece instalá-lo |
 | **Deslizar da borda** | Com o toque com um dedo ligado, arraste da moldura para dentro da tela. Com qualquer modo de toque ligado, a moldura não move a janela |
 | **Rotação** | 90° no sentido horário ou anti-horário. A janela muda de forma no lugar; o botão do Windows e a câmera frontal vão para a borda correspondente |
-| **Resolução** | Os mesmos nove predefinidos do simulador original, com tamanho físico e fator de escala simulados em conjunto |
+| **Resolução** | Os mesmos nove predefinidos do simulador original, com tamanho físico e fator de escala simulados em conjunto; também resoluções personalizadas |
 | **Captura de tela** | Salva um PNG na área de trabalho |
 | **Sempre no topo** | A moldura e a barra de ferramentas ficam no topo juntas |
 | **Barra de ferramentas separada** | Uma janela pequena acoplada ao lado da moldura. Clicar nela não tira o foco, então a entrada de teclado na sessão não é interrompida |
