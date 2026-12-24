@@ -101,6 +101,15 @@
 - 不能模擬網路類型（模擬後 `IanaInterfaceType` 仍是 6、`IsWwanConnectionProfile` 仍是 False），也沒有網速與延遲欄位 [實測]。
 - 只有讀取網路成本 API 的 App 感受得到，用途太窄。
 
+## 模擬定位
+
+原版可設定模擬經緯度，靠的是 VS 安裝的虛擬感測器驅動 `SensorsSimulatorDriver`（裝置名稱 Microsoft Visual Studio Location Simulator Sensor）[實測：裝置與字串；運作方式為推測]。本專案不提供。
+
+- 公開 API `GeolocationProvider.SetOverridePosition` 要求 Windows 11（10.0.23504 起），且屬於限制存取功能，需向微軟申請解鎖權杖 [文件]。
+- 原版驅動不能隨本專案散布；自寫虛擬感測器驅動需要驅動簽章。
+- 虛擬感測器是整台電腦的裝置，預期主機的定位也會跟著改 [推測]。
+- 只需測網頁定位時，Edge 與 Chrome 的開發人員工具即可指定經緯度。
+
 ## 鍵盤 [文件]
 
 - Ctrl+Alt+↑：焦點移到工具列，↑／↓ 在按鈕間移動。
