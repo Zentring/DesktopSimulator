@@ -17,6 +17,8 @@ enum class Icon {
     Minimize,
     Topmost,
     Touch,
+    PinchZoom,
+    RotateGesture,
     RotateClockwise,
     RotateCounterClockwise,
     Resolution,

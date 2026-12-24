@@ -119,6 +119,24 @@ void DrawTouch(Tools& tools) {
     tools.Ring(12.0f, 12.0f, 6.4f);
 }
 
+// 捏合：斜對角的兩個接觸點，各帶一個向外的箭頭
+void DrawPinchZoom(Tools& tools) {
+    tools.Dot(9.5f, 14.5f, 2.0f);
+    tools.Dot(14.5f, 9.5f, 2.0f);
+    tools.Line(8.0f, 16.0f, 4.5f, 19.5f);
+    tools.Polyline({{4.5f, 16.0f}, {4.5f, 19.5f}, {8.0f, 19.5f}});
+    tools.Line(16.0f, 8.0f, 19.5f, 4.5f);
+    tools.Polyline({{16.0f, 4.5f}, {19.5f, 4.5f}, {19.5f, 8.0f}});
+}
+
+// 旋轉手勢：兩個接觸點加繞行的弧線
+void DrawRotateGesture(Tools& tools) {
+    tools.Dot(9.0f, 15.0f, 2.4f);
+    tools.Dot(17.0f, 15.0f, 2.4f);
+    tools.graphics.DrawArc(&tools.pen, 4.0f, 5.0f, 18.0f, 18.0f, 215.0f, 110.0f);
+    tools.Polyline({{15.6f, 3.6f}, {18.4f, 6.4f}, {14.8f, 7.6f}});
+}
+
 // 缺一段的圓圈加箭頭，缺口在右上方；逆時針版左右鏡射
 void DrawRotate(Tools& tools) {
     tools.graphics.DrawArc(&tools.pen, 5.5f, 5.5f, 13.0f, 13.0f, -30.0f, 300.0f);
@@ -201,6 +219,8 @@ void DrawIcon(Gdiplus::Graphics& graphics, Icon icon, const Gdiplus::RectF& boun
         case Icon::Minimize: DrawMinimize(tools); break;
         case Icon::Topmost: DrawTopmost(tools); break;
         case Icon::Touch: DrawTouch(tools); break;
+        case Icon::PinchZoom: DrawPinchZoom(tools); break;
+        case Icon::RotateGesture: DrawRotateGesture(tools); break;
         case Icon::RotateClockwise: DrawRotate(tools); break;
         case Icon::RotateCounterClockwise:
             graphics.TranslateTransform(kGridSize, 0);

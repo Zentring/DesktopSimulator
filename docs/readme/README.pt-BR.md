@@ -32,6 +32,8 @@ C++ nativo (Win32 + ATL), um único executável. Sem .NET, sem Electron, sem Web
 |---|---|
 | **Moldura do dispositivo** | Aparência de tablet Windows 8, sem borda e com cantos arredondados. O botão físico do Windows fica na moldura e envia a tecla Windows; arraste em qualquer ponto da moldura para mover a janela |
 | **Toque com um dedo** | O mouse vira entrada de toque real, entregue por MS-RDPEI. As páginas web recebem Pointer Events com `pointerType: "touch"` |
+| **Gestos com dois dedos** | Pinça para zoom e rotação, mirados com dois pontos na tela e controlados pela roda do mouse. Precisa do agente de controle de IA; o aplicativo oferece instalá-lo |
+| **Deslizar da borda** | Com o toque com um dedo ligado, arraste da moldura para dentro da tela. Com qualquer modo de toque ligado, a moldura não move a janela |
 | **Rotação** | 90° no sentido horário ou anti-horário. A janela muda de forma no lugar; o botão do Windows e a câmera frontal vão para a borda correspondente |
 | **Resolução** | Os mesmos nove predefinidos do simulador original, com tamanho físico e fator de escala simulados em conjunto |
 | **Captura de tela** | Salva um PNG na área de trabalho |
@@ -68,6 +70,8 @@ Ao iniciar, o aplicativo se conecta automaticamente e normalmente não pede nada
 | ✕ / − | Fechar, minimizar |
 | 📌 | Sempre no topo |
 | ☝ | Toque com um dedo ligado/desligado |
+| 🤏 | Pinçar para zoom ligado/desligado |
+| 🔄 | Girar com dois dedos ligado/desligado |
 | ↻ / ↺ | Girar no sentido horário, anti-horário |
 | ⛶ | Escolher a resolução |
 | 🔍 | Zoom da janela: ajustar à tela, 100%, 75%, 50% |

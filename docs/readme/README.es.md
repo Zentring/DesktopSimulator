@@ -32,6 +32,8 @@ C++ nativo (Win32 + ATL), un único ejecutable. Sin .NET, sin Electron, sin WebV
 |---|---|
 | **Marco del dispositivo** | Aspecto de tableta Windows 8, sin bordes y con esquinas redondeadas. El botón físico de Windows, ubicado en el bisel, envía la tecla Windows; arrastre desde cualquier punto del marco para mover la ventana |
 | **Táctil de un dedo** | El ratón se convierte en entrada táctil real, enviada por MS-RDPEI. Las páginas web reciben Pointer Events con `pointerType: "touch"` |
+| **Gestos con dos dedos** | Pellizco para zoom y rotación, apuntando con dos puntos en pantalla y usando la rueda del ratón. Requiere el agente de control de IA; la aplicación ofrece instalarlo |
+| **Deslizamiento desde el borde** | Con el táctil de un dedo activado, arrastre desde el marco hacia la pantalla. Con cualquier modo táctil activo, el marco no mueve la ventana |
 | **Rotación** | 90° en sentido horario o antihorario. La ventana cambia de forma en su lugar; el botón de Windows y la cámara frontal pasan al borde correspondiente |
 | **Resolución** | Los mismos nueve ajustes preestablecidos del simulador original, con simulación conjunta del tamaño físico y del factor de escala |
 | **Captura de pantalla** | Guarda un PNG en el escritorio |
@@ -68,6 +70,8 @@ Al iniciarse, la aplicación se conecta automáticamente y normalmente no pide n
 | ✕ / − | Cerrar, minimizar |
 | 📌 | Siempre visible |
 | ☝ | Activar o desactivar el táctil de un dedo |
+| 🤏 | Activar o desactivar pellizcar para zoom |
+| 🔄 | Activar o desactivar la rotación con dos dedos |
 | ↻ / ↺ | Girar en sentido horario, antihorario |
 | ⛶ | Elegir resolución |
 | 🔍 | Zoom de la ventana: ajustar a la pantalla, 100%, 75%, 50% |

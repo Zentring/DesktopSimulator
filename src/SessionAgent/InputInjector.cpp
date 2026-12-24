@@ -14,11 +14,6 @@ int ToAbsoluteCoordinate(int pixel, int extent) {
     return MulDiv(pixel, kAbsoluteCoordinateRange, extent - 1);
 }
 
-bool IsOnScreen(ScreenPoint point) {
-    const SIZE screen = PrimaryScreenSize();
-    return point.x >= 0 && point.y >= 0 && point.x < screen.cx && point.y < screen.cy;
-}
-
 INPUT MouseEvent(DWORD flags, DWORD data = 0) {
     INPUT input{};
     input.type = INPUT_MOUSE;
@@ -70,6 +65,11 @@ ScreenPoint Interpolate(ScreenPoint from, ScreenPoint to, int step) {
 }
 
 }  // namespace
+
+bool IsOnScreen(ScreenPoint point) {
+    const SIZE screen = PrimaryScreenSize();
+    return point.x >= 0 && point.y >= 0 && point.x < screen.cx && point.y < screen.cy;
+}
 
 HRESULT ClickAt(ScreenPoint point, MouseButton button, int count) {
     if (!IsOnScreen(point) || count < 1 || count > kMaxClickCount) {

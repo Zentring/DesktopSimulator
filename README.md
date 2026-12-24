@@ -32,6 +32,8 @@ Native C++ (Win32 + ATL), a single executable. No .NET, no Electron, no WebView.
 |---|---|
 | **Device frame** | Borderless, rounded Windows 8 tablet look. The physical Windows button sits on the bezel and sends the Windows key; drag anywhere on the frame to move the window |
 | **Single-finger touch** | The mouse becomes real touch input, delivered over MS-RDPEI. Web pages receive Pointer Events with `pointerType: "touch"` |
+| **Two-finger gestures** | Pinch to zoom and rotate, aimed with two on-screen dots and driven by the mouse wheel. Needs the AI control agent; the app offers to install it |
+| **Edge swipe** | With single-finger touch on, drag from the frame into the screen. The frame does not move the window while any touch mode is on |
 | **Rotation** | 90° clockwise or counter-clockwise. The window reshapes in place; the Windows button and front camera move to the matching edge |
 | **Resolution** | The same nine presets as the original simulator, with physical size and scale factor simulated together |
 | **Screenshot** | Saves a PNG to the desktop |
@@ -68,6 +70,8 @@ On launch the app connects automatically and normally asks for nothing. Only whe
 | ✕ / − | Close, minimize |
 | 📌 | Always on top |
 | ☝ | Single-finger touch on/off |
+| 🤏 | Pinch to zoom on/off |
+| 🔄 | Two-finger rotate on/off |
 | ↻ / ↺ | Rotate clockwise, counter-clockwise |
 | ⛶ | Choose resolution |
 | 🔍 | Zoom the window: fit to screen, 100%, 75%, 50% |

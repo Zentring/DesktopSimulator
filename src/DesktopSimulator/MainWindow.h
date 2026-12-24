@@ -9,6 +9,7 @@
 #include "ActivityOverlay.h"
 #include "DeviceSkin.h"
 #include "DisplayProfile.h"
+#include "GestureOverlay.h"
 #include <optional>
 
 #include "ListPopup.h"
@@ -58,6 +59,8 @@ private:
     void OnMouseLeave();
     void OnLeftButtonDown(POINT position);
     void OnLeftButtonUp(POINT position);
+    // 客戶區座標換成螢幕座標後交給觸控控制器
+    void DragFromFrame(POINT position);
 
     SkinLayout ComputeLayout() const;
     void ApplyWindowShape();
@@ -69,7 +72,10 @@ private:
     void SuppressStartupAppsIfNeeded();
     void RestoreStartupApps();
     void AttachTouchToSession();
-    void ToggleTouch();
+    void ToggleTouchMode(TouchMode mode);
+    void ShowTouchMode();
+    void ApplyGestureTargets();
+    void OfferGestureSetup();
     void TogglePauseAi();
     void ToggleTopmost();
     void CaptureScreenshot();
@@ -114,6 +120,7 @@ private:
     ListPopup m_resolutionList;
     ListPopup m_zoomList;
     TouchController m_touch;
+    GestureOverlay m_gestureOverlay;
     SessionShutdownGuard m_shutdownGuard;
     bool m_startupAppsSuppressed = false;  // 目前是否暫時停用了自動啟動程式，登入穩定後要還原
     RdpHost m_rdpHost;

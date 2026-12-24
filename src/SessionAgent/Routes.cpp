@@ -20,6 +20,7 @@
 #include "PauseSwitch.h"
 #include "ProgramJobs.h"
 #include "ProgramLauncher.h"
+#include "TouchInjector.h"
 #include "UiTree.h"
 #include "Utf8.h"
 
@@ -190,6 +191,31 @@ HttpResponse HandleScroll(const HttpRequest& request) {
     }
     return MouseResult(Scroll(parse == PointParse::Present ? std::optional<ScreenPoint>(point) : std::nullopt, *horizontal, *vertical),
                        "scroll");
+}
+
+std::optional<TouchPhase> ParseTouchPhase(const HttpRequest& request) {
+    const auto found = request.query.find(kMouseActionParameter);
+    if (found == request.query.end()) {
+        return std::nullopt;
+    }
+    if (found->second == kMouseActionDown) {
+        return TouchPhase::Down;
+    }
+    if (found->second == kMouseActionMove) {
+        return TouchPhase::Move;
+    }
+    return found->second == kMouseActionUp ? std::optional<TouchPhase>(TouchPhase::Up) : std::nullopt;
+}
+
+HttpResponse HandleTouch(const HttpRequest& request) {
+    const std::optional<TouchPhase> phase = ParseTouchPhase(request);
+    ScreenPoint first;
+    ScreenPoint second;
+    if (!phase || ReadPoint(request, kPointXParameter, kPointYParameter, first) != PointParse::Present ||
+        ReadPoint(request, kSecondPointXParameter, kSecondPointYParameter, second) != PointParse::Present) {
+        return ErrorResponse(kStatusBadRequest, "usage: POST /touch?action=down|move|up&x=&y=&x2=&y2=");
+    }
+    return MouseResult(InjectTwoFingers(*phase, first, second), "touch");
 }
 
 HttpResponse HandleType(const HttpRequest& request) {
@@ -414,6 +440,10 @@ HttpResponse RouteRequest(const HttpRequest& request, const std::string& token) 
     }
     if (request.method == kPost && request.path == kEndAllProgramsPath) {
         return HandleEndAllPrograms();
+    }
+    // 雙指手勢是使用者在模擬器上操作：不受「暫停 AI」影響，也不記為 AI 操作
+    if (request.method == kPost && request.path == kTouchPath) {
+        return HandleTouch(request);
     }
     // 暫停中的請求直接拒絕，也不記為操作，光暈與標章不會亮起
     if (IsPaused()) {

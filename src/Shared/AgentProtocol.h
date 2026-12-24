@@ -32,6 +32,10 @@ inline constexpr char kMousePath[] = "/mouse";
 inline constexpr char kDragPath[] = "/drag";
 inline constexpr char kScrollPath[] = "/scroll";
 inline constexpr char kTreePath[] = "/tree";
+// 模擬器的雙指手勢：action=down|move|up，兩指座標 x、y、x2、y2。是使用者本人在操作，不是 AI 的工具
+inline constexpr char kTouchPath[] = "/touch";
+inline constexpr char kSecondPointXParameter[] = "x2";
+inline constexpr char kSecondPointYParameter[] = "y2";
 // 最近一次操作是誰、多久以前，以及代理程式所在的 Session；模擬器輪詢它來顯示「誰在操作」與代理程式是否在跑
 inline constexpr char kActivityPath[] = "/activity";
 

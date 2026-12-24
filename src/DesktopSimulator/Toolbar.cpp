@@ -26,6 +26,8 @@ constexpr ButtonSpec kButtonSpecs[] = {
     {ToolbarCommand::Minimize, Icon::Minimize, TextId::TooltipMinimize, false},
     {ToolbarCommand::Topmost, Icon::Topmost, TextId::TooltipTopmost, true},
     {ToolbarCommand::Touch, Icon::Touch, TextId::TooltipTouch, true},
+    {ToolbarCommand::PinchZoom, Icon::PinchZoom, TextId::TooltipPinchZoom, false},
+    {ToolbarCommand::RotateGesture, Icon::RotateGesture, TextId::TooltipRotateGesture, false},
     {ToolbarCommand::RotateClockwise, Icon::RotateClockwise, TextId::TooltipRotateClockwise, true},
     {ToolbarCommand::RotateCounterClockwise, Icon::RotateCounterClockwise, TextId::TooltipRotateCounterClockwise, false},
     {ToolbarCommand::Resolution, Icon::Resolution, TextId::TooltipResolution, true},
@@ -35,7 +37,7 @@ constexpr ButtonSpec kButtonSpecs[] = {
     {ToolbarCommand::PauseAi, Icon::PauseAi, TextId::TooltipPauseAi, false},
     {ToolbarCommand::Settings, Icon::Settings, TextId::TooltipSettings, false},
 };
-static_assert(std::size(kButtonSpecs) == 12, "Toolbar::kButtonCount must match the button table");
+static_assert(std::size(kButtonSpecs) == 14, "Toolbar::kButtonCount must match the button table");
 
 // 由上到下逐顆走過按鈕，給出每一顆的上緣；Layout 與 PreferredHeight 共用同一套排法
 template <typename Visit>

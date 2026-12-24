@@ -32,6 +32,8 @@ Natives C++ (Win32 + ATL), eine einzelne ausführbare Datei. Kein .NET, kein Ele
 |---|---|
 | **Geräterahmen** | Randloses Windows-8-Tablet-Design mit abgerundeten Ecken. Die physische Windows-Taste auf dem Rahmen sendet die Windows-Taste; zum Verschieben des Fensters den Rahmen an beliebiger Stelle ziehen |
 | **Ein-Finger-Touch** | Die Maus wird zu echter Toucheingabe, übertragen über MS-RDPEI. Webseiten erhalten Pointer Events mit `pointerType: "touch"` |
+| **Zwei-Finger-Gesten** | Zoomen und Drehen, ausgerichtet mit zwei Punkten auf dem Bildschirm und gesteuert mit dem Mausrad. Benötigt den KI-Steuerungsagenten; die App bietet die Installation an |
+| **Wischen vom Rand** | Bei aktivem Ein-Finger-Touch vom Rahmen in den Bildschirm ziehen. Solange ein Touch-Modus aktiv ist, verschiebt der Rahmen das Fenster nicht |
 | **Drehung** | 90° im oder gegen den Uhrzeigersinn. Das Fenster wird an Ort und Stelle umgeformt; Windows-Taste und Frontkamera wandern an den passenden Rand |
 | **Auflösung** | Dieselben neun Voreinstellungen wie im ursprünglichen Simulator; physische Größe und Skalierungsfaktor werden gemeinsam simuliert |
 | **Screenshot** | Speichert ein PNG auf dem Desktop |
@@ -68,6 +70,8 @@ Beim Start verbindet sich die App automatisch und fragt normalerweise nichts ab.
 | ✕ / − | Schließen, minimieren |
 | 📌 | Immer im Vordergrund |
 | ☝ | Ein-Finger-Touch ein/aus |
+| 🤏 | Zoom mit zwei Fingern ein/aus |
+| 🔄 | Drehen mit zwei Fingern ein/aus |
 | ↻ / ↺ | Im Uhrzeigersinn, gegen den Uhrzeigersinn drehen |
 | ⛶ | Auflösung wählen |
 | 🔍 | Fensterzoom: An Bildschirm anpassen, 100 %, 75 %, 50 % |

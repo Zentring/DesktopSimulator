@@ -108,6 +108,10 @@ enum class TextId {
     SettingsActionUseFile,
     SettingsActionUseInline,
     SettingsFailedFormat,
+    TooltipPinchZoom,
+    TooltipRotateGesture,
+    GestureSetupHeading,
+    GestureSetupBody,
     Count,
 };
 

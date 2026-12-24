@@ -74,6 +74,17 @@ inline constexpr LPARAM kMouseExtraInfoTouchSignature = 0xFF515700;
 inline constexpr wchar_t kScreenshotFileExtension[] = L".png";
 
 // 全域逃生熱鍵：關閉觸控模式。以 RegisterHotKey 註冊，在按鍵送進遠端畫面之前就會處理
+// 雙指手勢：距離與靶心以工作階段像素、DIP 為單位
+inline constexpr double kGestureInitialDistancePixels = 200;
+inline constexpr double kPinchPixelsPerNotch = 24;
+inline constexpr double kPinchMinDistancePixels = 40;
+inline constexpr double kPinchMaxDistancePixels = 1600;
+inline constexpr double kRotateDegreesPerNotch = 8;
+// 注入的接觸點約半秒沒更新就會被系統取消，按住不動時要定期原地更新
+inline constexpr DWORD kContactKeepAliveMilliseconds = 100;
+inline constexpr int kGestureTargetDips = 40;
+inline constexpr BYTE kGestureTargetBackdropAlpha = 110;
+
 inline constexpr int kDisableTouchHotkeyId = 1;
 inline constexpr UINT kDisableTouchHotkeyModifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
 inline constexpr UINT kDisableTouchHotkeyKey = 'T';
@@ -114,6 +125,7 @@ inline constexpr long kDisconnectReasonRemoteByUser = 2;
 // 連線沒建立起來（服務剛啟動、Child Session 剛啟用時偶爾發生）。登入前遇到就重試幾次，再顯示錯誤
 inline constexpr long kDisconnectReasonConnectionFailed = 516;
 inline constexpr UINT_PTR kConnectRetryTimerId = 5;
+inline constexpr UINT_PTR kContactKeepAliveTimerId = 6;
 inline constexpr UINT kConnectRetryDelayMilliseconds = 3000;
 inline constexpr int kConnectRetryLimit = 3;
 // OnLogonError 也用來傳登入進度通知（負值），不是錯誤。-2 是 ARBITRATION_CODE_CONTINUE_LOGON：

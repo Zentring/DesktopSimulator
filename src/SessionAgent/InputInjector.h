@@ -17,6 +17,8 @@ struct ScreenPoint {
 // SendInput 只作用於呼叫者所在的工作階段，所以不會動到使用者真實的滑鼠。
 // 座標超出螢幕、或次數與捲動量超出上限時回傳 E_INVALIDARG
 
+bool IsOnScreen(ScreenPoint point);
+
 // 移到 point 後連按 count 下（2 就是雙擊）
 HRESULT ClickAt(ScreenPoint point, MouseButton button, int count);
 

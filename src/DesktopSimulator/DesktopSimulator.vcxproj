@@ -129,6 +129,10 @@
     <ClCompile Include="ToolbarWindow.cpp" />
     <ClCompile Include="TooltipWindow.cpp" />
     <ClCompile Include="TouchController.cpp" />
+    <ClCompile Include="TwoFingerGesture.cpp" />
+    <ClCompile Include="GestureSender.cpp" />
+    <ClCompile Include="GestureOverlay.cpp" />
+    <ClCompile Include="TouchTarget.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainWindow.cpp" />
     <ClCompile Include="Prerequisites.cpp" />
@@ -162,6 +166,11 @@
     <ClInclude Include="WorkArea.h" />
     <ClInclude Include="WindowThunk.h" />
     <ClInclude Include="TouchController.h" />
+    <ClInclude Include="TwoFingerGesture.h" />
+    <ClInclude Include="GestureSender.h" />
+    <ClInclude Include="GestureOverlay.h" />
+    <ClInclude Include="TouchTarget.h" />
+    <ClInclude Include="..\Shared\TouchContact.h" />
     <ClInclude Include="ErrorText.h" />
     <ClInclude Include="MainWindow.h" />
     <ClInclude Include="AiAgentSetup.h" />

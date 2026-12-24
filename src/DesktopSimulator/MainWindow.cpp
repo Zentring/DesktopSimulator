@@ -8,6 +8,7 @@
 
 #include "AgentBrake.h"
 #include "AiAgentSetup.h"
+#include "Dialog.h"
 #include "AiSettings.h"
 #include "SessionGuard.h"
 #include "SettingsContent.h"
@@ -41,6 +42,7 @@ constexpr int kInitialWindowSize = 100;
 // 觸控注入失敗而自動退回滑鼠模式時，由控制項執行緒通知 UI 執行緒更新按鈕
 constexpr UINT kTouchAutoDisabledMessage = WM_APP + 1;
 constexpr UINT kActivityChangedMessage = WM_APP + 2;
+constexpr UINT kGestureChangedMessage = WM_APP + 4;
 
 // 依需要的尺寸從資源挑出最合適的那一張；載入失敗時回傳空值，系統會改用預設圖示
 HICON LoadAppIcon(HINSTANCE instance, int width, int height) {
@@ -158,11 +160,15 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case kRelaunchPendingMessage:
             m_relaunchPending = true;
             return 0;
+        case kGestureChangedMessage:
+            ApplyGestureTargets();
+            return 0;
         case kActivityChangedMessage:
             ApplyActivity();
             return 0;
         case kTouchAutoDisabledMessage:
-            m_toolbarWindow.SetToggled(ToolbarCommand::Touch, false);
+            m_touch.SetMode(TouchMode::Off);
+            ShowTouchMode();
             return 0;
         case WM_SETFOCUS:
             // 點外框或從別的程式切回來時，鍵盤都該直接進遠端，不必再點一次畫面
@@ -170,7 +176,7 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
             return 0;
         case WM_HOTKEY:
             if (wParam == kDisableTouchHotkeyId && m_touch.IsEnabled()) {
-                ToggleTouch();
+                ToggleTouchMode(m_touch.Mode());
             } else if (wParam == kPauseAiHotkeyId) {
                 TogglePauseAi();
             }
@@ -181,16 +187,29 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
         case WM_PAINT:
             OnPaint();
             return 0;
+        case WM_CAPTURECHANGED:
+            m_touch.ReleaseFromFrame();
+            return 0;
         case WM_MOUSEMOVE:
+            // 滑入時注入的觸控會再升級成滑鼠訊息，不能當成使用者的移動
+            if (IsPromotedFromTouch()) {
+                return 0;
+            }
             OnMouseMove(PointFromLParam(lParam));
             return 0;
         case WM_MOUSELEAVE:
             OnMouseLeave();
             return 0;
         case WM_LBUTTONDOWN:
-            OnLeftButtonDown(PointFromLParam(lParam));
+        case WM_LBUTTONDBLCLK:
+            if (!IsPromotedFromTouch()) {
+                OnLeftButtonDown(PointFromLParam(lParam));
+            }
             return 0;
         case WM_LBUTTONUP:
+            if (IsPromotedFromTouch()) {
+                return 0;
+            }
             OnLeftButtonUp(PointFromLParam(lParam));
             return 0;
         case WM_DPICHANGED:
@@ -200,6 +219,10 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
             if (wParam == kShutdownGuardTimerId) {
                 ProtectSessionFromShutdown();
                 UpdateShutdownBlockReason();
+                return 0;
+            }
+            if (wParam == kContactKeepAliveTimerId) {
+                m_touch.KeepContactAlive();
                 return 0;
             }
             if (wParam == kConnectRetryTimerId) {
@@ -240,6 +263,8 @@ LRESULT MainWindow::OnCreate() {
     // 失敗只代表觸控不可用，不影響其餘功能；原因已由 Traced 記錄
     m_touch.PrepareInjection();
     m_touch.SetAutoDisableNotification(m_window, kTouchAutoDisabledMessage);
+    m_touch.SetGestureNotification(m_window, kGestureChangedMessage);
+    m_gestureOverlay.Create(GetModuleHandleW(nullptr), m_window);
     if (!RegisterHotKey(m_window, kDisableTouchHotkeyId, kDisableTouchHotkeyModifiers, kDisableTouchHotkeyKey)) {
         // 別的程式佔用了這組按鍵；沒有逃生熱鍵時仍可用工具列按鈕關閉觸控
         TraceFailure(L"RegisterHotKey", LastErrorAsHResult());
@@ -259,7 +284,8 @@ LRESULT MainWindow::OnNcHitTest(POINT screenPosition) const {
     POINT position = screenPosition;
     ScreenToClient(m_window, &position);
     const SkinLayout layout = ComputeLayout();
-    if (Contains(layout.windowsButton, position) || Contains(layout.screen, position)) {
+    // 觸控模式下外框不拖動視窗，按住外框是從邊緣滑入的起點
+    if (m_touch.IsEnabled() || Contains(layout.windowsButton, position) || Contains(layout.screen, position)) {
         return HTCLIENT;
     }
     return HTCAPTION;
@@ -425,7 +451,15 @@ void MainWindow::InvalidateWindowsButton() {
     InvalidateRect(m_window, &layout.windowsButton, FALSE);
 }
 
+void MainWindow::DragFromFrame(POINT position) {
+    RECT screen = ComputeLayout().screen;
+    MapWindowPoints(m_window, nullptr, reinterpret_cast<POINT*>(&screen), 2);
+    ClientToScreen(m_window, &position);
+    m_touch.DragFromFrame(position, screen);
+}
+
 void MainWindow::OnMouseMove(POINT position) {
+    DragFromFrame(position);
     if (!m_trackingMouseLeave) {
         TRACKMOUSEEVENT tracking{sizeof(tracking), TME_LEAVE, m_window, 0};
         m_trackingMouseLeave = TrackMouseEvent(&tracking) != FALSE;
@@ -446,7 +480,16 @@ void MainWindow::OnMouseLeave() {
 }
 
 void MainWindow::OnLeftButtonDown(POINT position) {
-    if (!Contains(ComputeLayout().windowsButton, position)) {
+    const SkinLayout layout = ComputeLayout();
+    if (!Contains(layout.windowsButton, position)) {
+        if (m_touch.Mode() == TouchMode::SingleFinger && !Contains(layout.screen, position)) {
+            POINT screenPosition = position;
+            ClientToScreen(m_window, &screenPosition);
+            SetCapture(m_window);
+            // 擷取中畫面不會再收到 WM_SETCURSOR，這裡先換成圓點
+            SetCursor(m_touch.TouchCursor(m_window));
+            m_touch.PressOnFrame(screenPosition);
+        }
         return;
     }
     m_windowsButton.pressed = true;
@@ -456,6 +499,10 @@ void MainWindow::OnLeftButtonDown(POINT position) {
 
 void MainWindow::OnLeftButtonUp(POINT position) {
     if (!m_windowsButton.pressed) {
+        // 放掉擷取會觸發 WM_CAPTURECHANGED，在那裡結束滑入
+        if (GetCapture() == m_window) {
+            ReleaseCapture();
+        }
         return;
     }
     m_windowsButton.pressed = false;
@@ -484,7 +531,13 @@ void MainWindow::ExecuteCommand(ToolbarCommand command) {
             ToggleTopmost();
             break;
         case ToolbarCommand::Touch:
-            ToggleTouch();
+            ToggleTouchMode(TouchMode::SingleFinger);
+            break;
+        case ToolbarCommand::PinchZoom:
+            ToggleTouchMode(TouchMode::PinchZoom);
+            break;
+        case ToolbarCommand::RotateGesture:
+            ToggleTouchMode(TouchMode::Rotate);
             break;
         case ToolbarCommand::RotateClockwise:
             ChangeProfile([](DisplayProfile& profile) { profile.RotateClockwise(); });
@@ -562,16 +615,67 @@ void MainWindow::AttachTouchToSession() {
         return;
     }
     // 失敗原因已由 Traced 記錄
-    m_touch.Attach(inputWindow);
+    m_touch.SetSessionSize(m_profile.SessionSize());
+    m_touch.Attach(inputWindow, m_rdpHost.WindowHandle());
 }
 
-void MainWindow::ToggleTouch() {
-    const bool enable = !m_touch.IsEnabled();
-    // 尚未連線或注入不可用時維持滑鼠模式，按鈕也不亮起
-    if (!m_touch.SetEnabled(enable)) {
+void MainWindow::ToggleTouchMode(TouchMode mode) {
+    const bool enable = m_touch.Mode() != mode;
+    const bool isTwoFinger = mode == TouchMode::PinchZoom || mode == TouchMode::Rotate;
+    // 雙指手勢由 Child Session 內的代理程式送出，沒在跑就先處理它
+    if (enable && isTwoFinger && m_loginComplete && !m_activityMonitor.Latest().runningSession) {
+        OfferGestureSetup();
         return;
     }
-    m_toolbarWindow.SetToggled(ToolbarCommand::Touch, enable);
+    // 尚未連線或注入不可用時維持原狀，按鈕也不亮起
+    if (!m_touch.SetMode(enable ? mode : TouchMode::Off)) {
+        return;
+    }
+    ShowTouchMode();
+    if (enable && isTwoFinger) {
+        // 滾輪要送到遠端畫面
+        m_rdpHost.FocusInput();
+    }
+}
+
+void MainWindow::ShowTouchMode() {
+    const TouchMode mode = m_touch.Mode();
+    m_toolbarWindow.SetToggled(ToolbarCommand::Touch, mode == TouchMode::SingleFinger);
+    m_toolbarWindow.SetToggled(ToolbarCommand::PinchZoom, mode == TouchMode::PinchZoom);
+    m_toolbarWindow.SetToggled(ToolbarCommand::RotateGesture, mode == TouchMode::Rotate);
+    // 雙指的保活由 GestureSender 自己做，這裡只管單指
+    if (mode != TouchMode::SingleFinger) {
+        KillTimer(m_window, kContactKeepAliveTimerId);
+    } else if (SetTimer(m_window, kContactKeepAliveTimerId, kContactKeepAliveMilliseconds, nullptr) == 0) {
+        TraceFailure(L"SetTimer(contact keep alive)", LastErrorAsHResult());
+    }
+}
+
+void MainWindow::ApplyGestureTargets() {
+    const std::optional<FingerPair> targets = m_touch.GestureTargets();
+    if (targets) {
+        m_gestureOverlay.Show(targets->first, targets->second, DpiOfWindow(m_window));
+    } else {
+        m_gestureOverlay.Hide();
+    }
+}
+
+void MainWindow::OfferGestureSetup() {
+    if (!IsAiAgentInstalled()) {
+        const ConfirmDialogContent question{Text(TextId::GestureSetupHeading), Text(TextId::GestureSetupBody),
+                                            Text(TextId::AiAgentActionInstall), Text(TextId::DialogCancel)};
+        if (!ShowConfirmDialog(m_window, question)) {
+            return;
+        }
+        const HRESULT result = InstallAiAgent();
+        if (FAILED(result)) {
+            const std::wstring text = FormatText(TextId::AiAgentFailedFormat, FormatHResult(result));
+            MessageBoxW(m_window, text.c_str(), kMainWindowTitle, MB_OK | MB_ICONWARNING);
+            return;
+        }
+        m_toolbarWindow.SetToggled(ToolbarCommand::AiAgent, true);
+    }
+    OfferRelogin(m_window, TextId::ReloginBody);
 }
 
 void MainWindow::ChooseResolution() {
@@ -615,6 +719,7 @@ void MainWindow::ChangeProfile(const std::function<void(DisplayProfile&)>& chang
             return;
         }
     }
+    m_touch.SetSessionSize(m_profile.SessionSize());
     SizeWindowForSession();
     // 旋轉會改變 Windows 實體鍵與前鏡頭所在的邊
     InvalidateRect(m_window, nullptr, FALSE);

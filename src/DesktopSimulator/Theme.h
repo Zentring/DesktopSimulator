@@ -24,9 +24,9 @@ inline constexpr int kToolbarWidthDips = 56;
 inline constexpr int kToolbarPaddingDips = 8;
 inline constexpr int kToolbarDockGapDips = 10;
 inline constexpr int kToolbarCornerDiameterDips = 20;
-inline constexpr int kToolbarButtonSizeDips = 40;
-inline constexpr int kToolbarButtonGapDips = 6;
-inline constexpr int kToolbarGroupGapDips = 14;
+inline constexpr int kToolbarButtonSizeDips = 36;
+inline constexpr int kToolbarButtonGapDips = 4;
+inline constexpr int kToolbarGroupGapDips = 12;
 inline constexpr int kToolbarButtonCornerDips = 6;
 // 圖示畫在這個大小的正方形裡（內容約占三分之二），見 IconPainter
 inline constexpr int kToolbarIconDips = 24;

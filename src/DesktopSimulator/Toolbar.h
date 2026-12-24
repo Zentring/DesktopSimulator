@@ -15,6 +15,8 @@ enum class ToolbarCommand {
     Minimize,
     Topmost,
     Touch,
+    PinchZoom,
+    RotateGesture,
     RotateClockwise,
     RotateCounterClockwise,
     Resolution,
@@ -55,7 +57,7 @@ public:
     void SetToggled(ToolbarCommand command, bool toggled);
 
 private:
-    static constexpr std::size_t kButtonCount = 12;
+    static constexpr std::size_t kButtonCount = 14;
 
     std::optional<std::size_t> HitTest(POINT position) const;
     void PaintButton(HDC deviceContext, std::size_t index) const;

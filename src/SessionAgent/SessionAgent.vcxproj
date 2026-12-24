@@ -98,6 +98,7 @@
     <ClCompile Include="ProgramJobs.cpp" />
     <ClCompile Include="ProgramLauncher.cpp" />
     <ClCompile Include="Routes.cpp" />
+    <ClCompile Include="TouchInjector.cpp" />
     <ClCompile Include="..\Shared\SessionGuard.cpp" />
     <ClCompile Include="UiTree.cpp" />
     <ClCompile Include="main.cpp" />
@@ -112,6 +113,8 @@
     <ClInclude Include="HttpServer.h" />
     <ClInclude Include="ProgramLauncher.h" />
     <ClInclude Include="Routes.h" />
+    <ClInclude Include="TouchInjector.h" />
+    <ClInclude Include="..\Shared\TouchContact.h" />
     <ClInclude Include="DesktopCapture.h" />
     <ClInclude Include="InputInjector.h" />
     <ClInclude Include="KeyboardInjector.h" />

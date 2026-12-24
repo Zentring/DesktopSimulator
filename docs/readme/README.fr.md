@@ -32,6 +32,8 @@ C++ natif (Win32 + ATL), un seul exécutable. Sans .NET, sans Electron, sans Web
 |---|---|
 | **Cadre de l'appareil** | Aspect de tablette Windows 8, sans bordure, aux coins arrondis. Le bouton Windows physique, placé sur le cadre, envoie la touche Windows ; faire glisser n'importe où sur le cadre déplace la fenêtre |
 | **Toucher à un doigt** | La souris devient une véritable entrée tactile, transmise par MS-RDPEI. Les pages web reçoivent des Pointer Events avec `pointerType: "touch"` |
+| **Gestes à deux doigts** | Pincement pour zoomer et rotation, visés avec deux points à l'écran et pilotés à la molette. Nécessite l'agent de contrôle IA ; l'application propose de l'installer |
+| **Balayage depuis le bord** | Avec le toucher à un doigt activé, faites glisser depuis le cadre vers l'écran. Tant qu'un mode tactile est actif, le cadre ne déplace pas la fenêtre |
 | **Rotation** | 90° dans le sens horaire ou antihoraire. La fenêtre change de forme sur place ; le bouton Windows et la caméra frontale passent sur le bord correspondant |
 | **Résolution** | Les mêmes neuf préréglages que le simulateur d'origine, avec simulation conjointe de la taille physique et du facteur d'échelle |
 | **Capture d'écran** | Enregistre un PNG sur le bureau |
@@ -68,6 +70,8 @@ Au lancement, l'application se connecte automatiquement et ne demande normalemen
 | ✕ / − | Fermer, réduire |
 | 📌 | Toujours au premier plan |
 | ☝ | Toucher à un doigt activé/désactivé |
+| 🤏 | Pincer pour zoomer activé/désactivé |
+| 🔄 | Rotation à deux doigts activée/désactivée |
 | ↻ / ↺ | Rotation horaire, antihoraire |
 | ⛶ | Choisir la résolution |
 | 🔍 | Zoom de la fenêtre : ajuster à l’écran, 100 %, 75 %, 50 % |
