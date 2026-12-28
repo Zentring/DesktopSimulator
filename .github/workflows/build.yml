@@ -18,7 +18,11 @@ jobs:
       - uses: microsoft/setup-msbuild@v3
 
       - name: Build Release x64
-        run: msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64 /m /nologo /v:minimal
+        shell: pwsh
+        run: |
+          # 只有 v* 標籤的建置帶版本號，其他建置在「關於」顯示開發版
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '' }
+          msbuild DesktopSimulator.sln /p:Configuration=Release /p:Platform=x64 /p:AppVersion=$version /m /nologo /v:minimal
 
       - name: Package
         shell: pwsh

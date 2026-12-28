@@ -17,6 +17,7 @@
 #include "RdpSessionObserver.h"
 #include "SessionShutdownGuard.h"
 #include "SettingsWindow.h"
+#include "UpdateCheck.h"
 #include "ToolbarWindow.h"
 #include "TouchController.h"
 #include "WindowThunk.h"
@@ -110,6 +111,7 @@ private:
     DisplayProfile m_profile;
     ToolbarWindow m_toolbarWindow;
     SettingsWindow m_settingsWindow;
+    UpdateChecker m_updateChecker;
     ActivityOverlay m_activityOverlay;
     bool m_relaunchPending = false;
     ActivityMonitor m_activityMonitor;

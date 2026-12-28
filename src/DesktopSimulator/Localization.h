@@ -121,6 +121,15 @@ enum class TextId {
     TooltipRotateGesture,
     GestureSetupHeading,
     GestureSetupBody,
+    SettingsSectionAbout,
+    SettingsRowVersion,
+    SettingsVersionDevelopment,
+    SettingsActionDownload,
+    SettingsActionCheckUpdate,
+    SettingsRowLatestVersion,
+    SettingsUpdateChecking,
+    SettingsUpdateNone,
+    SettingsUpdateFailed,
     Count,
 };
 

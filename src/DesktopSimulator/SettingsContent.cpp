@@ -1,5 +1,7 @@
 #include "SettingsContent.h"
 
+#include <shellapi.h>
+
 #include <string>
 
 #include "AgentBrake.h"
@@ -139,9 +141,62 @@ std::optional<SettingsRow> BuildFolderRow(ScreenshotDelivery current) {
     return row;
 }
 
+void OpenLatestReleasePage(HWND owner) {
+    SHELLEXECUTEINFOW request{};
+    request.cbSize = sizeof(request);
+    request.hwnd = owner;
+    request.lpFile = kLatestReleaseUrl;
+    request.nShow = SW_SHOWNORMAL;
+    // 沒設 SEE_MASK_FLAG_NO_UI，失敗時系統自己會顯示原因
+    if (!ShellExecuteExW(&request)) {
+        TraceFailure(L"ShellExecuteExW", LastErrorAsHResult());
+    }
+}
+
+SettingsAction DownloadAction(HWND owner) {
+    return SettingsAction{Text(TextId::SettingsActionDownload), true, [owner] { OpenLatestReleasePage(owner); }};
+}
+
+// 開發版沒有版本號可比，一律列出最新版本與下載按鈕
+SettingsRow BuildLatestVersionRow(HWND owner, const UpdateState& update) {
+    SettingsRow row;
+    row.label = Text(TextId::SettingsRowLatestVersion);
+    if (update.status == UpdateStatus::Checking) {
+        row.value = Text(TextId::SettingsUpdateChecking);
+    } else if (update.status == UpdateStatus::Failed) {
+        row.value = Text(TextId::SettingsUpdateFailed);
+        row.actions.push_back(DownloadAction(owner));
+    } else if (kAppVersion[0] != L'\0' && !IsNewerVersion(update.latestVersion, kAppVersion)) {
+        row.value = Text(TextId::SettingsUpdateNone);
+    } else {
+        row.value = update.latestVersion;
+        row.actions.push_back(DownloadAction(owner));
+    }
+    return row;
+}
+
+SettingsSection BuildAboutSection(HWND owner, const UpdateState& update, std::function<void()> checkForUpdate) {
+    const bool isDevelopmentBuild = kAppVersion[0] == L'\0';
+    SettingsRow version;
+    version.label = Text(TextId::SettingsRowVersion);
+    version.value = isDevelopmentBuild ? Text(TextId::SettingsVersionDevelopment) : kAppVersion;
+    if (update.status != UpdateStatus::Checking) {
+        version.actions.push_back(SettingsAction{Text(TextId::SettingsActionCheckUpdate), false, std::move(checkForUpdate)});
+    }
+
+    SettingsSection about;
+    about.heading = Text(TextId::SettingsSectionAbout);
+    about.rows.push_back(std::move(version));
+    if (update.status != UpdateStatus::NotChecked) {
+        about.rows.push_back(BuildLatestVersionRow(owner, update));
+    }
+    return about;
+}
+
 }  // namespace
 
-std::vector<SettingsSection> BuildSettingsSections(HWND owner, const ActivityState& agent) {
+std::vector<SettingsSection> BuildSettingsSections(HWND owner, const ActivityState& agent, const UpdateState& update,
+                                                   std::function<void()> checkForUpdate) {
     const bool taskInstalled = IsAiAgentInstalled();
     const ScreenshotDelivery delivery = ai_settings::ReadScreenshotDelivery();
 
@@ -167,7 +222,7 @@ std::vector<SettingsSection> BuildSettingsSections(HWND owner, const ActivitySta
                                          ai_settings::ReadSessionShutdownBlocked(), ai_settings::WriteSessionShutdownBlocked));
     session.rows.push_back(BuildBlockRow(owner, TextId::SettingsRowStartupApps, TextId::SettingsStartupNote,
                                          ai_settings::ReadStartupAppsBlocked(), ai_settings::WriteStartupAppsBlocked));
-    return {std::move(ai), std::move(session)};
+    return {std::move(ai), std::move(session), BuildAboutSection(owner, update, std::move(checkForUpdate))};
 }
 
 }  // namespace simulator

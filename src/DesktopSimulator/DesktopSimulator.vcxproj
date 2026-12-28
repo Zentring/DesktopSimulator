@@ -53,7 +53,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)..\Shared;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>APP_VERSION=$(AppVersion);NOMINMAX;WIN32_LEAN_AND_MEAN;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <ResourceCompile>
@@ -134,6 +134,7 @@
     <ClCompile Include="GestureSender.cpp" />
     <ClCompile Include="GestureOverlay.cpp" />
     <ClCompile Include="TouchTarget.cpp" />
+    <ClCompile Include="UpdateCheck.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainWindow.cpp" />
     <ClCompile Include="Prerequisites.cpp" />
@@ -172,6 +173,7 @@
     <ClInclude Include="GestureSender.h" />
     <ClInclude Include="GestureOverlay.h" />
     <ClInclude Include="TouchTarget.h" />
+    <ClInclude Include="UpdateCheck.h" />
     <ClInclude Include="..\Shared\TouchContact.h" />
     <ClInclude Include="ErrorText.h" />
     <ClInclude Include="MainWindow.h" />

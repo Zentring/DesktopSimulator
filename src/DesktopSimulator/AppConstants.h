@@ -2,6 +2,8 @@
 
 #include <windows.h>
 
+#include <cstddef>
+
 namespace simulator {
 
 inline constexpr wchar_t kMainWindowClassName[] = L"DesktopSimulator.MainWindow";
@@ -174,6 +176,18 @@ inline constexpr wchar_t kHomeEditionIdPrefix[] = L"Core";
 // 啟用 Child Session 需要系統管理員權限，由自身以這個旗標提升權限重新啟動來完成
 inline constexpr wchar_t kEnableChildSessionsArgument[] = L"--enable-child-sessions";
 inline constexpr wchar_t kElevationVerb[] = L"runas";
+
+// 版本號由建置時的 /p:AppVersion 帶入（CI 取自 v* 標籤）；本機建置沒帶，值是空字串
+#define SIMULATOR_STRINGIZE(...) L"" #__VA_ARGS__
+#define SIMULATOR_WIDE_STRING(...) SIMULATOR_STRINGIZE(__VA_ARGS__)
+inline constexpr wchar_t kAppVersion[] = SIMULATOR_WIDE_STRING(APP_VERSION);
+inline constexpr wchar_t kLatestReleaseUrl[] = L"https://github.com/zentring/DesktopSimulator/releases/latest";
+
+// 檢查更新：查的是與 kLatestReleaseUrl 同一頁
+inline constexpr wchar_t kReleasesHost[] = L"github.com";
+inline constexpr wchar_t kLatestReleasePath[] = L"/zentring/DesktopSimulator/releases/latest";
+inline constexpr wchar_t kUpdateUserAgent[] = L"DesktopSimulator";
+inline constexpr std::size_t kRedirectTargetCapacity = 512;
 
 inline constexpr int kExitSuccess = 0;
 inline constexpr int kExitFailure = 1;

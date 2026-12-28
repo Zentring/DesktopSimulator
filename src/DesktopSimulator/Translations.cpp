@@ -124,6 +124,15 @@ constexpr TextTable kEnglish = MakeTextTable({
     {TextId::SettingsActionUseFile, L"Save as file"},
     {TextId::SettingsActionUseInline, L"Use image in reply"},
     {TextId::SettingsFailedFormat, L"Cannot save the setting ({})"},
+    {TextId::SettingsSectionAbout, L"About"},
+    {TextId::SettingsRowVersion, L"Version"},
+    {TextId::SettingsVersionDevelopment, L"Development build"},
+    {TextId::SettingsActionDownload, L"Download"},
+    {TextId::SettingsActionCheckUpdate, L"Check for updates"},
+    {TextId::SettingsRowLatestVersion, L"Latest version"},
+    {TextId::SettingsUpdateChecking, L"Checking"},
+    {TextId::SettingsUpdateNone, L"Up to date"},
+    {TextId::SettingsUpdateFailed, L"Cannot check"},
 });
 
 constexpr TextTable kTraditionalChinese = MakeTextTable({
@@ -221,6 +230,15 @@ constexpr TextTable kTraditionalChinese = MakeTextTable({
     {TextId::SettingsActionUseFile, L"改存成檔案"},
     {TextId::SettingsActionUseInline, L"改用內嵌影像"},
     {TextId::SettingsFailedFormat, L"無法儲存設定（{}）"},
+    {TextId::SettingsSectionAbout, L"關於"},
+    {TextId::SettingsRowVersion, L"版本"},
+    {TextId::SettingsVersionDevelopment, L"開發版"},
+    {TextId::SettingsActionDownload, L"下載"},
+    {TextId::SettingsActionCheckUpdate, L"檢查更新"},
+    {TextId::SettingsRowLatestVersion, L"最新版本"},
+    {TextId::SettingsUpdateChecking, L"檢查中"},
+    {TextId::SettingsUpdateNone, L"已是最新版"},
+    {TextId::SettingsUpdateFailed, L"無法檢查"},
 });
 
 constexpr TextTable kSimplifiedChinese = MakeTextTable({
@@ -318,6 +336,15 @@ constexpr TextTable kSimplifiedChinese = MakeTextTable({
     {TextId::SettingsActionUseFile, L"改为存为文件"},
     {TextId::SettingsActionUseInline, L"改用内嵌图像"},
     {TextId::SettingsFailedFormat, L"无法保存设置（{}）"},
+    {TextId::SettingsSectionAbout, L"关于"},
+    {TextId::SettingsRowVersion, L"版本"},
+    {TextId::SettingsVersionDevelopment, L"开发版"},
+    {TextId::SettingsActionDownload, L"下载"},
+    {TextId::SettingsActionCheckUpdate, L"检查更新"},
+    {TextId::SettingsRowLatestVersion, L"最新版本"},
+    {TextId::SettingsUpdateChecking, L"检查中"},
+    {TextId::SettingsUpdateNone, L"已是最新版本"},
+    {TextId::SettingsUpdateFailed, L"无法检查"},
 });
 
 constexpr TextTable kJapanese = MakeTextTable({
@@ -416,6 +443,15 @@ constexpr TextTable kJapanese = MakeTextTable({
     {TextId::SettingsActionUseFile, L"ファイル保存に切り替え"},
     {TextId::SettingsActionUseInline, L"埋め込み画像に切り替え"},
     {TextId::SettingsFailedFormat, L"設定を保存できません（{}）"},
+    {TextId::SettingsSectionAbout, L"バージョン情報"},
+    {TextId::SettingsRowVersion, L"バージョン"},
+    {TextId::SettingsVersionDevelopment, L"開発版"},
+    {TextId::SettingsActionDownload, L"ダウンロード"},
+    {TextId::SettingsActionCheckUpdate, L"更新を確認"},
+    {TextId::SettingsRowLatestVersion, L"最新バージョン"},
+    {TextId::SettingsUpdateChecking, L"確認中"},
+    {TextId::SettingsUpdateNone, L"最新です"},
+    {TextId::SettingsUpdateFailed, L"確認できません"},
 });
 
 constexpr TextTable kKorean = MakeTextTable({
@@ -514,6 +550,15 @@ constexpr TextTable kKorean = MakeTextTable({
     {TextId::SettingsActionUseFile, L"파일로 전환"},
     {TextId::SettingsActionUseInline, L"이미지 포함으로 전환"},
     {TextId::SettingsFailedFormat, L"설정을 저장할 수 없습니다({})"},
+    {TextId::SettingsSectionAbout, L"정보"},
+    {TextId::SettingsRowVersion, L"버전"},
+    {TextId::SettingsVersionDevelopment, L"개발 빌드"},
+    {TextId::SettingsActionDownload, L"다운로드"},
+    {TextId::SettingsActionCheckUpdate, L"업데이트 확인"},
+    {TextId::SettingsRowLatestVersion, L"최신 버전"},
+    {TextId::SettingsUpdateChecking, L"확인 중"},
+    {TextId::SettingsUpdateNone, L"최신 상태"},
+    {TextId::SettingsUpdateFailed, L"확인할 수 없음"},
 });
 
 constexpr TextTable kSpanish = MakeTextTable({
@@ -613,6 +658,15 @@ constexpr TextTable kSpanish = MakeTextTable({
     {TextId::SettingsActionUseFile, L"Guardar como archivo"},
     {TextId::SettingsActionUseInline, L"Usar imagen en la respuesta"},
     {TextId::SettingsFailedFormat, L"No se puede guardar la configuración ({})"},
+    {TextId::SettingsSectionAbout, L"Acerca de"},
+    {TextId::SettingsRowVersion, L"Versión"},
+    {TextId::SettingsVersionDevelopment, L"Compilación de desarrollo"},
+    {TextId::SettingsActionDownload, L"Descargar"},
+    {TextId::SettingsActionCheckUpdate, L"Buscar actualizaciones"},
+    {TextId::SettingsRowLatestVersion, L"Última versión"},
+    {TextId::SettingsUpdateChecking, L"Buscando"},
+    {TextId::SettingsUpdateNone, L"Actualizado"},
+    {TextId::SettingsUpdateFailed, L"No se puede comprobar"},
 });
 
 constexpr TextTable kFrench = MakeTextTable({
@@ -712,6 +766,15 @@ constexpr TextTable kFrench = MakeTextTable({
     {TextId::SettingsActionUseFile, L"Enregistrer en fichier"},
     {TextId::SettingsActionUseInline, L"Utiliser l’image dans la réponse"},
     {TextId::SettingsFailedFormat, L"Impossible d’enregistrer le paramètre ({})"},
+    {TextId::SettingsSectionAbout, L"À propos"},
+    {TextId::SettingsRowVersion, L"Version"},
+    {TextId::SettingsVersionDevelopment, L"Version de développement"},
+    {TextId::SettingsActionDownload, L"Télécharger"},
+    {TextId::SettingsActionCheckUpdate, L"Rechercher des mises à jour"},
+    {TextId::SettingsRowLatestVersion, L"Dernière version"},
+    {TextId::SettingsUpdateChecking, L"Recherche"},
+    {TextId::SettingsUpdateNone, L"À jour"},
+    {TextId::SettingsUpdateFailed, L"Vérification impossible"},
 });
 
 constexpr TextTable kGerman = MakeTextTable({
@@ -811,6 +874,15 @@ constexpr TextTable kGerman = MakeTextTable({
     {TextId::SettingsActionUseFile, L"Als Datei speichern"},
     {TextId::SettingsActionUseInline, L"Bild in der Antwort verwenden"},
     {TextId::SettingsFailedFormat, L"Einstellung kann nicht gespeichert werden ({})"},
+    {TextId::SettingsSectionAbout, L"Info"},
+    {TextId::SettingsRowVersion, L"Version"},
+    {TextId::SettingsVersionDevelopment, L"Entwicklungsversion"},
+    {TextId::SettingsActionDownload, L"Herunterladen"},
+    {TextId::SettingsActionCheckUpdate, L"Nach Updates suchen"},
+    {TextId::SettingsRowLatestVersion, L"Neueste Version"},
+    {TextId::SettingsUpdateChecking, L"Suche läuft"},
+    {TextId::SettingsUpdateNone, L"Aktuell"},
+    {TextId::SettingsUpdateFailed, L"Prüfung nicht möglich"},
 });
 
 constexpr TextTable kBrazilianPortuguese = MakeTextTable({
@@ -910,6 +982,15 @@ constexpr TextTable kBrazilianPortuguese = MakeTextTable({
     {TextId::SettingsActionUseFile, L"Salvar como arquivo"},
     {TextId::SettingsActionUseInline, L"Usar imagem na resposta"},
     {TextId::SettingsFailedFormat, L"Não foi possível salvar a configuração ({})"},
+    {TextId::SettingsSectionAbout, L"Sobre"},
+    {TextId::SettingsRowVersion, L"Versão"},
+    {TextId::SettingsVersionDevelopment, L"Versão de desenvolvimento"},
+    {TextId::SettingsActionDownload, L"Baixar"},
+    {TextId::SettingsActionCheckUpdate, L"Verificar atualizações"},
+    {TextId::SettingsRowLatestVersion, L"Versão mais recente"},
+    {TextId::SettingsUpdateChecking, L"Verificando"},
+    {TextId::SettingsUpdateNone, L"Atualizado"},
+    {TextId::SettingsUpdateFailed, L"Não é possível verificar"},
 });
 
 constexpr TextTable kRussian = MakeTextTable({
@@ -1008,6 +1089,15 @@ constexpr TextTable kRussian = MakeTextTable({
     {TextId::SettingsActionUseFile, L"Сохранять в файл"},
     {TextId::SettingsActionUseInline, L"Вернуть изображение в ответе"},
     {TextId::SettingsFailedFormat, L"Не удалось сохранить настройку ({})"},
+    {TextId::SettingsSectionAbout, L"О программе"},
+    {TextId::SettingsRowVersion, L"Версия"},
+    {TextId::SettingsVersionDevelopment, L"Сборка для разработки"},
+    {TextId::SettingsActionDownload, L"Скачать"},
+    {TextId::SettingsActionCheckUpdate, L"Проверить обновления"},
+    {TextId::SettingsRowLatestVersion, L"Последняя версия"},
+    {TextId::SettingsUpdateChecking, L"Проверка"},
+    {TextId::SettingsUpdateNone, L"Обновлений нет"},
+    {TextId::SettingsUpdateFailed, L"Не удалось проверить"},
 });
 
 // 順序與 Language 列舉相同

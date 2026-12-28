@@ -45,6 +45,7 @@ constexpr int kInitialWindowSize = 100;
 constexpr UINT kTouchAutoDisabledMessage = WM_APP + 1;
 constexpr UINT kActivityChangedMessage = WM_APP + 2;
 constexpr UINT kGestureChangedMessage = WM_APP + 4;
+constexpr UINT kUpdateCheckedMessage = WM_APP + 5;
 
 // 依需要的尺寸從資源挑出最合適的那一張；載入失敗時回傳空值，系統會改用預設圖示
 HICON LoadAppIcon(HINSTANCE instance, int width, int height) {
@@ -167,6 +168,9 @@ LRESULT MainWindow::HandleMessage(HWND window, UINT message, WPARAM wParam, LPAR
             return 0;
         case kActivityChangedMessage:
             ApplyActivity();
+            return 0;
+        case kUpdateCheckedMessage:
+            m_settingsWindow.RefreshIfOpen();
             return 0;
         case kTouchAutoDisabledMessage:
             m_touch.SetMode(TouchMode::Off);
@@ -603,7 +607,10 @@ void MainWindow::CaptureScreenshot() {
 // 「AI 操控」與齒輪開同一個設定視窗：目前設定只有 AI 操控一類，之後有別的類別再分頁
 void MainWindow::ShowSettings() {
     const HRESULT result = m_settingsWindow.Show(m_window, std::wstring(Text(TextId::TooltipSettings)),
-                                                 [this] { return BuildSettingsSections(m_window, m_activityMonitor.Latest()); });
+                                                 [this] {
+                                                     return BuildSettingsSections(m_window, m_activityMonitor.Latest(), m_updateChecker.Latest(),
+                                                                                  [this] { m_updateChecker.Check(m_window, kUpdateCheckedMessage); });
+                                                 });
     if (FAILED(result)) {
         TraceFailure(L"SettingsWindow::Show", result);
     }
